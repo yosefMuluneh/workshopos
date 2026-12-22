@@ -14,6 +14,12 @@ enum UserStatus {
   @@map("user_status")
 }
 
+enum PlatformAdminStatus {
+  ACTIVE
+  SUSPENDED
+  @@map("platform_admin_status")
+}
+
 enum OrganizationStatus {
   ACTIVE
   SUSPENDED
@@ -82,6 +88,7 @@ model User {
   createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships         OrganizationMembership[]
+  platformAdminGrant  PlatformAdminGrant?
   sentInvitations     OrganizationInvitation[] @relation("InvitationInviter")
   reservations        Reservation[]
   refreshSessions     RefreshSession[]
@@ -91,6 +98,20 @@ model User {
 
   @@index([status, createdAt])
   @@map("users")
+}
+
+model PlatformAdminGrant {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String              @unique @map("user_id") @db.Uuid
+  status    PlatformAdminStatus @default(ACTIVE)
+  grantedAt DateTime            @default(now()) @map("granted_at") @db.Timestamptz(6)
+  revokedAt DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("platform_admin_grants")
 }
 
 model Organization {

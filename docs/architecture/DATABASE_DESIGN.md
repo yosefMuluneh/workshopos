@@ -13,7 +13,7 @@ PostgreSQL is the source of truth for application state. Prisma ORM 7 provides t
 
 ## Core schema
 
-Users, organizations, memberships, invitations, categories, workshops, venues, sessions, reservations, refresh sessions, password-reset tokens, idempotency records, audit logs, and outbox events are included in the initial schema. Check-in and waitlist tables remain later-release work.
+Users, platform-admin grants, organizations, memberships, invitations, categories, workshops, venues, sessions, reservations, refresh sessions, password-reset tokens, idempotency records, audit logs, and outbox events are included in the initial schema. Platform-admin grants are separate from organization memberships, so platform privileges never imply tenant membership. Check-in and waitlist tables remain later-release work.
 
 ## Reservation invariants
 
