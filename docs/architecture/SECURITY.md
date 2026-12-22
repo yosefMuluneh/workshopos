@@ -6,13 +6,14 @@ The browser is untrusted. All authorization and business validation happen in th
 
 ## Authentication
 
-- Hash passwords with Argon2id.
-- Access tokens are short-lived (target 10–15 minutes).
-- Refresh tokens are high-entropy; store only hashes, rotate on use, revoke on logout, detect reuse.
-- Check current session/revocation and current membership; do not rely on stale role claims.
-- Password reset tokens are single-use, hashed at rest, and expire.
-- Browser refresh uses HTTP-only, Secure, SameSite cookies; protect cookie-authenticated mutations with CSRF defenses and origin checks.
+- Passwords use Argon2id (19 MiB memory, two iterations, one lane); API input is limited to 12–128 characters.
+- Access JWTs are short-lived (15 minutes by default), signed with HS256, and carry issuer, audience, subject, token type, and backing refresh-session ID.
+- Every authenticated request checks the current user and backing refresh-session row. Session revocation immediately invalidates existing access tokens.
+- Refresh tokens are high-entropy opaque values; only SHA-256 hashes are stored. Rotation is transactional, and replay of a revoked token revokes that device's session family while leaving other devices signed in.
+- Browser refresh uses HTTP-only, Secure-in-production, SameSite=Lax cookies scoped to auth routes. Protect cookie-authenticated mutations with exact Origin validation and double-submit CSRF defenses.
 - Do not store long-lived bearer tokens in localStorage.
+- Password reset tokens are single-use, hashed at rest, and expire. Password changes revoke all sessions and invalidate outstanding reset tokens.
+- Reset delivery intent is transactionally persisted in the outbox; the token is encrypted with AES-256-GCM. The worker/email adapter is delivered in M9.
 
 ## Authorization
 
@@ -27,8 +28,8 @@ Authentication, role authorization, and resource authorization are separate.
 
 ## API hardening
 
-Helmet, explicit CORS allowlist, Redis rate limiting (stricter for auth/recovery), Zod validation, body-size limits, centralized errors, no stack traces/raw DB errors, structured log redaction, startup environment validation, TLS and secure cookie settings in deployment.
+Helmet, explicit CORS allowlist, Redis-backed auth rate limits (10 attempts per IP per 15 minutes; recovery 5), per-account reset cooldown, Zod validation, body-size limits, centralized errors, no stack traces/raw DB errors, structured log redaction, startup environment validation, TLS and secure cookie settings in deployment.
 
 ## Audit and verification
 
-Audit actor, organization scope, action, target, timestamp, and minimal metadata for sensitive operations. Never log secrets. Test cross-tenant reads/writes, privilege escalation, owner-only actions, refresh rotation/reuse, password-reset replay, reservation ownership, rate limits, and revocation.
+Audit authentication registration, login, refresh, logout, session revocation, refresh-token reuse, and password-reset lifecycle events. Never log secrets. Test refresh rotation/reuse, password-reset replay, CSRF/origin checks, session revocation, account enumeration behavior, rate limits, and later cross-tenant authorization.
