@@ -1,40 +1,52 @@
-# Database Design Baseline
+# Database Design
 
-This captures integrity requirements before Prisma schema implementation. The schema and migrations become executable source of truth in the data-model milestone.
+PostgreSQL is the source of truth for application state. Prisma ORM 7 provides typed access and migration management; PostgreSQL constraints remain authoritative for integrity and concurrency.
 
-## Core entities
+## Modeling principles
 
-User, Organization, Membership, Invitation, Category, Workshop, Venue, Session, Reservation, RefreshSession, PasswordResetToken, IdempotencyRecord, AuditLog, OutboxEvent. Release 2 adds CheckIn and WaitlistEntry.
+- UUID primary keys; UTC `timestamptz` instants; IANA timezone identifiers on organizations and optionally venues.
+- A single global customer identity. Organization access is represented by memberships, not separate organization-specific user accounts.
+- Organization-owned records carry `organization_id` where it materially improves scoping and integrity.
+- Composite foreign keys bind sessions to workshops and venues within the same organization, and reservations to sessions within the same organization.
+- Deactivation and archival preserve historical reservation and audit references. Core business records use restrictive deletes.
+- Secrets are stored only as hashes: password hashes, refresh-token hashes, reset-token hashes, and invitation-token hashes.
 
-## Relationships
+## Core schema
 
-- User has memberships; organization has memberships, invitations, workshops, venues, audit events.
-- Workshop optionally belongs to a platform category and has sessions.
-- Session belongs to a workshop and venue (venue may be optional for online sessions).
-- Session has reservations; reservation belongs to one customer and one session.
+Users, platform-admin grants, organizations, memberships, invitations, categories, workshops, venues, sessions, reservations, refresh sessions, password-reset tokens, idempotency records, audit logs, and outbox events are included in the initial schema. Platform-admin grants are separate from organization memberships, so platform privileges never imply tenant membership. Check-in and waitlist tables remain later-release work.
+
+## Reservation invariants
+
+- `sessions.capacity > 0`.
+- `0 <= sessions.reserved_count <= sessions.capacity`.
+- Reservation quantity must be positive.
+- At most one `CONFIRMED` reservation per user/session, enforced with a PostgreSQL partial unique index.
+- The counter and reservation row must be changed in one transaction. Allocation must use a conditional update such as:
+  `UPDATE sessions SET reserved_count = reserved_count + $quantity WHERE id = $sessionId AND status = 'SCHEDULED' AND reserved_count + $quantity <= capacity RETURNING id`.
+- Cancellation must conditionally transition a confirmed reservation and decrement the session counter in the same transaction. Only the transaction that changes the status may decrement.
+- A unique idempotency record scoped by user, operation, and key prevents duplicate mutation requests. The same key with a different request hash is a conflict.
+- Availability reads are advisory. PostgreSQL is authoritative.
 
 ## Tenant integrity
 
-- Every organization-owned row carries organization scope directly or through a relationship verified in the same query.
-- Tenant repository methods require organization context and scope every query.
-- Nested IDs are checked for ownership; never trust client-supplied organization IDs.
-- Unique membership on userId + organizationId.
-- Unique workshop slug on organizationId + slug.
-- Composite foreign keys or equivalent constraints prevent cross-organization workshop/venue/session relationships where practical.
-- Tenant-isolation integration tests are mandatory.
+Tenant context is derived from authenticated identity and verified membership. It is never trusted from a request body or query parameter. Repository methods must require organization context and scope every read/write.
 
-## Reservation integrity
+A composite foreign key binds each session to a workshop in the same organization, and another binds each reservation to a session in the same organization. PostgreSQL triggers validate that a session's optional venue belongs to the same organization and prevent a linked venue from being moved across organizations. These database constraints complement, but do not replace, authorization checks.
 
-- Maintain reservedCount on each session as the allocation counter.
-- Increment conditionally only when session is scheduled, before deadline/start, and requested quantity fits capacity.
-- Create reservation in the same transaction; failures roll back both writes.
-- Cancellation conditionally transitions CONFIRMED to CANCELLED and decrements capacity in the same transaction. Only the successful transition decrements.
-- Database uniqueness enforces one active reservation per user/session. Prefer a partial unique index on confirmed reservations; use SQL migration if Prisma cannot express it.
-- Idempotency keys are scoped to user and operation. Same key/same body returns original result; same key/different body is rejected.
-- Availability reads are advisory; PostgreSQL is authoritative.
+## Operational tables
 
-## Constraints and indexes
+- `refresh_sessions`: token rotation, revocation, expiry, and reuse detection support.
+- `password_reset_tokens`: one-time, expiring hashed reset tokens.
+- `idempotency_records`: mutation replay protection with request hash and response.
+- `audit_logs`: append-oriented record of sensitive actions.
+- `outbox_events`: durable event publication intent committed with business changes.
 
-Unique membership, organization-scoped workshop slug, partial active-reservation uniqueness, unique check-in per reservation (Release 2), session indexes by workshop/status/start time, reservation indexes by customer/time and session/status, audit index by organization/time, foreign keys, and positive capacity/quantity/counter checks.
+The outbox dispatcher and reservation service are implemented in later milestones. The initial migration creates their durable storage and indexes only.
 
-Store UTC instants and an IANA timezone per organization. Preserve history; archive/suspend instead of deleting entities referenced by reservations or audit records.
+## Migration policy
+
+- Commit every migration; never edit a migration after it has been applied or shared.
+- Use `prisma migrate dev` only against local development databases.
+- Use `prisma migrate deploy` in test/staging/production deployment pipelines.
+- Do not use `prisma db push` as the normal schema-evolution workflow.
+- Review generated SQL for destructive changes. Preserve existing data; no automatic reset of a shared database.

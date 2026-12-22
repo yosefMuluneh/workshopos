@@ -1,0 +1,355 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  @@map("user_status")
+}
+
+enum PlatformAdminStatus {
+  ACTIVE
+  SUSPENDED
+  @@map("platform_admin_status")
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+  @@map("organization_status")
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  WORKSHOP_MANAGER
+  STAFF
+  @@map("membership_role")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+  @@map("membership_status")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+  @@map("invitation_status")
+}
+
+enum WorkshopStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  @@map("workshop_status")
+}
+
+enum WorkshopVisibility {
+  PUBLIC
+  UNLISTED
+  @@map("workshop_visibility")
+}
+
+enum SessionStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+  @@map("session_status")
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+  EXPIRED
+  @@map("reservation_status")
+}
+
+model User {
+  id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email               String                 @unique @db.VarChar(320)
+  passwordHash        String                 @map("password_hash") @db.VarChar(255)
+  displayName         String                 @map("display_name") @db.VarChar(120)
+  status              UserStatus             @default(ACTIVE)
+  emailVerifiedAt     DateTime?              @map("email_verified_at") @db.Timestamptz(6)
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships         OrganizationMembership[]
+  platformAdminGrant  PlatformAdminGrant?
+  sentInvitations     OrganizationInvitation[] @relation("InvitationInviter")
+  reservations        Reservation[]
+  refreshSessions     RefreshSession[]
+  passwordResetTokens PasswordResetToken[]
+  idempotencyRecords  IdempotencyRecord[]
+  auditLogs           AuditLog[]
+
+  @@index([status, createdAt])
+  @@map("users")
+}
+
+model PlatformAdminGrant {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String              @unique @map("user_id") @db.Uuid
+  status    PlatformAdminStatus @default(ACTIVE)
+  grantedAt DateTime            @default(now()) @map("granted_at") @db.Timestamptz(6)
+  revokedAt DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("platform_admin_grants")
+}
+
+model Organization {
+  id          String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String                    @db.VarChar(160)
+  slug        String                    @unique @db.VarChar(80)
+  description String?                   @db.Text
+  timezone    String                    @default("UTC") @db.VarChar(64)
+  status      OrganizationStatus        @default(ACTIVE)
+  createdAt   DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships OrganizationMembership[]
+  invitations OrganizationInvitation[]
+  workshops   Workshop[]
+  venues      Venue[]
+  auditLogs   AuditLog[]
+  outboxEvents OutboxEvent[]
+
+  @@index([status, createdAt])
+  @@map("organizations")
+}
+
+model OrganizationMembership {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  role           MembershipRole
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId], where: { role: "OWNER", status: "ACTIVE" }, map: "organization_one_active_owner_key")
+  @@index([userId, status])
+  @@index([organizationId, role, status])
+  @@map("organization_memberships")
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  email          String           @db.VarChar(320)
+  role           MembershipRole
+  tokenHash      String           @unique @map("token_hash") @db.VarChar(255)
+  status         InvitationStatus @default(PENDING)
+  invitedById    String           @map("invited_by_id") @db.Uuid
+  expiresAt      DateTime         @map("expires_at") @db.Timestamptz(6)
+  acceptedAt     DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invitedBy      User             @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email, status])
+  @@index([expiresAt, status])
+  @@map("organization_invitations")
+}
+
+model Category {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String     @unique @db.VarChar(100)
+  slug        String     @unique @db.VarChar(100)
+  description String?    @db.VarChar(500)
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workshops   Workshop[]
+
+  @@map("categories")
+}
+
+model Workshop {
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  categoryId     String?            @map("category_id") @db.Uuid
+  slug           String             @db.VarChar(100)
+  title          String             @db.VarChar(180)
+  summary        String?            @db.VarChar(500)
+  description    String?            @db.Text
+  status         WorkshopStatus     @default(DRAFT)
+  visibility     WorkshopVisibility @default(PUBLIC)
+  publishedAt    DateTime?          @map("published_at") @db.Timestamptz(6)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category       Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sessions       Session[]
+
+  @@unique([organizationId, slug])
+  @@unique([id, organizationId])
+  @@index([status, visibility, publishedAt])
+  @@index([organizationId, status, updatedAt])
+  @@index([categoryId, status])
+  @@map("workshops")
+}
+
+model Venue {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String       @db.VarChar(160)
+  address        String?      @db.VarChar(500)
+  timezone       String?      @db.VarChar(64)
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sessions       Session[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, isActive, name])
+  @@map("venues")
+}
+
+model Session {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  workshopId     String        @map("workshop_id") @db.Uuid
+  venueId        String?       @map("venue_id") @db.Uuid
+  title          String?       @db.VarChar(180)
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz(6)
+  endsAt         DateTime      @map("ends_at") @db.Timestamptz(6)
+  bookingOpensAt DateTime?     @map("booking_opens_at") @db.Timestamptz(6)
+  bookingClosesAt DateTime?    @map("booking_closes_at") @db.Timestamptz(6)
+  capacity       Int
+  reservedCount  Int           @default(0) @map("reserved_count")
+  status         SessionStatus @default(SCHEDULED)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workshop       Workshop      @relation(fields: [workshopId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  venue          Venue?        @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  reservations   Reservation[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status, startsAt])
+  @@index([workshopId, startsAt])
+  @@index([venueId, startsAt])
+  @@map("sessions")
+}
+
+model Reservation {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference      String            @unique @db.VarChar(24)
+  organizationId String            @map("organization_id") @db.Uuid
+  sessionId      String            @map("session_id") @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  quantity       Int
+  status         ReservationStatus @default(CONFIRMED)
+  idempotencyKey String?           @map("idempotency_key") @db.VarChar(128)
+  cancelledAt    DateTime?         @map("cancelled_at") @db.Timestamptz(6)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  session        Session           @relation(fields: [sessionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([sessionId, status])
+  @@index([organizationId, createdAt])
+  @@unique([userId, sessionId], where: { status: "CONFIRMED" }, map: "reservations_one_active_per_user_session_key")
+  @@map("reservations")
+}
+
+model RefreshSession {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedBySessionId String? @map("replaced_by_session_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model IdempotencyRecord {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  key         String   @db.VarChar(128)
+  operation   String   @db.VarChar(100)
+  requestHash String   @map("request_hash") @db.VarChar(128)
+  response    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, operation, key])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
+model AuditLog {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String?       @map("organization_id") @db.Uuid
+  actorUserId    String?       @map("actor_user_id") @db.Uuid
+  action         String        @db.VarChar(120)
+  targetType     String        @map("target_type") @db.VarChar(100)
+  targetId       String?       @map("target_id") @db.VarChar(100)
+  metadata       Json?
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor          User?         @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
+
+model OutboxEvent {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String?       @map("organization_id") @db.Uuid
+  eventType      String        @map("event_type") @db.VarChar(160)
+  aggregateType  String        @map("aggregate_type") @db.VarChar(100)
+  aggregateId    String        @map("aggregate_id") @db.VarChar(100)
+  payload        Json
+  occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  publishedAt    DateTime?     @map("published_at") @db.Timestamptz(6)
+  attempts       Int           @default(0)
+  lastError      String?       @map("last_error") @db.Text
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([publishedAt, occurredAt])
+  @@index([organizationId, occurredAt])
+  @@map("outbox_events")
+}
