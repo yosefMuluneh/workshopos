@@ -1,6 +1,6 @@
 import { rateLimit } from 'express-rate-limit';
 import type { RequestHandler } from 'express';
-import type Redis from 'ioredis';
+import type { Redis } from 'ioredis';
 import { RedisStore } from 'rate-limit-redis';
 
 export type AuthRateLimiters = {
