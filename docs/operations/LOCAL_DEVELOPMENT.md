@@ -12,9 +12,14 @@
 cp .env.example .env
 pnpm install
 docker compose up -d
+pnpm --filter @workshopos/api db:generate
+pnpm --filter @workshopos/api exec prisma migrate dev
+pnpm --filter @workshopos/api db:seed
 ```
 
 The Compose stack starts PostgreSQL and Redis with health checks and named persistent volumes. Both ports bind to loopback only. The credentials in `.env.example` are for local development and must not be reused in shared or production environments.
+
+See [Database Runbook](DATABASE_RUNBOOK.md) for migration, seed, and data-safety procedures.
 
 ## Run the applications
 
@@ -27,11 +32,13 @@ pnpm dev:worker
 ```
 
 - Web: http://localhost:3000
-- API scaffold: http://localhost:4000
+- API: http://localhost:4000
+- API liveness: http://localhost:4000/health/live
+- API readiness: http://localhost:4000/health/ready
 - PostgreSQL: localhost:5432
 - Redis: localhost:6379
 
-The API validates its required environment variables at startup. The worker currently validates its Redis configuration and provides an entry-point scaffold; queue processors are added in the background-processing milestone.
+The readiness endpoint verifies a live PostgreSQL query. It returns HTTP 503 when the database is unavailable.
 
 ## Verification
 
@@ -42,8 +49,6 @@ pnpm typecheck
 pnpm test
 pnpm build
 ```
-
-The test command is intentionally a no-op until the API and web test harnesses are introduced. Do not treat that as meaningful test coverage.
 
 ## Stop local infrastructure
 

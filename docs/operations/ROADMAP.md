@@ -1,6 +1,6 @@
 # Delivery Roadmap
 
-Deliver small reviewable increments on feature branches. The developer pulls and tests locally before merge; main remains releasable.
+Deliver substantial, reviewable milestones on feature branches. The developer pulls and verifies locally before merge; main remains releasable.
 
 ## M0 — Repository foundation
 
@@ -15,69 +15,64 @@ Deliver small reviewable increments on feature branches. The developer pulls and
 - [x] API, web, worker, and contracts package scaffolds.
 - [x] Environment validation and .env.example.
 - [x] Root scripts for lint, typecheck, tests, and builds.
+- [x] Local lint, formatting, typecheck, build, and infrastructure verification.
 
-M1 implementation is in place; local verification is pending.
+## M2 — Database foundation and API runtime
 
-## M2 — API foundation
+- [x] Select supported Prisma ORM version and PostgreSQL adapter strategy.
+- [x] Define core identity, organization, workshop, session, reservation, security-token, audit, idempotency, and outbox models.
+- [x] Add initial SQL migration with tenant-composite foreign keys, reservation checks, and partial active-reservation uniqueness.
+- [x] Add Prisma client lifecycle and API liveness/readiness endpoints.
+- [x] Add idempotent development seed and API health tests.
+- [ ] Local dependency installation, Prisma generation, migration, seed, and verification.
 
-- [ ] Express composition and server lifecycle.
-- [ ] Request IDs, structured logging, security headers, CORS, centralized errors.
-- [ ] Health/readiness endpoints.
-- [ ] OpenAPI baseline and integration-test harness.
-
-## M3 — Data model
-
-- [ ] Prisma schema and initial migration.
-- [ ] Tenant-aware relationships, constraints, indexes, and seed strategy.
-- [ ] Migration-from-empty-database verification.
-
-## M4 — Authentication
+## M3 — Authentication and identity
 
 - [ ] Registration, login, logout, refresh rotation, current-user endpoint.
 - [ ] Password recovery and abuse protections.
 - [ ] Session revocation and integration tests.
 
-## M5 — Organizations and access control
+## M4 — Organizations and access control
 
 - [ ] Organization creation/profile.
 - [ ] Memberships, roles, invitations, authorization policies.
 - [ ] Tenant-isolation tests.
 
-## M6 — Workshop operations
+## M5 — Workshop operations
 
 - [ ] Categories, workshops, venues, sessions.
 - [ ] Draft/publish/archive lifecycle and scheduling rules.
 - [ ] Organization operational APIs.
 
-## M7 — Public and customer experience
+## M6 — Public and customer experience
 
 - [ ] Discovery, filters, pagination, workshop detail.
 - [ ] Customer account and reservation history.
 - [ ] Responsive accessible loading/error/empty states.
 
-## M8 — Reservation engine
+## M7 — Reservation engine
 
 - [ ] Atomic capacity allocation and cancellation.
-- [ ] Idempotency and active-reservation uniqueness.
-- [ ] PostgreSQL concurrency tests and oversell prevention.
+- [ ] Idempotency service and PostgreSQL concurrency tests.
+- [ ] Oversell prevention under concurrent requests.
 
-## M9 — Organization workspace
+## M8 — Organization workspace
 
 - [ ] Dashboard, workshop/session management, participant list, reservation operations.
 - [ ] Role-aware navigation and actions.
 
-## M10 — Background processing
+## M9 — Background processing
 
 - [ ] Transactional outbox dispatcher and BullMQ worker.
 - [ ] Invitation delivery, retry/dead-letter handling.
 - [ ] Notification foundations.
 
-## M11 — Platform administration
+## M10 — Platform administration
 
 - [ ] Organization/user lookup, activation/suspension, basic metrics.
 - [ ] Separate platform-admin authorization and audit coverage.
 
-## M12 — Release hardening
+## M11 — Release hardening
 
 - [ ] Playwright critical paths, security review, dependency audit, observability.
 - [ ] Deployment runbook, production environment, migration procedure.
