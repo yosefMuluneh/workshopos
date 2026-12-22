@@ -1,11 +1,6 @@
-export type AuthPrincipal = {
-  userId: string;
-  sessionId: string;
-  email: string;
-  displayName: string;
-};
+import type { AuthPrincipal } from './types.js';
 
-declare module 'express-serve-static-core' {
+declare module 'express' {
   interface Request {
     auth?: AuthPrincipal;
   }
