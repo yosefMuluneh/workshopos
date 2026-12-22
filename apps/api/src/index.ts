@@ -1,4 +1,4 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 
 import { createApp } from './app.js';
 import { createAuthRateLimiters } from './auth/rate-limit.js';
