@@ -1,6 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TYPE "user_status" AS ENUM ('ACTIVE', 'SUSPENDED');
+CREATE TYPE "platform_admin_status" AS ENUM ('ACTIVE', 'SUSPENDED');
 CREATE TYPE "organization_status" AS ENUM ('ACTIVE', 'SUSPENDED', 'ARCHIVED');
 CREATE TYPE "membership_role" AS ENUM ('OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF');
 CREATE TYPE "membership_status" AS ENUM ('ACTIVE', 'SUSPENDED');
@@ -23,6 +24,20 @@ CREATE TABLE "users" (
 );
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 CREATE INDEX "users_status_created_at_idx" ON "users"("status", "created_at");
+
+CREATE TABLE "platform_admin_grants" (
+  "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+  "user_id" UUID NOT NULL,
+  "status" "platform_admin_status" NOT NULL DEFAULT 'ACTIVE',
+  "granted_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "revoked_at" TIMESTAMPTZ(6),
+  "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "platform_admin_grants_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "platform_admin_grants_user_id_key" UNIQUE ("user_id"),
+  CONSTRAINT "platform_admin_grants_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE INDEX "platform_admin_grants_status_created_at_idx" ON "platform_admin_grants"("status", "created_at");
 
 CREATE TABLE "organizations" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
