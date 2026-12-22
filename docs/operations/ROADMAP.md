@@ -6,15 +6,17 @@ Deliver small reviewable increments on feature branches. The developer pulls and
 
 - [x] Confirm product model and architecture baseline.
 - [x] Establish monorepo conventions and engineering documentation.
-- [ ] Validate local toolchain and install dependencies.
+- [x] Validate local toolchain and install dependencies.
 - [ ] Add initial CI checks.
 
 ## M1 — Local infrastructure and packages
 
-- [ ] Docker Compose for PostgreSQL and Redis with health checks and persistent local volumes.
-- [ ] API, web, worker, and contracts package scaffolds.
-- [ ] Environment validation and .env.example.
-- [ ] Root scripts for lint, typecheck, tests, and builds.
+- [x] Docker Compose for PostgreSQL and Redis with health checks and persistent local volumes.
+- [x] API, web, worker, and contracts package scaffolds.
+- [x] Environment validation and .env.example.
+- [x] Root scripts for lint, typecheck, tests, and builds.
+
+M1 implementation is in place; local verification is pending.
 
 ## M2 — API foundation
 
