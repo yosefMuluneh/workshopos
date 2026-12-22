@@ -51,8 +51,12 @@ export function createApp({
     });
   });
 
-  const errorHandler: ErrorRequestHandler = (_error: unknown, _request, response, _next) => {
-    console.error('Unhandled request error');
+  const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+    if (response.headersSent) {
+      next(error);
+      return;
+    }
+    console.error('Unhandled request error', error);
     response.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',
