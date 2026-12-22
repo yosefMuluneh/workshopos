@@ -146,7 +146,7 @@ model OrganizationMembership {
   user           User             @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, userId])
-  @@unique([organizationId], where: { role: OWNER, status: ACTIVE }, map: "organization_one_active_owner_key")
+  @@unique([organizationId], where: { role: "OWNER", status: "ACTIVE" }, map: "organization_one_active_owner_key")
   @@index([userId, status])
   @@index([organizationId, role, status])
   @@map("organization_memberships")
@@ -270,7 +270,7 @@ model Reservation {
   @@index([userId, createdAt])
   @@index([sessionId, status])
   @@index([organizationId, createdAt])
-  @@unique([userId, sessionId], where: { status: CONFIRMED }, map: "reservations_one_active_per_user_session_key")
+  @@unique([userId, sessionId], where: { status: "CONFIRMED" }, map: "reservations_one_active_per_user_session_key")
   @@map("reservations")
 }
 
