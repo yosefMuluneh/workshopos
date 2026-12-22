@@ -10,7 +10,7 @@ import { createAuthRateLimiters } from './rate-limit.js';
 import { AuthService } from './service.js';
 import { prisma } from '../db/client.js';
 
-const redis = new Redis(env.REDIS_URL, { lazyConnect: true });
+const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1 });
 const rateLimiters = createAuthRateLimiters(redis, 'workshopos:test:' + randomUUID());
 const authService = new AuthService(prisma, {
   accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
@@ -31,7 +31,7 @@ const app = createApp({
 
 describe('Redis-backed authentication rate limits', () => {
   beforeAll(async () => {
-    await Promise.all([redis.connect(), prisma.$connect()]);
+    await Promise.all([redis.ping(), prisma.$connect()]);
   });
 
   afterAll(async () => {
