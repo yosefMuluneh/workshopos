@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
