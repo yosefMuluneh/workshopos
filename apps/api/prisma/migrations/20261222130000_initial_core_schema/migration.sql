@@ -162,11 +162,59 @@ CREATE TABLE "sessions" (
   CONSTRAINT "sessions_booking_window_check" CHECK ("booking_closes_at" IS NULL OR "booking_opens_at" IS NULL OR "booking_closes_at" > "booking_opens_at"),
   CONSTRAINT "sessions_workshop_id_organization_id_fkey" FOREIGN KEY ("workshop_id", "organization_id") REFERENCES "workshops"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "sessions_venue_id_fkey" FOREIGN KEY ("venue_id") REFERENCES "venues"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT "sessions_venue_org_fkey" FOREIGN KEY ("venue_id", "organization_id") REFERENCES "venues"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 CREATE INDEX "sessions_organization_id_status_starts_at_idx" ON "sessions"("organization_id", "status", "starts_at");
 CREATE INDEX "sessions_workshop_id_starts_at_idx" ON "sessions"("workshop_id", "starts_at");
 CREATE INDEX "sessions_venue_id_starts_at_idx" ON "sessions"("venue_id", "starts_at");
+
+CREATE FUNCTION "workshopos_validate_session_venue_tenant"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW."venue_id" IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM "venues"
+    WHERE "id" = NEW."venue_id"
+      AND "organization_id" = NEW."organization_id"
+  ) THEN
+    RAISE EXCEPTION 'Session venue must belong to the same organization'
+      USING ERRCODE = '23503';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER "sessions_validate_venue_tenant"
+BEFORE INSERT OR UPDATE OF "venue_id", "organization_id"
+ON "sessions"
+FOR EACH ROW
+EXECUTE FUNCTION "workshopos_validate_session_venue_tenant"();
+
+CREATE FUNCTION "workshopos_validate_venue_tenant_change"()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW."organization_id" <> OLD."organization_id" AND EXISTS (
+    SELECT 1
+    FROM "sessions"
+    WHERE "venue_id" = OLD."id"
+      AND "organization_id" <> NEW."organization_id"
+  ) THEN
+    RAISE EXCEPTION 'Venue organization cannot change while linked to sessions'
+      USING ERRCODE = '23503';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER "venues_validate_tenant_change"
+BEFORE UPDATE OF "organization_id"
+ON "venues"
+FOR EACH ROW
+EXECUTE FUNCTION "workshopos_validate_venue_tenant_change"();
+
 
 CREATE TABLE "reservations" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
