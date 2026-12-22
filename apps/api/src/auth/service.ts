@@ -439,7 +439,7 @@ export class AuthService {
     if (!user || user.status !== 'ACTIVE') return;
 
     const resetToken = await this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0)) IS NULL AS locked`;
       const now = new Date();
       const recentRequest = await tx.passwordResetToken.findFirst({
         where: {
@@ -505,7 +505,7 @@ export class AuthService {
       });
       if (!initialToken) return { kind: 'invalid' as const };
 
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${initialToken.userId}, 0))`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${initialToken.userId}, 0)) IS NULL AS locked`;
       const resetToken = await tx.passwordResetToken.findUnique({
         where: { tokenHash },
       });
