@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import cors from 'cors';
-import express, { type ErrorRequestHandler } from 'express';
+import express, { type Application, type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
 
 type AppDependencies = {
@@ -12,7 +12,7 @@ type AppDependencies = {
 export function createApp({
   checkDatabase,
   corsOrigin = 'http://localhost:3000',
-}: AppDependencies) {
+}: AppDependencies): Application {
   const app = express();
 
   app.disable('x-powered-by');
