@@ -170,7 +170,7 @@ CREATE INDEX "sessions_venue_id_starts_at_idx" ON "sessions"("venue_id", "starts
 CREATE FUNCTION "workshopos_validate_session_venue_tenant"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW."venue_id" IS NOT NULL AND NOT EXISTS (
     SELECT 1
@@ -183,7 +183,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER "sessions_validate_venue_tenant"
 BEFORE INSERT OR UPDATE OF "venue_id", "organization_id"
@@ -194,7 +194,7 @@ EXECUTE FUNCTION "workshopos_validate_session_venue_tenant"();
 CREATE FUNCTION "workshopos_validate_venue_tenant_change"()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW."organization_id" <> OLD."organization_id" AND EXISTS (
     SELECT 1
@@ -207,7 +207,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER "venues_validate_tenant_change"
 BEFORE UPDATE OF "organization_id"
