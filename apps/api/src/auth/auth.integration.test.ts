@@ -384,7 +384,14 @@ describe.sequential('authentication API integration', () => {
     const activeSessions = await prisma.refreshSession.count({
       where: { userId: account.userId, revokedAt: null },
     });
-    expect(activeSessions).toBe(0);
+    // The two sessions created before the reset must be revoked. The successful
+    // post-reset login above is expected to create one new active session.
+    expect(activeSessions).toBe(1);
+
+    const newAccessToken = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', 'Bearer ' + (newLogin.body.accessToken as string));
+    expect(newAccessToken.status).toBe(200);
 
     const oldAccessToken = await request(app)
       .get('/api/v1/auth/me')
