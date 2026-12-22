@@ -2,7 +2,7 @@
 
 A multi-organization workshop booking platform. Customers discover workshops and reserve seats; organizations manage workshops, sessions, venues, staff, and reservations from an isolated workspace.
 
-**Status:** Early development — repository foundation in progress.
+**Status:** Early development — local infrastructure and application scaffolding.
 
 ## Product direction
 
@@ -25,6 +25,10 @@ WorkshopOS is a multi-tenant SaaS platform with a public workshop directory, one
 - apps/worker — background job processors
 - packages/contracts — shared API contracts and schemas
 - docs — product, architecture, decisions, and operations
+
+## Local setup
+
+See [Local Development](docs/operations/LOCAL_DEVELOPMENT.md).
 
 ## Engineering principles
 
