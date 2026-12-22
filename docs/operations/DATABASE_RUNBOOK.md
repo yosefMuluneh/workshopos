@@ -12,7 +12,7 @@
 ## Everyday commands
 
 - `pnpm --filter @workshopos/api db:generate`: regenerate the typed client after schema changes.
-- `pnpm --filter @workshopos/api exec prisma migrate dev`: create/apply a local development migration.
+- `pnpm --filter @workshopos/api exec prisma migrate dev --name <migration_name>`: create and apply a new local development migration.
 - `pnpm --filter @workshopos/api db:deploy`: apply committed migrations without creating new ones.
 - `pnpm --filter @workshopos/api db:seed`: idempotently upsert sample data.
 - `pnpm --filter @workshopos/api db:studio`: open Prisma Studio.

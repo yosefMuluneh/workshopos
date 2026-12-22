@@ -145,7 +145,6 @@ CREATE TABLE "sessions" (
   CONSTRAINT "sessions_reserved_count_range_check" CHECK ("reserved_count" >= 0 AND "reserved_count" <= "capacity"),
   CONSTRAINT "sessions_time_range_check" CHECK ("ends_at" > "starts_at"),
   CONSTRAINT "sessions_booking_window_check" CHECK ("booking_closes_at" IS NULL OR "booking_opens_at" IS NULL OR "booking_closes_at" > "booking_opens_at"),
-  CONSTRAINT "sessions_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "sessions_workshop_id_organization_id_fkey" FOREIGN KEY ("workshop_id", "organization_id") REFERENCES "workshops"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "sessions_venue_id_fkey" FOREIGN KEY ("venue_id") REFERENCES "venues"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "sessions_venue_org_fkey" FOREIGN KEY ("venue_id", "organization_id") REFERENCES "venues"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE
@@ -170,7 +169,6 @@ CREATE TABLE "reservations" (
   CONSTRAINT "reservations_reference_key" UNIQUE ("reference"),
   CONSTRAINT "reservations_quantity_positive_check" CHECK ("quantity" > 0),
   CONSTRAINT "reservations_session_id_organization_id_fkey" FOREIGN KEY ("session_id", "organization_id") REFERENCES "sessions"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT "reservations_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "reservations_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 CREATE INDEX "reservations_user_id_created_at_idx" ON "reservations"("user_id", "created_at");

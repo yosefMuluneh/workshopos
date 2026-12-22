@@ -3,6 +3,7 @@ import { env } from './config/env.js';
 import { prisma } from './db/client.js';
 
 const app = createApp({
+  corsOrigin: env.CORS_ORIGIN,
   checkDatabase: async () => {
     await prisma.$queryRaw`SELECT 1`;
   },
