@@ -5,12 +5,8 @@ export type AuthPrincipal = {
   displayName: string;
 };
 
-declare global {
-  namespace Express {
-    interface Request {
-      auth?: AuthPrincipal;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    auth?: AuthPrincipal;
   }
 }
-
-export {};
