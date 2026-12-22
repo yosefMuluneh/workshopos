@@ -31,7 +31,7 @@ Users, platform-admin grants, organizations, memberships, invitations, categorie
 
 Tenant context is derived from authenticated identity and verified membership. It is never trusted from a request body or query parameter. Repository methods must require organization context and scope every read/write.
 
-Composite foreign keys prevent a session from referencing a workshop or venue owned by another organization, and prevent a reservation from referencing a session under a different organization. These database constraints complement, but do not replace, authorization checks.
+A composite foreign key binds each session to a workshop in the same organization, and another binds each reservation to a session in the same organization. PostgreSQL triggers validate that a session's optional venue belongs to the same organization and prevent a linked venue from being moved across organizations. These database constraints complement, but do not replace, authorization checks.
 
 ## Operational tables
 
