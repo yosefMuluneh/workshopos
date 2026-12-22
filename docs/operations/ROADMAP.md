@@ -24,7 +24,7 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Add initial SQL migration with tenant-composite foreign keys, reservation checks, and partial active-reservation uniqueness.
 - [x] Add Prisma client lifecycle and API liveness/readiness endpoints.
 - [x] Add idempotent development seed and API health tests.
-- [ ] Local dependency installation, Prisma generation, migration, seed, and verification.
+- [x] Local dependency installation, Prisma generation, migration, seed, and verification.
 
 ## M3 — Authentication and identity
 
