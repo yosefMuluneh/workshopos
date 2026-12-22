@@ -298,7 +298,7 @@ CREATE TABLE "audit_logs" (
 );
 CREATE INDEX "audit_logs_organization_id_created_at_idx" ON "audit_logs"("organization_id", "created_at");
 CREATE INDEX "audit_logs_actor_user_id_created_at_idx" ON "audit_logs"("actor_user_id", "created_at");
-CREATE INDEX "audit_logs_target_idx" ON "audit_logs"("target_type", "target_id");
+CREATE INDEX "audit_logs_target_type_target_id_idx" ON "audit_logs"("target_type", "target_id");
 
 CREATE TABLE "outbox_events" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
