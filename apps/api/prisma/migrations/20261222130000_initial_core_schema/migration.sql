@@ -161,7 +161,7 @@ CREATE TABLE "sessions" (
   CONSTRAINT "sessions_time_range_check" CHECK ("ends_at" > "starts_at"),
   CONSTRAINT "sessions_booking_window_check" CHECK ("booking_closes_at" IS NULL OR "booking_opens_at" IS NULL OR "booking_closes_at" > "booking_opens_at"),
   CONSTRAINT "sessions_workshop_id_organization_id_fkey" FOREIGN KEY ("workshop_id", "organization_id") REFERENCES "workshops"("id", "organization_id") ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT "sessions_venue_id_fkey" FOREIGN KEY ("venue_id") REFERENCES "venues"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "sessions_venue_id_fkey" FOREIGN KEY ("venue_id") REFERENCES "venues"("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 CREATE INDEX "sessions_organization_id_status_starts_at_idx" ON "sessions"("organization_id", "status", "starts_at");
 CREATE INDEX "sessions_workshop_id_starts_at_idx" ON "sessions"("workshop_id", "starts_at");
