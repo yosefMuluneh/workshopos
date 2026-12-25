@@ -85,3 +85,56 @@ export type CurrentUserResponse = z.infer<typeof currentUserResponseSchema>;
 export type AuthMessageResponse = z.infer<typeof authMessageResponseSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 export type SessionListResponse = z.infer<typeof sessionListResponseSchema>;
+
+
+export const organizationRoleSchema = z.enum([
+  'OWNER',
+  'ADMIN',
+  'WORKSHOP_MANAGER',
+  'STAFF',
+]);
+
+export const organizationSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(2).max(160),
+  slug: z.string().min(2).max(80),
+  description: z.string().nullable(),
+  timezone: z.string().min(1).max(64),
+  status: z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']),
+  role: organizationRoleSchema.optional(),
+});
+
+export const createOrganizationRequestSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  slug: z.string().trim().min(2).max(80).optional(),
+  description: z.string().trim().max(5000).nullable().optional(),
+  timezone: z.string().trim().min(1).max(64).optional(),
+});
+
+export const updateOrganizationRequestSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160).optional(),
+    description: z.string().trim().max(5000).nullable().optional(),
+    timezone: z.string().trim().min(1).max(64).optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0);
+
+export const createOrganizationInvitationRequestSchema = z.object({
+  email: authEmailSchema,
+  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
+});
+
+export const acceptOrganizationInvitationRequestSchema = z.object({
+  token: z.string().min(32).max(256),
+});
+
+export type OrganizationRole = z.infer<typeof organizationRoleSchema>;
+export type Organization = z.infer<typeof organizationSchema>;
+export type CreateOrganizationRequest = z.infer<typeof createOrganizationRequestSchema>;
+export type UpdateOrganizationRequest = z.infer<typeof updateOrganizationRequestSchema>;
+export type CreateOrganizationInvitationRequest = z.infer<
+  typeof createOrganizationInvitationRequestSchema
+>;
+export type AcceptOrganizationInvitationRequest = z.infer<
+  typeof acceptOrganizationInvitationRequestSchema
+>;
