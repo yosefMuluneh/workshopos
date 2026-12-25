@@ -28,9 +28,10 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M3 — Authentication and identity
 
-- [ ] Registration, login, logout, refresh rotation, current-user endpoint.
-- [ ] Password recovery and abuse protections.
-- [ ] Session revocation and integration tests.
+- [x] Registration, login, logout, refresh rotation, and current-user endpoint.
+- [x] Password recovery, single-use tokens, and abuse protections.
+- [x] Session listing/revocation, refresh-reuse detection, and integration tests.
+- [ ] Local dependency installation, auth integration tests, and full verification.
 
 ## M4 — Organizations and access control
 
@@ -65,7 +66,7 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 - [ ] Transactional outbox dispatcher and BullMQ worker.
 - [ ] Invitation delivery, retry/dead-letter handling.
-- [ ] Notification foundations.
+- [ ] Notification foundations, including password-reset email delivery.
 
 ## M10 — Platform administration
 

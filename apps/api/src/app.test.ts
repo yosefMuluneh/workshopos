@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createApp } from './app.js';
+import { createApp, isEmailUniqueConflict } from './app.js';
 
 describe('health endpoints', () => {
   it('reports liveness without depending on external services', async () => {
@@ -14,18 +14,76 @@ describe('health endpoints', () => {
     expect(response.headers['x-request-id']).toBeTruthy();
   });
 
-  it('reports readiness when PostgreSQL responds', async () => {
-    const app = createApp({ checkDatabase: vi.fn().mockResolvedValue(undefined) });
+  it('returns a safe 400 response for malformed JSON', async () => {
+    const app = createApp({ checkDatabase: vi.fn() });
+    const response = await request(app)
+      .post('/not-found')
+      .set('Content-Type', 'application/json')
+      .send('{invalid');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('INVALID_JSON');
+  });
+
+  it('recognizes duplicate emails from Prisma driver-adapter metadata', () => {
+    const error = {
+      code: 'P2002',
+      meta: {
+        driverAdapterError: {
+          cause: {
+            constraint: { index: 'users_email_key' },
+          },
+        },
+        modelName: 'User',
+      },
+    };
+
+    expect(isEmailUniqueConflict(error)).toBe(true);
+  });
+
+  it('recognizes duplicate emails from standard Prisma metadata', () => {
+    expect(
+      isEmailUniqueConflict({
+        code: 'P2002',
+        meta: { target: ['email'] },
+      }),
+    ).toBe(true);
+  });
+
+  it('does not classify unrelated unique constraints as duplicate emails', () => {
+    expect(
+      isEmailUniqueConflict({
+        code: 'P2002',
+        meta: {
+          driverAdapterError: {
+            cause: {
+              constraint: { index: 'organizations_slug_key' },
+            },
+          },
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it('reports readiness when PostgreSQL and Redis respond', async () => {
+    const app = createApp({
+      checkDatabase: vi.fn().mockResolvedValue(undefined),
+      checkRedis: vi.fn().mockResolvedValue(undefined),
+    });
 
     const response = await request(app).get('/health/ready');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: 'ready', checks: { database: 'ok' } });
+    expect(response.body).toEqual({
+      status: 'ready',
+      checks: { database: 'ok', redis: 'ok' },
+    });
   });
 
   it('returns 503 when PostgreSQL is unavailable', async () => {
     const app = createApp({
       checkDatabase: vi.fn().mockRejectedValue(new Error('connection refused')),
+      checkRedis: vi.fn().mockResolvedValue(undefined),
     });
 
     const response = await request(app).get('/health/ready');
@@ -33,7 +91,22 @@ describe('health endpoints', () => {
     expect(response.status).toBe(503);
     expect(response.body).toEqual({
       status: 'not_ready',
-      checks: { database: 'unavailable' },
+      checks: { database: 'unavailable', redis: 'ok' },
+    });
+  });
+
+  it('returns 503 when Redis is unavailable', async () => {
+    const app = createApp({
+      checkDatabase: vi.fn().mockResolvedValue(undefined),
+      checkRedis: vi.fn().mockRejectedValue(new Error('connection refused')),
+    });
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({
+      status: 'not_ready',
+      checks: { database: 'ok', redis: 'unavailable' },
     });
   });
 });
