@@ -1,26 +1,82 @@
 import { randomUUID } from 'node:crypto';
 
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Application, type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
 
+import { AuthError } from './auth/errors.js';
+import { createAuthRouter } from './auth/routes.js';
+import type { AuthRateLimiters } from './auth/rate-limit.js';
+import type { AuthService } from './auth/service.js';
+
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
+  checkRedis?: () => Promise<void>;
   corsOrigin?: string;
+  trustProxyHops?: number;
+  authService?: AuthService;
+  authRateLimiters?: AuthRateLimiters;
+  secureCookies?: boolean;
+  refreshTokenTtlDays?: number;
 };
+
+const passThrough: AuthRateLimiters = {
+  standard: (_request, _response, next) => next(),
+  recovery: (_request, _response, next) => next(),
+};
+
+export function isEmailUniqueConflict(error: unknown): boolean {
+  const prismaError =
+    typeof error === 'object' && error !== null
+      ? (error as {
+          code?: unknown;
+          meta?: {
+            target?: unknown;
+            driverAdapterError?: {
+              cause?: {
+                constraint?: { index?: unknown };
+              };
+            };
+          };
+        })
+      : null;
+
+  const uniqueTarget = prismaError?.meta?.target;
+  const adapterConstraint = prismaError?.meta?.driverAdapterError?.cause?.constraint?.index;
+
+  return (
+    prismaError?.code === 'P2002' &&
+    ((Array.isArray(uniqueTarget) && uniqueTarget.includes('email')) ||
+      uniqueTarget === 'users_email_key' ||
+      adapterConstraint === 'users_email_key')
+  );
+}
 
 export function createApp({
   checkDatabase,
+  checkRedis = async () => undefined,
   corsOrigin = 'http://localhost:3000',
+  trustProxyHops = 0,
+  authService,
+  authRateLimiters = passThrough,
+  secureCookies = false,
+  refreshTokenTtlDays = 30,
 }: AppDependencies): Application {
   const app = express();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', trustProxyHops);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
   app.use((request, response, next) => {
-    const requestId = request.header('x-request-id')?.slice(0, 100) || randomUUID();
+    const suppliedRequestId = request.header('x-request-id');
+    const requestId =
+      suppliedRequestId && /^[A-Za-z0-9._-]{1,100}$/.test(suppliedRequestId)
+        ? suppliedRequestId
+        : randomUUID();
     response.setHeader('x-request-id', requestId);
     next();
   });
@@ -34,13 +90,42 @@ export function createApp({
   });
 
   app.get('/health/ready', async (_request, response) => {
+    const checks = {
+      database: 'ok' as 'ok' | 'unavailable',
+      redis: 'ok' as 'ok' | 'unavailable',
+    };
+
     try {
       await checkDatabase();
-      response.status(200).json({ status: 'ready', checks: { database: 'ok' } });
     } catch {
-      response.status(503).json({ status: 'not_ready', checks: { database: 'unavailable' } });
+      checks.database = 'unavailable';
     }
+
+    try {
+      await checkRedis();
+    } catch {
+      checks.redis = 'unavailable';
+    }
+
+    const ready = checks.database === 'ok' && checks.redis === 'ok';
+    response.status(ready ? 200 : 503).json({
+      status: ready ? 'ready' : 'not_ready',
+      checks,
+    });
   });
+
+  if (authService) {
+    app.use(
+      '/api/v1/auth',
+      createAuthRouter({
+        authService,
+        rateLimiters: authRateLimiters,
+        corsOrigin,
+        secureCookies,
+        refreshTokenTtlDays,
+      }),
+    );
+  }
 
   app.use((_request, response) => {
     response.status(404).json({
@@ -51,12 +136,57 @@ export function createApp({
     });
   });
 
-  const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+  const errorHandler: ErrorRequestHandler = (error: unknown, request, response, next) => {
     if (response.headersSent) {
       next(error);
       return;
     }
-    console.error('Unhandled request error', error);
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'type' in error &&
+      error.type === 'entity.parse.failed'
+    ) {
+      response.status(400).json({
+        error: { code: 'INVALID_JSON', message: 'The request body must be valid JSON.' },
+      });
+      return;
+    }
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'type' in error &&
+      error.type === 'entity.too.large'
+    ) {
+      response.status(413).json({
+        error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is too large.' },
+      });
+      return;
+    }
+
+    if (error instanceof AuthError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message },
+      });
+      return;
+    }
+
+    const isEmailUniqueConflictResult = isEmailUniqueConflict(error);
+
+    if (isEmailUniqueConflictResult) {
+      response.status(409).json({
+        error: { code: 'RESOURCE_CONFLICT', message: 'An account with that email already exists.' },
+      });
+      return;
+    }
+
+    console.error('Unhandled request error', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+      requestId: response.getHeader('x-request-id'),
+      path: request.path,
+    });
     response.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',
