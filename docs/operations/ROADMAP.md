@@ -35,9 +35,12 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M4 — Organizations and access control
 
-- [ ] Organization creation/profile.
-- [ ] Memberships, roles, invitations, authorization policies.
-- [ ] Tenant-isolation tests.
+- [x] Organization creation/profile API with owner membership created transactionally.
+- [x] Membership listing, role changes, removal, invitation creation/acceptance/revocation.
+- [x] Server-side role authorization and tenant-scoped resource access.
+- [x] Audit events for organization, membership, and invitation mutations.
+- [x] Integration tests for tenant isolation, invitation acceptance, and owner-only actions.
+- [ ] Developer-run PostgreSQL integration tests, typecheck, lint, and production build.
 
 ## M5 — Workshop operations
 
