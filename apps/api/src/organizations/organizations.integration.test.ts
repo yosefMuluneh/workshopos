@@ -129,6 +129,7 @@ describe.sequential('organization API integration', () => {
   it('allows an invited user to join only with the invited account email', async () => {
     const owner = await register();
     const invitee = await register();
+    const outsider = await register();
     const created = await request(app)
       .post('/api/v1/organizations')
       .set(bearer(owner.token))
@@ -142,6 +143,13 @@ describe.sequential('organization API integration', () => {
       .send({ email: invitee.email, role: 'STAFF' });
     expect(invitation.status).toBe(201);
     expect(invitation.body.token).toBeTruthy();
+
+    const mismatchedAccount = await request(app)
+      .post('/api/v1/organizations/invitations/accept')
+      .set(bearer(outsider.token))
+      .send({ token: invitation.body.token });
+    expect(mismatchedAccount.status).toBe(403);
+    expect(mismatchedAccount.body.error.code).toBe('INVITATION_EMAIL_MISMATCH');
 
     const accepted = await request(app)
       .post('/api/v1/organizations/invitations/accept')
@@ -158,6 +166,12 @@ describe.sequential('organization API integration', () => {
       where: { organizationId_userId: { organizationId, userId: invitee.userId } },
     });
     expect(membership).toMatchObject({ role: 'STAFF', status: 'ACTIVE' });
+
+    const replay = await request(app)
+      .post('/api/v1/organizations/invitations/accept')
+      .set(bearer(invitee.token))
+      .send({ token: invitation.body.token });
+    expect(replay.status).toBe(400);
   });
 
   it('prevents non-owners from managing invitations and protects the owner role', async () => {
