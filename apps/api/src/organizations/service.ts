@@ -361,6 +361,14 @@ export class OrganizationService {
   async acceptInvitation(userId: string, token: string) {
     const tokenHash = hashOpaqueToken(token);
     return this.db.$transaction(async (tx) => {
+      const initialInvitation = await tx.organizationInvitation.findUnique({
+        where: { tokenHash },
+        select: { id: true },
+      });
+      if (!initialInvitation) {
+        throw new AuthError(400, 'INVALID_INVITATION', 'The invitation is invalid, expired, or no longer available.');
+      }
+      await tx.$queryRaw`SELECT id FROM organization_invitations WHERE id = ${initialInvitation.id} FOR UPDATE`;
       const invitation = await tx.organizationInvitation.findUnique({
         where: { tokenHash },
         include: { organization: true },
