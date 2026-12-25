@@ -31,6 +31,15 @@ const permissions: Record<OrganizationRole, ReadonlySet<string>> = {
   STAFF: new Set(['organization:read']),
 };
 
+function assertTimezone(timezone: string | undefined): void {
+  if (!timezone) return;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+  } catch {
+    throw new AuthError(400, 'INVALID_TIMEZONE', 'The timezone must be a valid IANA timezone.');
+  }
+}
+
 function slugify(value: string): string {
   return value
     .normalize('NFKD')
