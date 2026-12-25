@@ -3,6 +3,7 @@ import { Redis } from 'ioredis';
 import { createApp } from './app.js';
 import { createAuthRateLimiters } from './auth/rate-limit.js';
 import { AuthService } from './auth/service.js';
+import { OrganizationService } from './organizations/service.js';
 import { env } from './config/env.js';
 import { prisma } from './db/client.js';
 
@@ -38,6 +39,8 @@ async function start(): Promise<void> {
       : undefined,
   );
 
+  const organizationService = new OrganizationService(prisma);
+
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
     trustProxyHops: env.TRUST_PROXY_HOPS,
@@ -48,6 +51,7 @@ async function start(): Promise<void> {
       await redis.ping();
     },
     authService,
+    organizationService,
     authRateLimiters: createAuthRateLimiters(redis),
     secureCookies: env.NODE_ENV === 'production',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
