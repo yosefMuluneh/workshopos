@@ -171,7 +171,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   Explore more workshops <span aria-hidden="true">↗</span>
                 </Link>
                 <p className="detail-aside-card__note">
-                  Reservations are not available on this page yet.
+                  Online reservations are planned for a future release.
                 </p>
               </div>
             </aside>
