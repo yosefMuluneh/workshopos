@@ -9,6 +9,8 @@ import { AuthError } from './auth/errors.js';
 import { createAuthRouter } from './auth/routes.js';
 import type { AuthRateLimiters } from './auth/rate-limit.js';
 import type { AuthService } from './auth/service.js';
+import { createOrganizationRouter } from './organizations/routes.js';
+import type { OrganizationService } from './organizations/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -16,6 +18,7 @@ type AppDependencies = {
   corsOrigin?: string;
   trustProxyHops?: number;
   authService?: AuthService;
+  organizationService?: OrganizationService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -59,6 +62,7 @@ export function createApp({
   corsOrigin = 'http://localhost:3000',
   trustProxyHops = 0,
   authService,
+  organizationService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
@@ -123,6 +127,17 @@ export function createApp({
         corsOrigin,
         secureCookies,
         refreshTokenTtlDays,
+      }),
+    );
+  }
+
+  if (authService && organizationService) {
+    app.use(
+      '/api/v1/organizations',
+      createOrganizationRouter({
+        authService,
+        organizationService,
+        rateLimiters: authRateLimiters,
       }),
     );
   }
