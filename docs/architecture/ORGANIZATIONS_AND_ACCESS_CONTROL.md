@@ -19,7 +19,7 @@ M4 implements the organization boundary on top of the identity and organization 
 | Update organization profile          | Yes   | No    | No               | No    |
 | Read member directory                | Yes   | No    | No               | No    |
 | Change member roles / remove members | Yes   | No    | No               | No    |
-| Create, list, revoke invitations     | Yes   | No    | No               | No    |
+| Create, list, revoke invitations     | Yes   | No    | No               | No    | Yes   | No    | No               | No    |
 
 M5 adds workshop, venue, and session permissions for Admin and Workshop Manager. Staff permissions will be expanded only alongside the operational actions they need.
 
@@ -39,19 +39,19 @@ Ownership is protected: M4 does not allow an owner to be demoted or removed thro
 
 All endpoints below require an Authorization Bearer access token.
 
-| Method | Path                                                            | Purpose                                  |
-| ------ | --------------------------------------------------------------- | ---------------------------------------- |
-| POST   | /api/v1/organizations                                           | Create an organization and become its owner |
-| GET    | /api/v1/organizations                                           | List the caller's active organizations  |
-| GET    | /api/v1/organizations/:organizationId                           | Read an organization profile            |
-| PATCH  | /api/v1/organizations/:organizationId                           | Update an organization profile (owner)  |
-| GET    | /api/v1/organizations/:organizationId/members                   | List active members (owner)             |
-| PATCH  | /api/v1/organizations/:organizationId/members/:membershipId     | Change a member role (owner)            |
-| DELETE | /api/v1/organizations/:organizationId/members/:membershipId     | Suspend a membership (owner)            |
-| GET    | /api/v1/organizations/:organizationId/invitations               | List invitations (owner)                |
-| POST   | /api/v1/organizations/:organizationId/invitations               | Create an invitation (owner)            |
-| DELETE | /api/v1/organizations/:organizationId/invitations/:invitationId | Revoke a pending invitation (owner)     |
-| POST   | /api/v1/organizations/invitations/accept                        | Accept an invitation as the matching signed-in user |
+| Method | Path                                                            | Purpose                                             |
+| ------ | --------------------------------------------------------------- | --------------------------------------------------- |
+| POST   | /api/v1/organizations                                           | Create an organization and become its owner         |
+| GET    | /api/v1/organizations                                           | List the caller's active organizations              |
+| GET    | /api/v1/organizations/:organizationId                           | Read an organization profile                        |
+| PATCH  | /api/v1/organizations/:organizationId                           | Update an organization profile (owner)              |
+| GET    | /api/v1/organizations/:organizationId/members                   | List active members (owner)                         |
+| PATCH  | /api/v1/organizations/:organizationId/members/:membershipId     | Change a member role (owner)                        |
+| DELETE | /api/v1/organizations/:organizationId/members/:membershipId     | Suspend a membership (owner)                        |
+| GET    | /api/v1/organizations/:organizationId/invitations               | List invitations (owner)                            |
+| POST   | /api/v1/organizations/:organizationId/invitations               | Create an invitation (owner)                        |
+| DELETE | /api/v1/organizations/:organizationId/invitations/:invitationId | Revoke a pending invitation (owner)                 |
+| POST   | /api/v1/organizations/invitations/accept                        | Accept an invitation as the matching signed-in user | Accept an invitation as the matching signed-in user |
 
 ## Tenant isolation
 
