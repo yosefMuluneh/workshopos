@@ -212,7 +212,6 @@ export type UpdateVenueRequest = z.infer<typeof updateVenueRequestSchema>;
 export type CreateSessionRequest = z.infer<typeof createSessionRequestSchema>;
 export type UpdateSessionRequest = z.infer<typeof updateSessionRequestSchema>;
 
-
 export const publicWorkshopQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
   category: z.string().trim().min(1).max(100).optional(),

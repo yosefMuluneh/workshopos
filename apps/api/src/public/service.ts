@@ -33,10 +33,12 @@ function publicWorkshopSelect(now: Date) {
   };
 }
 
-function toPublicWorkshop<T extends {
-  category: { name: string; slug: string; isActive: boolean } | null;
-  sessions: { id: string; title: string | null; startsAt: Date; endsAt: Date }[];
-}>(workshop: T) {
+function toPublicWorkshop<
+  T extends {
+    category: { name: string; slug: string; isActive: boolean } | null;
+    sessions: { id: string; title: string | null; startsAt: Date; endsAt: Date }[];
+  },
+>(workshop: T) {
   return {
     ...workshop,
     category: workshop.category?.isActive
@@ -60,9 +62,7 @@ export class PublicExperienceService {
     const now = new Date();
     const where = {
       ...publicWorkshopWhere,
-      ...(input.category
-        ? { category: { is: { slug: input.category, isActive: true } } }
-        : {}),
+      ...(input.category ? { category: { is: { slug: input.category, isActive: true } } } : {}),
       ...(q
         ? {
             OR: [
