@@ -23,7 +23,9 @@ function clearProxyCookies(response: NextResponse) {
 }
 
 function forwardCookies(upstream: Response, response: NextResponse) {
-  for (const cookie of upstream.headers.getSetCookie()) {
+  const headers = upstream.headers as Headers & { getSetCookie?: () => string[] };
+  const cookies = headers.getSetCookie?.() ?? [];
+  for (const cookie of cookies) {
     const [pair, ...attributes] = cookie.split(';').map((part) => part.trim());
     const separator = pair?.indexOf('=') ?? -1;
     if (separator <= 0) continue;
