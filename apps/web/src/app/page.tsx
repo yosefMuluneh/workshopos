@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { SiteHeader } from '@/components/site-header';
 import { WorkshopCard } from '@/components/workshop-card';
@@ -25,19 +26,26 @@ function directoryHref(values: {
   return query ? '/?' + query : '/';
 }
 
-function EmptyDirectory({ query }: { query?: string | undefined }) {
+function EmptyDirectory({
+  query,
+  category,
+}: {
+  query?: string | undefined;
+  category?: string | undefined;
+}) {
+  const hasFilters = Boolean(query || category);
   return (
     <div className="directory-state">
       <span className="directory-state__eyebrow">A little quiet here</span>
-      <h3>{query ? 'No workshops match that search.' : 'The next chapter is taking shape.'}</h3>
+      <h3>{hasFilters ? 'No workshops match those filters.' : 'The next chapter is taking shape.'}</h3>
       <p>
-        {query
-          ? 'Try a different phrase or clear your filters to see what is available.'
+        {hasFilters
+          ? 'Try another search or clear your filters to see all available workshops.'
           : 'There are no public workshops to show just yet. Check back soon.'}
       </p>
-      {query ? (
+      {hasFilters ? (
         <Link className="text-link" href="/">
-          Clear search <span aria-hidden="true">↗</span>
+          Clear filters <span aria-hidden="true">↗</span>
         </Link>
       ) : null}
     </div>
@@ -68,6 +76,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   }
 
   const unavailable = workshopsResponse.status === 'rejected';
+
+  if (result && page > Math.max(result.pagination.totalPages, 1)) {
+    const lastPage = result.pagination.totalPages || undefined;
+    redirect(directoryHref({ q: query, category, page: lastPage }));
+  }
 
   const categories = categoriesResult?.categories ?? [];
 
@@ -246,7 +259,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </div>
             </>
           ) : (
-            <EmptyDirectory query={query} />
+            <EmptyDirectory query={query} category={category} />
           )}
         </section>
 
