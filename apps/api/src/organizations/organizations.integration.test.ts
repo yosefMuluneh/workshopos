@@ -44,7 +44,11 @@ async function register() {
     .set('Origin', env.CORS_ORIGIN)
     .send({ email, password, displayName: 'Organization Test' });
   expect(response.status).toBe(201);
-  return { email, userId: response.body.user.id as string, token: response.body.accessToken as string };
+  return {
+    email,
+    userId: response.body.user.id as string,
+    token: response.body.accessToken as string,
+  };
 }
 
 function bearer(token: string) {
@@ -219,12 +223,8 @@ describe.sequential('organization API integration', () => {
       .send({ name: 'Only My Organization' });
     organizationIds.push(created.body.organization.id as string);
 
-    const firstList = await request(app)
-      .get('/api/v1/organizations')
-      .set(bearer(first.token));
-    const secondList = await request(app)
-      .get('/api/v1/organizations')
-      .set(bearer(second.token));
+    const firstList = await request(app).get('/api/v1/organizations').set(bearer(first.token));
+    const secondList = await request(app).get('/api/v1/organizations').set(bearer(second.token));
 
     expect(firstList.body.organizations.map((item: { id: string }) => item.id)).toContain(
       created.body.organization.id,
