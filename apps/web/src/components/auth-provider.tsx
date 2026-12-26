@@ -10,7 +10,11 @@ import {
   type ReactNode,
 } from 'react';
 
-import { authSessionResponseSchema, type PublicUser } from '@workshopos/contracts';
+import {
+  authSessionResponseSchema,
+  currentUserResponseSchema,
+  type PublicUser,
+} from '@workshopos/contracts';
 
 type Credentials = { email: string; password: string };
 type Registration = Credentials & { displayName: string };
@@ -53,6 +57,20 @@ async function parseSession(response: Response) {
   return parsed.data;
 }
 
+async function fetchCurrentUser(accessToken: string): Promise<PublicUser> {
+  const response = await fetch('/api/auth/me', {
+    credentials: 'include',
+    headers: { authorization: 'Bearer ' + accessToken },
+    cache: 'no-store',
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  const parsed = currentUserResponseSchema.safeParse(payload);
+  if (!response.ok || !parsed.success) {
+    throw new Error('We could not verify your account. Please sign in again.');
+  }
+  return parsed.data.user;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -81,7 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         headers: { 'x-csrf-token': csrfToken },
       });
       const session = await parseSession(response);
-      applySession(session);
+      const currentUser = await fetchCurrentUser(session.accessToken);
+      applySession({ user: currentUser, accessToken: session.accessToken });
       return session.accessToken;
     } catch {
       setUser(null);
@@ -109,7 +128,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(credentials),
       });
       const session = await parseSession(response);
-      applySession(session);
+      const currentUser = await fetchCurrentUser(session.accessToken);
+      applySession({ user: currentUser, accessToken: session.accessToken });
     },
     [applySession],
   );
