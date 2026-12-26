@@ -1,5 +1,7 @@
 import {
+  publicWorkshopDetailResponseSchema,
   publicWorkshopListResponseSchema,
+  type PublicWorkshopDetailResponse,
   type PublicWorkshopListResponse,
 } from '@workshopos/contracts';
 
@@ -36,6 +38,39 @@ export async function getPublicWorkshops(
 
   if (!parsed.success) {
     throw new Error('The workshop directory returned an unexpected response.');
+  }
+
+  return parsed.data;
+}
+
+
+export async function getPublicWorkshopDetail(
+  organizationSlug: string,
+  workshopSlug: string,
+): Promise<PublicWorkshopDetailResponse | null> {
+  const response = await fetch(
+    API_BASE_URL +
+      '/api/v1/workshops/' +
+      encodeURIComponent(organizationSlug) +
+      '/' +
+      encodeURIComponent(workshopSlug),
+    {
+      next: { revalidate: 60 },
+      headers: { accept: 'application/json' },
+    },
+  );
+
+  if (response.status === 404) return null;
+
+  if (!response.ok) {
+    throw new Error('The workshop details are temporarily unavailable.');
+  }
+
+  const payload: unknown = await response.json();
+  const parsed = publicWorkshopDetailResponseSchema.safeParse(payload);
+
+  if (!parsed.success) {
+    throw new Error('The workshop details returned an unexpected response.');
   }
 
   return parsed.data;
