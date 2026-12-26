@@ -1,7 +1,9 @@
 import {
-  publicWorkshopCategoriesResponseSchema,\n  publicWorkshopDetailResponseSchema,
+  publicWorkshopCategoriesResponseSchema,
+  publicWorkshopDetailResponseSchema,
   publicWorkshopListResponseSchema,
-  type PublicWorkshopCategoriesResponse,\n  type PublicWorkshopDetailResponse,
+  type PublicWorkshopCategoriesResponse,
+  type PublicWorkshopDetailResponse,
   type PublicWorkshopListResponse,
 } from '@workshopos/contracts';
 
