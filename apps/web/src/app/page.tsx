@@ -52,14 +52,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     unavailable = true;
   }
 
-  const categories = Array.from(
-    new Map(
-      (result?.workshops ?? [])
-        .filter((workshop) => workshop.category)
-        .map((workshop) => [workshop.category!.slug, workshop.category!.name]),
-    ),
-    ([slug, name]) => ({ slug, name }),
-  );
+  const categoryMap = new Map<string, string>();
+  for (const workshop of result?.workshops ?? []) {
+    if (workshop.category) categoryMap.set(workshop.category.slug, workshop.category.name);
+  }
+  const categories = Array.from(categoryMap, ([slug, name]) => ({ slug, name }));
 
   const pagination = result?.pagination;
   const firstResult = pagination && pagination.total > 0
