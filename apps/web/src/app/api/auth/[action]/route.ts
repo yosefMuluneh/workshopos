@@ -12,8 +12,8 @@ function forwardCookies(upstream: Response, response: NextResponse) {
 
     const name = pair!.slice(0, separator);
     const value = pair!.slice(separator + 1);
-    const options = new Map(
-      attributes.map((attribute) => {
+    const options = new Map<string, string>(
+      attributes.map((attribute): [string, string] => {
         const index = attribute.indexOf('=');
         return index === -1
           ? [attribute.toLowerCase(), 'true']
@@ -30,7 +30,7 @@ function forwardCookies(upstream: Response, response: NextResponse) {
       httpOnly: options.has('httponly'),
       secure: options.has('secure'),
       sameSite,
-      path: options.get('path') ?? '/',
+      path: name === 'workshopos_refresh' ? '/api/auth' : options.get('path') ?? '/',
       ...(maxAgeValue !== undefined && Number.isFinite(Number(maxAgeValue))
         ? { maxAge: Number(maxAgeValue) }
         : {}),
