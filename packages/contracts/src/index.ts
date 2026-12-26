@@ -86,13 +86,7 @@ export type AuthMessageResponse = z.infer<typeof authMessageResponseSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 export type SessionListResponse = z.infer<typeof sessionListResponseSchema>;
 
-
-export const organizationRoleSchema = z.enum([
-  'OWNER',
-  'ADMIN',
-  'WORKSHOP_MANAGER',
-  'STAFF',
-]);
+export const organizationRoleSchema = z.enum(['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF']);
 
 export const organizationSchema = z.object({
   id: z.string().uuid(),
