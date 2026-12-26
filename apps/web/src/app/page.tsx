@@ -23,7 +23,7 @@ function directoryHref(values: {
   if (values.category) params.set('category', values.category);
   if (values.page && values.page > 1) params.set('page', String(values.page));
   const query = params.toString();
-  return query ? '/?' + query : '/';
+  return (query ? '/?' + query : '/') + '#discover';
 }
 
 function EmptyDirectory({
@@ -44,7 +44,7 @@ function EmptyDirectory({
           : 'There are no public workshops to show just yet. Check back soon.'}
       </p>
       {hasFilters ? (
-        <Link className="text-link" href="/">
+        <Link className="text-link" href="/#discover">
           Clear filters <span aria-hidden="true">↗</span>
         </Link>
       ) : null}
@@ -160,7 +160,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
 
           <div className="directory-toolbar">
-            <form action="/" method="get" className="search-form" role="search">
+            <form action="/#discover" method="get" className="search-form" role="search">
               <label className="sr-only" htmlFor="workshop-search">
                 Search workshops
               </label>
