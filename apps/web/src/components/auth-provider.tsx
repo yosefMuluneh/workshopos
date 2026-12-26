@@ -143,7 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(input),
       });
       const session = await parseSession(response);
-      applySession(session);
+      const currentUser = await fetchCurrentUser(session.accessToken);
+      applySession({ user: currentUser, accessToken: session.accessToken });
     },
     [applySession],
   );
@@ -157,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...(csrfToken ? { headers: { 'x-csrf-token': csrfToken } } : {}),
       });
     } catch {
-      // The local session is still cleared; the proxy also expires browser cookies on logout.
+      // Keep the UI signed out even if the network is unavailable.
     } finally {
       setUser(null);
       setAccessToken(null);
