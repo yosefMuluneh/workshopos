@@ -224,6 +224,66 @@ describe.sequential('workshop operations API integration', () => {
     expect(overlap.body.error.code).toBe('VENUE_TIME_CONFLICT');
   });
 
+  it('allows only one concurrent session cancellation and rejects later edits', async () => {
+    const owner = await register();
+    const organizationId = await createOrganization(owner.token);
+    const workshop = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/workshops')
+      .set(bearer(owner.token))
+      .send({ title: 'Concurrent Session Lifecycle' });
+    expect(workshop.status).toBe(201);
+
+    const window = futureWindow(35);
+    const created = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/sessions')
+      .set(bearer(owner.token))
+      .send({
+        workshopId: workshop.body.workshop.id,
+        startsAt: window.startsAt.toISOString(),
+        endsAt: window.endsAt.toISOString(),
+        capacity: 10,
+      });
+    expect(created.status).toBe(201);
+
+    const sessionId = created.body.session.id as string;
+    const cancelUrl = '/api/v1/organizations/' + organizationId + '/sessions/' + sessionId + '/cancel';
+    const results = await Promise.all([
+      request(app).post(cancelUrl).set(bearer(owner.token)),
+      request(app).post(cancelUrl).set(bearer(owner.token)),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+
+    const edit = await request(app)
+      .patch('/api/v1/organizations/' + organizationId + '/sessions/' + sessionId)
+      .set(bearer(owner.token))
+      .send({ title: 'Should not update a cancelled session' });
+    expect(edit.status).toBe(409);
+    expect(edit.body.error.code).toBe('SESSION_NOT_SCHEDULED');
+  });
+
+  it('rejects workshop edits after the workshop has been archived', async () => {
+    const owner = await register();
+    const organizationId = await createOrganization(owner.token);
+    const workshop = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/workshops')
+      .set(bearer(owner.token))
+      .send({ title: 'Archived Workshop Guard' });
+    expect(workshop.status).toBe(201);
+
+    const workshopId = workshop.body.workshop.id as string;
+    const archived = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/workshops/' + workshopId + '/archive')
+      .set(bearer(owner.token));
+    expect(archived.status).toBe(200);
+
+    const edit = await request(app)
+      .patch('/api/v1/organizations/' + organizationId + '/workshops/' + workshopId)
+      .set(bearer(owner.token))
+      .send({ title: 'Must remain archived' });
+    expect(edit.status).toBe(409);
+    expect(edit.body.error.code).toBe('WORKSHOP_ARCHIVED');
+  });
+
   it('enforces role permissions and tenant isolation for operational resources', async () => {
     const owner = await register();
     const staff = await register();
