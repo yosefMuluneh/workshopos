@@ -103,6 +103,18 @@ export class PublicExperienceService {
     };
   }
 
+  async listCategories() {
+    const categories = await this.db.category.findMany({
+      where: {
+        isActive: true,
+        workshops: { some: publicWorkshopWhere },
+      },
+      select: { name: true, slug: true },
+      orderBy: { name: 'asc' },
+    });
+    return { categories };
+  }
+
   async getWorkshop(organizationSlug: string, workshopSlug: string) {
     const now = new Date();
     const workshop = await this.db.workshop.findFirst({
