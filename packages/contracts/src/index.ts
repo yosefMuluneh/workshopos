@@ -258,6 +258,17 @@ export type PublicWorkshopCard = z.infer<typeof publicWorkshopCardSchema>;
 export type PublicWorkshopListResponse = z.infer<typeof publicWorkshopListResponseSchema>;
 export type PublicWorkshopDetailResponse = z.infer<typeof publicWorkshopDetailResponseSchema>;
 
+export const publicWorkshopCategoriesResponseSchema = z.object({
+  categories: z.array(z.object({
+    name: z.string().min(1).max(100),
+    slug: z.string().min(1).max(100),
+  })),
+});
+export type PublicWorkshopCategoriesResponse = z.infer<
+  typeof publicWorkshopCategoriesResponseSchema
+>;
+
+
 export const reservationStatusSchema = z.enum([
   'CONFIRMED',
   'CANCELLED',
