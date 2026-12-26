@@ -1345,3 +1345,55 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .detail-loading span { animation: none; }
 }
+
+
+/* Account overview */
+.account-overview { min-height: 650px; padding: 76px 7% 100px; }
+.account-overview__grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  margin-top: 42px;
+}
+.account-overview__card { min-width: 0; padding: 30px; border: 1px solid var(--line); background: var(--white); }
+.account-overview__card h2 { margin: 20px 0 24px; font-size: 30px; font-weight: 500; letter-spacing: -.06em; }
+.account-overview__card h2 em { color: var(--green); font-family: var(--serif); font-weight: 400; }
+.account-details { margin: 0; }
+.account-details > div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 15px 0; border-top: 1px solid var(--line); }
+.account-details dt { color: var(--muted); font-size: 10px; }
+.account-details dd { margin: 0; overflow-wrap: anywhere; color: var(--ink); font-size: 12px; }
+.account-overview__card--accent { background: #f0f2eb; }
+.account-overview__count { margin: 0; color: var(--green); font-family: var(--serif); font-size: 58px; line-height: 1; }
+.account-overview__muted { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.account-overview__next { display: grid; gap: 6px; margin: 22px 0; padding-top: 18px; border-top: 1px solid #d9dfd4; }
+.account-overview__next span { color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.account-overview__next strong { font-size: 14px; }
+.account-overview__next small { color: var(--muted); font-size: 10px; }
+.account-overview__button { width: 100%; justify-content: space-between; margin-top: 22px; }
+.account-overview__loading { display: grid; gap: 8px; margin: 20px 0; }
+.account-overview__loading span { height: 14px; background: #e2e7dc; animation: loading-pulse 1.4s ease-in-out infinite; }
+.account-overview__loading span:last-child { width: 65%; }
+.account-overview__discover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 14px;
+  padding: 26px 30px;
+  border: 1px solid var(--line);
+}
+.account-overview__discover h2 { margin: 0 0 7px; font-size: 20px; font-weight: 500; letter-spacing: -.04em; }
+.account-overview__discover p { margin: 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 900px) {
+  .account-overview { padding-right: 3%; padding-left: 3%; }
+  .account-overview__grid { grid-template-columns: 1fr 1fr; }
+  .account-overview__card { padding: 22px; }
+}
+@media (max-width: 640px) {
+  .account-overview { min-height: 520px; padding: 52px 0 70px; }
+  .account-overview__grid { grid-template-columns: 1fr; margin-top: 28px; }
+  .account-overview__discover { align-items: flex-start; flex-direction: column; padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-overview__loading span { animation: none; }
+}
