@@ -24,6 +24,13 @@ export function createPublicRouter(service: PublicExperienceService): Router {
   const router = Router();
 
   router.get(
+    '/workshop-categories',
+    asyncRoute(async (_request, response) => {
+      response.status(200).json(await service.listCategories());
+    }),
+  );
+
+  router.get(
     '/workshops',
     asyncRoute(async (request, response) => {
       const parsed = querySchema.safeParse(request.query);
