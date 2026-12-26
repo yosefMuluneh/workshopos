@@ -1442,3 +1442,15 @@ a {
 
 
 .reservation-card__venue { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-card,
+  .reservation-card {
+    transition: none;
+  }
+  .workshop-card:hover,
+  .reservation-card:hover {
+    transform: none;
+  }
+}
