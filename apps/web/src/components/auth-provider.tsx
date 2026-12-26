@@ -138,6 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           headers: { 'x-csrf-token': csrfToken },
         });
       }
+    } catch {
+      // The local session is still cleared; the proxy also expires browser cookies on logout.
     } finally {
       setUser(null);
       setAccessToken(null);
