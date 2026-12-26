@@ -273,9 +273,7 @@ describe.sequential('workshop operations API integration', () => {
 
     const workshopId = workshop.body.workshop.id as string;
     const archived = await request(app)
-      .post(
-        '/api/v1/organizations/' + organizationId + '/workshops/' + workshopId + '/archive',
-      )
+      .post('/api/v1/organizations/' + organizationId + '/workshops/' + workshopId + '/archive')
       .set(bearer(owner.token));
     expect(archived.status).toBe(200);
 

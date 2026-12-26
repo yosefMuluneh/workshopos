@@ -240,11 +240,7 @@ export class WorkshopOperationsService {
           },
         });
         if (changed.count !== 1)
-          throw new AuthError(
-            409,
-            'WORKSHOP_ARCHIVED',
-            'Archived workshops cannot be edited.',
-          );
+          throw new AuthError(409, 'WORKSHOP_ARCHIVED', 'Archived workshops cannot be edited.');
         const workshop = await tx.workshop.findFirstOrThrow({
           where: { id: workshopId, organizationId },
         });
@@ -584,11 +580,7 @@ export class WorkshopOperationsService {
         },
       });
       if (changed.count !== 1)
-        throw new AuthError(
-          409,
-          'SESSION_NOT_SCHEDULED',
-          'Only scheduled sessions can be edited.',
-        );
+        throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be edited.');
       const updated = await tx.session.findFirstOrThrow({
         where: { id: sessionId, organizationId },
       });
