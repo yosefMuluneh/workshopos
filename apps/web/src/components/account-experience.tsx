@@ -1,0 +1,345 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+
+import {
+  customerReservationListResponseSchema,
+  type CustomerReservation,
+} from '@workshopos/contracts';
+
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/components/auth-provider';
+
+type AccountMode = 'login' | 'register';
+type ReservationView = 'all' | 'upcoming' | 'past';
+
+function formatReservationDate(value: string, timezone: string | null) {
+  const date = new Date(value);
+  try {
+    return new Intl.DateTimeFormat('en', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      ...(timezone ? { timeZone: timezone } : { timeZone: 'UTC' }),
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+    }).format(date) + ' UTC';
+  }
+}
+
+function statusLabel(status: CustomerReservation['status']) {
+  return status.toLowerCase().replaceAll('_', ' ');
+}
+
+function ReservationCard({ reservation }: { reservation: CustomerReservation }) {
+  const href =
+    '/workshops/' +
+    encodeURIComponent(reservation.organization.slug) +
+    '/' +
+    encodeURIComponent(reservation.workshop.slug);
+
+  return (
+    <article className="reservation-card">
+      <div className="reservation-card__main">
+        <div className="reservation-card__topline">
+          <span className="reservation-card__organization">{reservation.organization.name}</span>
+          <span className={'reservation-status reservation-status--' + reservation.status.toLowerCase()}>
+            {statusLabel(reservation.status)}
+          </span>
+        </div>
+        <h3><Link href={href}>{reservation.workshop.title}</Link></h3>
+        <p className="reservation-card__session">
+          {reservation.session.title || 'Workshop session'} ·{' '}
+          {formatReservationDate(reservation.session.startsAt, reservation.venue?.timezone ?? null)}
+        </p>
+        <div className="reservation-card__meta">
+          <span>Reference <strong>{reservation.reference}</strong></span>
+          <span>{reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}</span>
+        </div>
+      </div>
+      <Link className="reservation-card__arrow" href={href} aria-label={'View ' + reservation.workshop.title}>
+        <span aria-hidden="true">↗</span>
+      </Link>
+    </article>
+  );
+}
+
+function SignInPanel() {
+  const { signIn, register } = useAuth();
+  const [mode, setMode] = useState<AccountMode>('login');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      if (mode === 'register') {
+        await register({ displayName, email, password });
+      } else {
+        await signIn({ email, password });
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="account-auth" aria-labelledby="account-title">
+      <div className="account-auth__intro">
+        <p className="eyebrow"><span className="eyebrow__line" /> Your WorkshopOS account</p>
+        <h1 id="account-title">
+          Your next chapter<br />
+          <em>starts with curiosity.</em>
+        </h1>
+        <p>Sign in to keep your workshop reservations and learning experiences together.</p>
+        <div className="account-auth__footnote">DISCOVER · LEARN · MAKE</div>
+      </div>
+
+      <div className="account-auth__panel">
+        <div className="account-auth__switch" role="tablist" aria-label="Account access">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={mode === 'login' ? 'is-active' : ''}
+            onClick={() => { setMode('login'); setError(null); }}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={mode === 'register' ? 'is-active' : ''}
+            onClick={() => { setMode('register'); setError(null); }}
+          >
+            Create account
+          </button>
+        </div>
+
+        <h2>{mode === 'login' ? 'Welcome back.' : 'A good place to begin.'}</h2>
+        <p className="account-auth__hint">
+          {mode === 'login'
+            ? 'Enter your details to access your reservations.'
+            : 'Create an account to keep your workshop plans close.'}
+        </p>
+
+        <form className="account-form" onSubmit={handleSubmit}>
+          {mode === 'register' ? (
+            <label>
+              Your name
+              <input
+                autoComplete="name"
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                minLength={2}
+                maxLength={120}
+                required
+              />
+            </label>
+          ) : null}
+          <label>
+            Email address
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              maxLength={320}
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={mode === 'register' ? 12 : 1}
+              maxLength={128}
+              required
+            />
+            {mode === 'register' ? <span className="account-form__help">Use at least 12 characters.</span> : null}
+          </label>
+
+          {error ? <p className="account-form__error" role="alert">{error}</p> : null}
+          <Button type="submit" size="lg" disabled={isSubmitting} className="account-form__submit">
+            {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+            <span aria-hidden="true">↗</span>
+          </Button>
+        </form>
+        <p className="account-auth__privacy">
+          Your account is used to manage your WorkshopOS reservations.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function ReservationEmptyState({ view }: { view: ReservationView }) {
+  const copy = {
+    all: ['Your next experience is waiting.', 'When you have a reservation, the details will appear here.'],
+    upcoming: ['Nothing on the calendar yet.', 'Your upcoming reservations will appear here.'],
+    past: ['Your story is just getting started.', 'Past workshop reservations will be collected here.'],
+  } as const;
+  return (
+    <div className="reservation-empty">
+      <span className="reservation-empty__mark" aria-hidden="true">w</span>
+      <h3>{copy[view][0]}</h3>
+      <p>{copy[view][1]}</p>
+      <Link className="button button--primary button--md" href="/#discover">
+        Explore workshops <span aria-hidden="true">↗</span>
+      </Link>
+    </div>
+  );
+}
+
+function ReservationsPanel() {
+  const { user, signOut, apiFetch } = useAuth();
+  const [reservations, setReservations] = useState<CustomerReservation[]>([]);
+  const [view, setView] = useState<ReservationView>('all');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadReservations = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiFetch('/api/v1/me/reservations?page=1&pageSize=48');
+      if (!response.ok) throw new Error(response.status === 401
+        ? 'Your session has expired. Please sign in again.'
+        : 'We could not load your reservations. Please try again.');
+      const payload: unknown = await response.json();
+      const parsed = customerReservationListResponseSchema.safeParse(payload);
+      if (!parsed.success) throw new Error('The reservation service returned an unexpected response.');
+      setReservations(parsed.data.reservations);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'We could not load your reservations.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [apiFetch]);
+
+  useEffect(() => {
+    void loadReservations();
+  }, [loadReservations]);
+
+  const visibleReservations = useMemo(() => {
+    const now = Date.now();
+    return reservations.filter((reservation) => {
+      if (view === 'all') return true;
+      const upcoming = new Date(reservation.session.startsAt).getTime() >= now &&
+        reservation.status === 'CONFIRMED';
+      return view === 'upcoming' ? upcoming : !upcoming;
+    });
+  }, [reservations, view]);
+
+  return (
+    <section className="account-dashboard" aria-labelledby="reservations-title">
+      <div className="account-dashboard__heading">
+        <div>
+          <p className="eyebrow"><span className="eyebrow__line" /> Your learning, in one place</p>
+          <h1 id="reservations-title">Good to see you, <em>{user?.displayName.split(' ')[0]}.</em></h1>
+          <p className="account-dashboard__email">{user?.email}</p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={() => void signOut()}>Sign out</Button>
+      </div>
+
+      <div className="reservations-heading">
+        <div>
+          <h2>Your reservations</h2>
+          <p>Keep track of the workshops you have planned.</p>
+        </div>
+        <Link className="text-link" href="/#discover">Find another workshop <span aria-hidden="true">↗</span></Link>
+      </div>
+
+      <div className="reservation-tabs" role="tablist" aria-label="Filter reservations">
+        {([
+          ['all', 'All'],
+          ['upcoming', 'Upcoming'],
+          ['past', 'Past'],
+        ] as const).map(([value, label]) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === value}
+            className={view === value ? 'is-active' : ''}
+            onClick={() => setView(value)}
+            key={value}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <div className="reservation-loading" aria-label="Loading reservations">
+          <span /><span /><span />
+        </div>
+      ) : error ? (
+        <div className="directory-state directory-state--error" role="alert">
+          <span className="directory-state__eyebrow">A temporary issue</span>
+          <h3>We couldn’t load your reservations.</h3>
+          <p>{error}</p>
+          <Button variant="secondary" onClick={() => void loadReservations()}>Try again</Button>
+        </div>
+      ) : visibleReservations.length ? (
+        <div className="reservation-list">
+          {visibleReservations.map((reservation) => (
+            <ReservationCard reservation={reservation} key={reservation.id} />
+          ))}
+        </div>
+      ) : (
+        <ReservationEmptyState view={view} />
+      )}
+    </section>
+  );
+}
+
+export function AccountExperience() {
+  const { user, isLoading } = useAuth();
+
+  return (
+    <main className="site-shell">
+      <div className="site-container">
+        <header className="site-header">
+          <Link className="wordmark" href="/" aria-label="WorkshopOS home">
+            <span className="wordmark__symbol" aria-hidden="true">w</span>
+            <span className="wordmark__name">workshop<span>os</span></span>
+          </Link>
+          <nav className="site-nav" aria-label="Main navigation">
+            <Link className="site-nav__link" href="/#discover">Explore workshops</Link>
+          </nav>
+          <Link className="site-nav__link" href="/">Back to home <span aria-hidden="true">↗</span></Link>
+        </header>
+
+        {isLoading ? (
+          <div className="account-loading" aria-label="Checking your account">
+            <span /><span /><span />
+          </div>
+        ) : user ? <ReservationsPanel /> : <SignInPanel />}
+
+        <footer className="site-footer">
+          <Link className="wordmark wordmark--footer" href="/">
+            <span className="wordmark__symbol" aria-hidden="true">w</span>
+            <span className="wordmark__name">workshop<span>os</span></span>
+          </Link>
+          <p>Made for curious people.</p>
+          <span>© {new Date().getFullYear()} WorkshopOS</span>
+        </footer>
+      </div>
+    </main>
+  );
+}
