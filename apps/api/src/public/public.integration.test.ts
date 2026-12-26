@@ -83,6 +83,15 @@ describe.sequential('public workshop discovery API integration', () => {
     await prisma.$disconnect();
   });
 
+  it('lists only active categories used by public published workshops', async () => {
+    const response = await request(app).get('/api/v1/workshop-categories');
+    expect(response.status).toBe(200);
+    expect(response.body.categories).toContainEqual({
+      name: 'Public Category ' + suffix,
+      slug: categorySlug,
+    });
+  });
+
   it('lists only public published workshops from active organizations', async () => {
     const response = await request(app).get('/api/v1/workshops');
     expect(response.status).toBe(200);
