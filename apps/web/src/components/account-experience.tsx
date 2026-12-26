@@ -216,7 +216,7 @@ function AccountOverview() {
     let active = true;
     void (async () => {
       try {
-        const response = await apiFetch('/api/v1/me/reservations?page=1&pageSize=48');
+        const response = await apiFetch('/api/customer/reservations?page=1&pageSize=48');
         if (!response.ok) throw new Error('Your account summary is temporarily unavailable.');
         const payload: unknown = await response.json();
         const parsed = customerReservationListResponseSchema.safeParse(payload);
@@ -320,7 +320,7 @@ function ReservationsPanel() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiFetch('/api/v1/me/reservations?page=' + page + '&pageSize=24');
+      const response = await apiFetch('/api/customer/reservations?page=' + page + '&pageSize=24');
       if (!response.ok) throw new Error(response.status === 401
         ? 'Your session has expired. Please sign in again.'
         : 'We could not load your reservations. Please try again.');
