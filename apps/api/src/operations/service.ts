@@ -217,7 +217,7 @@ export class WorkshopOperationsService {
       const venue = await tx.venue.findFirst({ where: { id: venueId, organizationId } });
       if (!venue) throw new AuthError(404, 'VENUE_NOT_FOUND', 'The venue was not found.');
       if (!venue.isActive) throw new AuthError(409, 'VENUE_INACTIVE', 'The venue is already inactive.');
-      const upcomingSessions = await tx.session.count({ where: { organizationId, venueId, status: 'SCHEDULED', startsAt: { gt: new Date() } } });
+      const upcomingSessions = await tx.session.count({ where: { organizationId, venueId, status: 'SCHEDULED', endsAt: { gt: new Date() } } });
       if (upcomingSessions > 0) throw new AuthError(409, 'VENUE_HAS_UPCOMING_SESSIONS', 'Move or cancel upcoming sessions before deactivating this venue.');
       await tx.venue.update({ where: { id: venueId }, data: { isActive: false } });
       await tx.auditLog.create({ data: { organizationId, actorUserId: userId, action: 'VENUE_DEACTIVATED', targetType: 'VENUE', targetId: venueId } });
