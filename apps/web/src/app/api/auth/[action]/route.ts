@@ -106,7 +106,7 @@ export async function POST(
       },
     });
     forwardCookies(upstream, response);
-    if (action === 'logout' || (action === 'refresh' && upstream.status === 401)) {
+    if (action === 'logout' || (action === 'refresh' && [401, 403].includes(upstream.status))) {
       clearProxyCookies(response);
     }
     return response;
