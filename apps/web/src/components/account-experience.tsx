@@ -57,6 +57,11 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
           {reservation.session.title || 'Workshop session'} ·{' '}
           {formatReservationDate(reservation.session.startsAt, reservation.venue?.timezone ?? null)}
         </p>
+        {reservation.venue?.name || reservation.venue?.address ? (
+          <p className="reservation-card__venue">
+            {[reservation.venue.name, reservation.venue.address].filter(Boolean).join(' · ')}
+          </p>
+        ) : null}
         <div className="reservation-card__meta">
           <span>Reference <strong>{reservation.reference}</strong></span>
           <span>{reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}</span>
