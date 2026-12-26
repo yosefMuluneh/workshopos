@@ -13,6 +13,9 @@ Deliver the first usable customer-facing WorkshopOS journey: discover a public w
   - Return only workshops with `status = PUBLISHED`, `visibility = PUBLIC`, and an active organization.
   - Support normalized text search across workshop title/summary/description and organization name.
   - Support category filtering by category slug.
+- `GET /api/v1/workshop-categories`
+  - Public, unauthenticated.
+  - Return only active categories used by at least one public, published workshop in an active organization.
   - Support bounded `page` and `pageSize` (default 1 and 12; maximum 48).
   - Return deterministic ordering with a stable secondary key; only include upcoming `SCHEDULED` sessions in summaries.
   - Return total count and page metadata in the same response contract.
@@ -39,9 +42,10 @@ Deliver the first usable customer-facing WorkshopOS journey: discover a public w
 - `/` and `/workshops`: public discovery entry and directory.
 - `/workshops/[organizationSlug]/[workshopSlug]`: public detail.
 - `/account`: customer identity/account overview.
+- `/account/reservations`: authenticated reservation history with filters and pagination.
 - `/account/reservations`: authenticated reservation history with a clear unauthenticated state.
 
-Use Next.js Server Components for public data and initial page rendering. Keep interactive filters and pagination in small Client Components. Do not connect the web app directly to PostgreSQL. Keep access tokens out of URLs, logs, and persistent browser storage; use the existing secure refresh-cookie and CSRF design when implementing the web auth client.
+Use Next.js Server Components for public data and initial page rendering. Keep interactive filters and pagination in small Client Components. Do not connect the web app directly to PostgreSQL. Keep access tokens out of URLs, logs, and persistent browser storage. Keep browser authentication same-origin through Next.js route handlers that proxy to the API and forward the API's HttpOnly refresh cookie plus readable CSRF cookie to the web origin.
 
 ## UX and accessibility
 
