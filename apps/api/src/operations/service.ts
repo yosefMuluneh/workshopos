@@ -161,7 +161,9 @@ export class WorkshopOperationsService {
       if (workshop.categoryId && !workshop.category?.isActive) throw new AuthError(409, 'CATEGORY_INACTIVE', 'Choose an active category before publishing.');
       const upcoming = await tx.session.count({ where: { organizationId, workshopId, status: 'SCHEDULED', startsAt: { gt: new Date() } } });
       if (upcoming === 0) throw new AuthError(409, 'WORKSHOP_REQUIRES_SESSION', 'Add at least one future scheduled session before publishing.');
-      const updated = await tx.workshop.update({ where: { id: workshopId }, data: { status: 'PUBLISHED', publishedAt: new Date() } });
+      const changed = await tx.workshop.updateMany({ where: { id: workshopId, organizationId, status: 'DRAFT' }, data: { status: 'PUBLISHED', publishedAt: new Date() } });
+      if (changed.count !== 1) throw new AuthError(409, 'INVALID_WORKSHOP_TRANSITION', 'The workshop status changed; refresh and try again.');
+      const updated = await tx.workshop.findFirstOrThrow({ where: { id: workshopId, organizationId } });
       await tx.auditLog.create({ data: { organizationId, actorUserId: userId, action: 'WORKSHOP_PUBLISHED', targetType: 'WORKSHOP', targetId: workshopId } });
       return updated;
     });
@@ -172,7 +174,9 @@ export class WorkshopOperationsService {
       const current = await tx.workshop.findFirst({ where: { id: workshopId, organizationId } });
       if (!current) throw new AuthError(404, 'WORKSHOP_NOT_FOUND', 'The workshop was not found.');
       if (current.status === 'ARCHIVED') throw new AuthError(409, 'WORKSHOP_ALREADY_ARCHIVED', 'The workshop is already archived.');
-      const updated = await tx.workshop.update({ where: { id: workshopId }, data: { status: 'ARCHIVED' } });
+      const changed = await tx.workshop.updateMany({ where: { id: workshopId, organizationId, status: { not: 'ARCHIVED' } }, data: { status: 'ARCHIVED' } });
+      if (changed.count !== 1) throw new AuthError(409, 'WORKSHOP_ALREADY_ARCHIVED', 'The workshop is already archived.');
+      const updated = await tx.workshop.findFirstOrThrow({ where: { id: workshopId, organizationId } });
       await tx.auditLog.create({ data: { organizationId, actorUserId: userId, action: 'WORKSHOP_ARCHIVED', targetType: 'WORKSHOP', targetId: workshopId } });
       return updated;
     });
@@ -212,6 +216,8 @@ export class WorkshopOperationsService {
       const venue = await tx.venue.findFirst({ where: { id: venueId, organizationId } });
       if (!venue) throw new AuthError(404, 'VENUE_NOT_FOUND', 'The venue was not found.');
       if (!venue.isActive) throw new AuthError(409, 'VENUE_INACTIVE', 'The venue is already inactive.');
+      const upcomingSessions = await tx.session.count({ where: { organizationId, venueId, status: 'SCHEDULED', startsAt: { gt: new Date() } } });
+      if (upcomingSessions > 0) throw new AuthError(409, 'VENUE_HAS_UPCOMING_SESSIONS', 'Move or cancel upcoming sessions before deactivating this venue.');
       await tx.venue.update({ where: { id: venueId }, data: { isActive: false } });
       await tx.auditLog.create({ data: { organizationId, actorUserId: userId, action: 'VENUE_DEACTIVATED', targetType: 'VENUE', targetId: venueId } });
       return { id: venueId, isActive: false };
@@ -250,6 +256,7 @@ export class WorkshopOperationsService {
     const current = await this.db.session.findFirst({ where: { id: sessionId, organizationId } });
     if (!current) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
     if (current.status !== 'SCHEDULED') throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be edited.');
+    if (input.capacity !== undefined && input.capacity < current.reservedCount) throw new AuthError(409, 'CAPACITY_BELOW_RESERVED', 'Capacity cannot be lower than the current reserved count.');
     const next = { startsAt: input.startsAt ?? current.startsAt, endsAt: input.endsAt ?? current.endsAt,
       bookingOpensAt: input.bookingOpensAt === undefined ? current.bookingOpensAt : input.bookingOpensAt,
       bookingClosesAt: input.bookingClosesAt === undefined ? current.bookingClosesAt : input.bookingClosesAt,
