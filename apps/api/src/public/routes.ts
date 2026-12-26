@@ -34,7 +34,14 @@ export function createPublicRouter(service: PublicExperienceService): Router {
           parsed.error.issues[0]?.message ?? 'The query is invalid.',
         );
       }
-      response.status(200).json(await service.listWorkshops(parsed.data));
+      const { q, category, ...pagination } = parsed.data;
+      response.status(200).json(
+        await service.listWorkshops({
+          ...pagination,
+          ...(q === undefined ? {} : { q }),
+          ...(category === undefined ? {} : { category }),
+        }),
+      );
     }),
   );
 
