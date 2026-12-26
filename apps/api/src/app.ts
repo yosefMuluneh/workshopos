@@ -74,6 +74,7 @@ export function createApp({
   organizationService,
   operationsService,
   publicExperienceService,
+  customerService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
