@@ -341,21 +341,23 @@ export class OrganizationService {
 
   async revokeInvitation(userId: string, organizationId: string, invitationId: string) {
     await this.authorize(userId, organizationId, 'invitations:manage');
-    const result = await this.db.organizationInvitation.updateMany({
-      where: { id: invitationId, organizationId, status: 'PENDING' },
-      data: { status: 'REVOKED' },
-    });
-    if (result.count !== 1) {
-      throw new AuthError(404, 'INVITATION_NOT_FOUND', 'The pending invitation was not found.');
-    }
-    await this.db.auditLog.create({
-      data: {
-        organizationId,
-        actorUserId: userId,
-        action: 'ORGANIZATION_INVITATION_REVOKED',
-        targetType: 'ORGANIZATION_INVITATION',
-        targetId: invitationId,
-      },
+    await this.db.$transaction(async (tx) => {
+      const result = await tx.organizationInvitation.updateMany({
+        where: { id: invitationId, organizationId, status: 'PENDING' },
+        data: { status: 'REVOKED' },
+      });
+      if (result.count !== 1) {
+        throw new AuthError(404, 'INVITATION_NOT_FOUND', 'The pending invitation was not found.');
+      }
+      await tx.auditLog.create({
+        data: {
+          organizationId,
+          actorUserId: userId,
+          action: 'ORGANIZATION_INVITATION_REVOKED',
+          targetType: 'ORGANIZATION_INVITATION',
+          targetId: invitationId,
+        },
+      });
     });
   }
 
