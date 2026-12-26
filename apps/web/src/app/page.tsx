@@ -49,7 +49,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const query = params.q?.trim() || undefined;
   const category = params.category || undefined;
   const requestedPage = Number(params.page || 1);
-  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 1_000_000 ? requestedPage : 1;
 
   let result: Awaited<ReturnType<typeof getPublicWorkshops>> | null = null;
   let categoriesResult: Awaited<ReturnType<typeof getPublicWorkshopCategories>> | null = null;
