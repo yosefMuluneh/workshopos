@@ -79,11 +79,7 @@ export class OrganizationService {
     return membership;
   }
 
-  private async authorize(
-    userId: string,
-    organizationId: string,
-    permission: string,
-  ) {
+  private async authorize(userId: string, organizationId: string, permission: string) {
     const membership = await this.membership(userId, organizationId);
     if (!permissions[membership.role as OrganizationRole]?.has(permission)) {
       throw new AuthError(403, 'FORBIDDEN', 'You do not have permission to perform this action.');
@@ -95,7 +91,11 @@ export class OrganizationService {
     assertTimezone(input.timezone);
     const slug = slugify(input.slug || input.name);
     if (!slug) {
-      throw new AuthError(400, 'VALIDATION_ERROR', 'The organization name must produce a valid slug.');
+      throw new AuthError(
+        400,
+        'VALIDATION_ERROR',
+        'The organization name must produce a valid slug.',
+      );
     }
 
     try {
@@ -124,7 +124,11 @@ export class OrganizationService {
       });
     } catch (error) {
       if (isUniqueConflict(error)) {
-        throw new AuthError(409, 'ORGANIZATION_SLUG_TAKEN', 'An organization with that slug already exists.');
+        throw new AuthError(
+          409,
+          'ORGANIZATION_SLUG_TAKEN',
+          'An organization with that slug already exists.',
+        );
       }
       throw error;
     }
@@ -206,7 +210,11 @@ export class OrganizationService {
       throw new AuthError(404, 'MEMBERSHIP_NOT_FOUND', 'The membership was not found.');
     }
     if (target.role === 'OWNER') {
-      throw new AuthError(409, 'OWNER_PROTECTED', 'Ownership cannot be changed through member role updates.');
+      throw new AuthError(
+        409,
+        'OWNER_PROTECTED',
+        'Ownership cannot be changed through member role updates.',
+      );
     }
 
     return this.db.$transaction(async (tx) => {
@@ -274,7 +282,11 @@ export class OrganizationService {
         where: { organizationId_userId: { organizationId, userId: existingUser.id } },
       });
       if (existingMembership?.status === 'ACTIVE') {
-        throw new AuthError(409, 'ALREADY_A_MEMBER', 'This user is already an active organization member.');
+        throw new AuthError(
+          409,
+          'ALREADY_A_MEMBER',
+          'This user is already an active organization member.',
+        );
       }
     }
 
@@ -369,7 +381,11 @@ export class OrganizationService {
         select: { id: true },
       });
       if (!initialInvitation) {
-        throw new AuthError(400, 'INVALID_INVITATION', 'The invitation is invalid, expired, or no longer available.');
+        throw new AuthError(
+          400,
+          'INVALID_INVITATION',
+          'The invitation is invalid, expired, or no longer available.',
+        );
       }
       await tx.$queryRaw`SELECT id FROM organization_invitations WHERE id = ${initialInvitation.id} FOR UPDATE`;
       const invitation = await tx.organizationInvitation.findUnique({
@@ -387,7 +403,11 @@ export class OrganizationService {
 
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (!user || user.email.toLowerCase() !== invitation.email.toLowerCase()) {
-        throw new AuthError(403, 'INVITATION_EMAIL_MISMATCH', 'Sign in with the email address that received this invitation.');
+        throw new AuthError(
+          403,
+          'INVITATION_EMAIL_MISMATCH',
+          'Sign in with the email address that received this invitation.',
+        );
       }
 
       const existing = await tx.organizationMembership.findUnique({
@@ -422,7 +442,11 @@ export class OrganizationService {
         data: { status: 'ACCEPTED', acceptedAt: new Date() },
       });
       if (claimed.count !== 1) {
-        throw new AuthError(409, 'INVITATION_ALREADY_USED', 'This invitation has already been used.');
+        throw new AuthError(
+          409,
+          'INVITATION_ALREADY_USED',
+          'This invitation has already been used.',
+        );
       }
 
       await tx.auditLog.create({
