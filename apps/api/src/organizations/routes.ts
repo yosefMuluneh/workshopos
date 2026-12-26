@@ -88,6 +88,7 @@ export function createOrganizationRouter({
 
   router.post(
     '/',
+    rateLimiters.standard,
     asyncRoute(async (request, response) => {
       const input = parse(createOrganizationSchema, request.body);
       const organization = await organizationService.create(request.auth!.userId, {
