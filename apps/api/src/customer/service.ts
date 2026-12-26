@@ -6,39 +6,6 @@ export type CustomerReservationQuery = {
   status?: 'CONFIRMED' | 'CANCELLED' | 'ATTENDED' | 'NO_SHOW' | 'EXPIRED';
 };
 
-const reservationSelect = {
-  id: true,
-  reference: true,
-  quantity: true,
-  status: true,
-  cancelledAt: true,
-  createdAt: true,
-  session: {
-    select: {
-      id: true,
-      title: true,
-      startsAt: true,
-      endsAt: true,
-      status: true,
-      workshop: {
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-        },
-      },
-      venue: {
-        select: {
-          name: true,
-          address: true,
-          timezone: true,
-        },
-      },
-      // Organization is reached through the reservation's organization scope.
-    },
-  },
-} as const;
-
 export class CustomerExperienceService {
   constructor(private readonly db: PrismaClient) {}
 
@@ -53,16 +20,32 @@ export class CustomerExperienceService {
       this.db.reservation.findMany({
         where,
         select: {
-          ...reservationSelect,
+          id: true,
+          reference: true,
+          quantity: true,
+          status: true,
+          cancelledAt: true,
+          createdAt: true,
           session: {
-            ...reservationSelect.session,
             select: {
-              ...reservationSelect.session.select,
+              id: true,
+              title: true,
+              startsAt: true,
+              endsAt: true,
+              status: true,
               workshop: {
-                ...reservationSelect.session.select.workshop,
                 select: {
-                  ...reservationSelect.session.select.workshop.select,
+                  id: true,
+                  slug: true,
+                  title: true,
                   organization: { select: { name: true, slug: true } },
+                },
+              },
+              venue: {
+                select: {
+                  name: true,
+                  address: true,
+                  timezone: true,
                 },
               },
             },
