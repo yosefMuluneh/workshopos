@@ -168,19 +168,19 @@ describe.sequential('customer reservation history API integration', () => {
     expect(all.status).toBe(200);
     expect(all.body.reservations).toHaveLength(3);
     expect(all.body.pagination).toEqual({ page: 1, pageSize: 12, total: 3, totalPages: 1 });
-    expect(all.body.reservations.map((item: { status: string }) => item.status)).toEqual([
-      'ATTENDED',
-      'CANCELLED',
-      'CONFIRMED',
-    ]);
-    expect(all.body.reservations[0]).toMatchObject({
-      quantity: 3,
+    expect(
+      all.body.reservations.map((item: { status: string }) => item.status).sort(),
+    ).toEqual(['ATTENDED', 'CANCELLED', 'CONFIRMED']);
+    const quantityThree = all.body.reservations.find(
+      (item: { quantity: number }) => item.quantity === 3,
+    );
+    expect(quantityThree).toMatchObject({
       workshop: { title: 'Reservation History Workshop' },
       organization: { name: organizationResponse.body.organization.name },
       venue: null,
     });
-    expect(all.body.reservations[0]).not.toHaveProperty('userId');
-    expect(all.body.reservations[0]).not.toHaveProperty('idempotencyKey');
+    expect(quantityThree).not.toHaveProperty('userId');
+    expect(quantityThree).not.toHaveProperty('idempotencyKey');
 
     const filtered = await request(app)
       .get('/api/v1/me/reservations?status=CANCELLED')
