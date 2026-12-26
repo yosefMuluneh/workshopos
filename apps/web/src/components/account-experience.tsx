@@ -17,11 +17,12 @@ type ReservationView = 'all' | 'upcoming' | 'past';
 function formatReservationDate(value: string, timezone: string | null) {
   const date = new Date(value);
   try {
-    return new Intl.DateTimeFormat('en', {
+    const formatted = new Intl.DateTimeFormat('en', {
       dateStyle: 'medium',
       timeStyle: 'short',
-      ...(timezone ? { timeZone: timezone } : { timeZone: 'UTC' }),
+      timeZone: timezone ?? 'UTC',
     }).format(date);
+    return timezone ? formatted : formatted + ' UTC';
   } catch {
     return new Intl.DateTimeFormat('en', {
       dateStyle: 'medium',
@@ -210,6 +211,8 @@ function ReservationsPanel() {
   const { user, signOut, apiFetch } = useAuth();
   const [reservations, setReservations] = useState<CustomerReservation[]>([]);
   const [view, setView] = useState<ReservationView>('all');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -217,7 +220,7 @@ function ReservationsPanel() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiFetch('/api/v1/me/reservations?page=1&pageSize=48');
+      const response = await apiFetch('/api/v1/me/reservations?page=' + page + '&pageSize=24');
       if (!response.ok) throw new Error(response.status === 401
         ? 'Your session has expired. Please sign in again.'
         : 'We could not load your reservations. Please try again.');
@@ -225,12 +228,13 @@ function ReservationsPanel() {
       const parsed = customerReservationListResponseSchema.safeParse(payload);
       if (!parsed.success) throw new Error('The reservation service returned an unexpected response.');
       setReservations(parsed.data.reservations);
+      setTotalPages(parsed.data.pagination.totalPages);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'We could not load your reservations.');
     } finally {
       setIsLoading(false);
     }
-  }, [apiFetch]);
+  }, [apiFetch, page]);
 
   useEffect(() => {
     void loadReservations();
@@ -296,11 +300,34 @@ function ReservationsPanel() {
           <Button variant="secondary" onClick={() => void loadReservations()}>Try again</Button>
         </div>
       ) : visibleReservations.length ? (
-        <div className="reservation-list">
-          {visibleReservations.map((reservation) => (
-            <ReservationCard reservation={reservation} key={reservation.id} />
-          ))}
-        </div>
+        <>
+          <div className="reservation-list">
+            {visibleReservations.map((reservation) => (
+              <ReservationCard reservation={reservation} key={reservation.id} />
+            ))}
+          </div>
+          {totalPages > 1 ? (
+            <div className="reservation-pagination" aria-label="Reservation pages">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page <= 1 || isLoading}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                Previous
+              </Button>
+              <span>Page {page} of {totalPages}</span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page >= totalPages || isLoading}
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </>
       ) : (
         <ReservationEmptyState view={view} />
       )}
