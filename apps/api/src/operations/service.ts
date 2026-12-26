@@ -226,8 +226,8 @@ export class WorkshopOperationsService {
       throw new AuthError(400, 'INVALID_WORKSHOP_SLUG', 'The workshop slug is invalid.');
     try {
       return await this.db.$transaction(async (tx) => {
-        const workshop = await tx.workshop.update({
-          where: { id: workshopId },
+        const changed = await tx.workshop.updateMany({
+          where: { id: workshopId, organizationId, status: { not: 'ARCHIVED' } },
           data: {
             ...(input.title !== undefined ? { title: input.title.trim() } : {}),
             ...(slug !== undefined ? { slug } : {}),
@@ -238,6 +238,11 @@ export class WorkshopOperationsService {
             ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
             ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
           },
+        });
+        if (changed.count !== 1)
+          throw new AuthError(409, 'WORKSHOP_ARCHIVED', 'Archived workshops cannot be edited.');
+        const workshop = await tx.workshop.findFirstOrThrow({
+          where: { id: workshopId, organizationId },
         });
         await tx.auditLog.create({
           data: {
@@ -511,28 +516,29 @@ export class WorkshopOperationsService {
     input: SessionUpdate,
   ) {
     await this.authorize(userId, organizationId, true);
-    const current = await this.db.session.findFirst({ where: { id: sessionId, organizationId } });
-    if (!current) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
-    if (current.status !== 'SCHEDULED')
-      throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be edited.');
-    if (input.capacity !== undefined && input.capacity < current.reservedCount)
-      throw new AuthError(
-        409,
-        'CAPACITY_BELOW_RESERVED',
-        'Capacity cannot be lower than the current reserved count.',
-      );
-    const next = {
-      startsAt: input.startsAt ?? current.startsAt,
-      endsAt: input.endsAt ?? current.endsAt,
-      bookingOpensAt:
-        input.bookingOpensAt === undefined ? current.bookingOpensAt : input.bookingOpensAt,
-      bookingClosesAt:
-        input.bookingClosesAt === undefined ? current.bookingClosesAt : input.bookingClosesAt,
-      capacity: input.capacity ?? current.capacity,
-    };
-    assertSessionWindow(next);
-    const venueId = input.venueId === undefined ? current.venueId : input.venueId;
     return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${sessionId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
+      const current = await tx.session.findFirst({ where: { id: sessionId, organizationId } });
+      if (!current) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
+      if (current.status !== 'SCHEDULED')
+        throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be edited.');
+      if (input.capacity !== undefined && input.capacity < current.reservedCount)
+        throw new AuthError(
+          409,
+          'CAPACITY_BELOW_RESERVED',
+          'Capacity cannot be lower than the current reserved count.',
+        );
+      const next = {
+        startsAt: input.startsAt ?? current.startsAt,
+        endsAt: input.endsAt ?? current.endsAt,
+        bookingOpensAt:
+          input.bookingOpensAt === undefined ? current.bookingOpensAt : input.bookingOpensAt,
+        bookingClosesAt:
+          input.bookingClosesAt === undefined ? current.bookingClosesAt : input.bookingClosesAt,
+        capacity: input.capacity ?? current.capacity,
+      };
+      assertSessionWindow(next);
+      const venueId = input.venueId === undefined ? current.venueId : input.venueId;
       if (venueId) {
         await tx.$queryRaw`SELECT id FROM venues WHERE id = ${venueId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
         const venue = await tx.venue.findFirst({
@@ -561,8 +567,8 @@ export class WorkshopOperationsService {
             'The venue already has a scheduled session during this time.',
           );
       }
-      const updated = await tx.session.update({
-        where: { id: sessionId },
+      const changed = await tx.session.updateMany({
+        where: { id: sessionId, organizationId, status: 'SCHEDULED' },
         data: {
           ...(input.venueId !== undefined ? { venueId: input.venueId } : {}),
           ...(input.title !== undefined ? { title: input.title?.trim() || null } : {}),
@@ -572,6 +578,11 @@ export class WorkshopOperationsService {
           bookingClosesAt: next.bookingClosesAt,
           capacity: next.capacity,
         },
+      });
+      if (changed.count !== 1)
+        throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be edited.');
+      const updated = await tx.session.findFirstOrThrow({
+        where: { id: sessionId, organizationId },
       });
       await tx.auditLog.create({
         data: {
@@ -589,6 +600,7 @@ export class WorkshopOperationsService {
   async cancelSession(userId: string, organizationId: string, sessionId: string) {
     await this.authorize(userId, organizationId, true);
     return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${sessionId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
       const session = await tx.session.findFirst({ where: { id: sessionId, organizationId } });
       if (!session) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
       if (session.status !== 'SCHEDULED')
@@ -597,9 +609,14 @@ export class WorkshopOperationsService {
           'SESSION_NOT_SCHEDULED',
           'Only scheduled sessions can be cancelled.',
         );
-      const updated = await tx.session.update({
-        where: { id: sessionId },
+      const changed = await tx.session.updateMany({
+        where: { id: sessionId, organizationId, status: 'SCHEDULED' },
         data: { status: 'CANCELLED' },
+      });
+      if (changed.count !== 1)
+        throw new AuthError(409, 'SESSION_NOT_SCHEDULED', 'Only scheduled sessions can be cancelled.');
+      const updated = await tx.session.findFirstOrThrow({
+        where: { id: sessionId, organizationId },
       });
       await tx.auditLog.create({
         data: {
@@ -616,6 +633,7 @@ export class WorkshopOperationsService {
   async completeSession(userId: string, organizationId: string, sessionId: string) {
     await this.authorize(userId, organizationId, true);
     return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${sessionId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
       const session = await tx.session.findFirst({ where: { id: sessionId, organizationId } });
       if (!session) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
       if (session.status !== 'SCHEDULED' || session.endsAt > new Date()) {
@@ -625,9 +643,18 @@ export class WorkshopOperationsService {
           'Only scheduled sessions whose end time has passed can be completed.',
         );
       }
-      const updated = await tx.session.update({
-        where: { id: sessionId },
+      const changed = await tx.session.updateMany({
+        where: { id: sessionId, organizationId, status: 'SCHEDULED', endsAt: { lte: new Date() } },
         data: { status: 'COMPLETED' },
+      });
+      if (changed.count !== 1)
+        throw new AuthError(
+          409,
+          'SESSION_NOT_COMPLETE',
+          'Only scheduled sessions whose end time has passed can be completed.',
+        );
+      const updated = await tx.session.findFirstOrThrow({
+        where: { id: sessionId, organizationId },
       });
       await tx.auditLog.create({
         data: {
