@@ -31,7 +31,7 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Registration, login, logout, refresh rotation, and current-user endpoint.
 - [x] Password recovery, single-use tokens, and abuse protections.
 - [x] Session listing/revocation, refresh-reuse detection, and integration tests.
-- [ ] Local dependency installation, auth integration tests, and full verification.
+- [x] Local dependency installation, auth integration tests, and full verification.
 
 ## M4 — Organizations and access control
 
@@ -40,13 +40,14 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Server-side role authorization and tenant-scoped resource access.
 - [x] Audit events for organization, membership, and invitation mutations.
 - [x] Integration tests for tenant isolation, invitation acceptance, and owner-only actions.
-- [ ] Developer-run PostgreSQL integration tests, typecheck, lint, and production build.
+- [x] Developer-run PostgreSQL integration tests, typecheck, lint, and production build.
 
 ## M5 — Workshop operations
 
-- [ ] Categories, workshops, venues, sessions.
-- [ ] Draft/publish/archive lifecycle and scheduling rules.
-- [ ] Organization operational APIs.
+- [x] Categories, workshops, venues, sessions.
+- [x] Draft/publish/archive lifecycle and scheduling rules.
+- [x] Organization operational APIs.
+- [ ] Developer-run PostgreSQL integration tests, typecheck, lint, and production build.
 
 ## M6 — Public and customer experience
 
