@@ -398,7 +398,11 @@ export class OrganizationService {
         invitation.expiresAt <= new Date() ||
         invitation.organization.status !== 'ACTIVE'
       ) {
-        throw new AuthError(400, 'INVALID_INVITATION', 'The invitation is invalid, expired, or no longer available.');
+        throw new AuthError(
+          400,
+          'INVALID_INVITATION',
+          'The invitation is invalid, expired, or no longer available.',
+        );
       }
 
       const user = await tx.user.findUnique({ where: { id: userId } });
@@ -419,7 +423,11 @@ export class OrganizationService {
         },
       });
       if (existing?.status === 'ACTIVE') {
-        throw new AuthError(409, 'ALREADY_A_MEMBER', 'You are already an active organization member.');
+        throw new AuthError(
+          409,
+          'ALREADY_A_MEMBER',
+          'You are already an active organization member.',
+        );
       }
 
       if (existing) {
