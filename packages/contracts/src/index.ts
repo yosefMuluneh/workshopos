@@ -211,3 +211,50 @@ export type CreateVenueRequest = z.infer<typeof createVenueRequestSchema>;
 export type UpdateVenueRequest = z.infer<typeof updateVenueRequestSchema>;
 export type CreateSessionRequest = z.infer<typeof createSessionRequestSchema>;
 export type UpdateSessionRequest = z.infer<typeof updateSessionRequestSchema>;
+
+
+export const publicWorkshopQuerySchema = z.object({
+  q: z.string().trim().max(120).optional(),
+  category: z.string().trim().min(1).max(100).optional(),
+  page: z.number().int().positive().default(1),
+  pageSize: z.number().int().positive().max(48).default(12),
+});
+
+export const publicSessionSummarySchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().nullable(),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+});
+
+export const publicWorkshopCardSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string().nullable(),
+  publishedAt: z.string().datetime().nullable(),
+  organization: z.object({ name: z.string(), slug: z.string() }),
+  category: z.object({ name: z.string(), slug: z.string() }).nullable(),
+  upcomingSessions: z.array(publicSessionSummarySchema),
+});
+
+export const publicWorkshopListResponseSchema = z.object({
+  workshops: z.array(publicWorkshopCardSchema),
+  pagination: z.object({
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
+    totalPages: z.number().int().nonnegative(),
+  }),
+});
+
+export const publicWorkshopDetailResponseSchema = z.object({
+  workshop: publicWorkshopCardSchema.extend({
+    description: z.string().nullable(),
+  }),
+});
+
+export type PublicWorkshopQuery = z.infer<typeof publicWorkshopQuerySchema>;
+export type PublicWorkshopCard = z.infer<typeof publicWorkshopCardSchema>;
+export type PublicWorkshopListResponse = z.infer<typeof publicWorkshopListResponseSchema>;
+export type PublicWorkshopDetailResponse = z.infer<typeof publicWorkshopDetailResponseSchema>;
