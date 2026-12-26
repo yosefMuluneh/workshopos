@@ -19,7 +19,7 @@ M4 implements the organization boundary on top of the identity and organization 
 | Update organization profile          | Yes   | No    | No               | No    |
 | Read member directory                | Yes   | No    | No               | No    |
 | Change member roles / remove members | Yes   | No    | No               | No    |
-| Create, list, revoke invitations     | Yes   | No    | No               | No    | Yes   | No    | No               | No    |
+| Create, list, revoke invitations     | Yes   | No    | No               | No    |
 
 M5 adds workshop, venue, and session permissions for Admin and Workshop Manager. Staff permissions will be expanded only alongside the operational actions they need.
 
@@ -51,7 +51,7 @@ All endpoints below require an Authorization Bearer access token.
 | GET    | /api/v1/organizations/:organizationId/invitations               | List invitations (owner)                            |
 | POST   | /api/v1/organizations/:organizationId/invitations               | Create an invitation (owner)                        |
 | DELETE | /api/v1/organizations/:organizationId/invitations/:invitationId | Revoke a pending invitation (owner)                 |
-| POST   | /api/v1/organizations/invitations/accept                        | Accept an invitation as the matching signed-in user | Accept an invitation as the matching signed-in user |
+| POST   | /api/v1/organizations/invitations/accept                        | Accept an invitation as the matching signed-in user |
 
 ## Tenant isolation
 
