@@ -258,7 +258,6 @@ export type PublicWorkshopCard = z.infer<typeof publicWorkshopCardSchema>;
 export type PublicWorkshopListResponse = z.infer<typeof publicWorkshopListResponseSchema>;
 export type PublicWorkshopDetailResponse = z.infer<typeof publicWorkshopDetailResponseSchema>;
 
-
 export const reservationStatusSchema = z.enum([
   'CONFIRMED',
   'CANCELLED',
@@ -296,11 +295,13 @@ export const customerReservationSchema = z.object({
     name: z.string(),
     slug: z.string(),
   }),
-  venue: z.object({
-    name: z.string(),
-    address: z.string().nullable(),
-    timezone: z.string().nullable(),
-  }).nullable(),
+  venue: z
+    .object({
+      name: z.string(),
+      address: z.string().nullable(),
+      timezone: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 export const customerReservationListResponseSchema = z.object({
@@ -316,6 +317,4 @@ export const customerReservationListResponseSchema = z.object({
 export type ReservationStatus = z.infer<typeof reservationStatusSchema>;
 export type CustomerReservation = z.infer<typeof customerReservationSchema>;
 export type CustomerReservationQuery = z.infer<typeof customerReservationQuerySchema>;
-export type CustomerReservationListResponse = z.infer<
-  typeof customerReservationListResponseSchema
->;
+export type CustomerReservationListResponse = z.infer<typeof customerReservationListResponseSchema>;

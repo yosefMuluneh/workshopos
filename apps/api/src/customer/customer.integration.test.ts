@@ -166,9 +166,11 @@ describe.sequential('customer reservation history API integration', () => {
     expect(all.status).toBe(200);
     expect(all.body.reservations).toHaveLength(3);
     expect(all.body.pagination).toEqual({ page: 1, pageSize: 12, total: 3, totalPages: 1 });
-    expect(
-      all.body.reservations.map((item: { status: string }) => item.status).sort(),
-    ).toEqual(['ATTENDED', 'CANCELLED', 'CONFIRMED']);
+    expect(all.body.reservations.map((item: { status: string }) => item.status).sort()).toEqual([
+      'ATTENDED',
+      'CANCELLED',
+      'CONFIRMED',
+    ]);
     const quantityThree = all.body.reservations.find(
       (item: { quantity: number }) => item.quantity === 3,
     );

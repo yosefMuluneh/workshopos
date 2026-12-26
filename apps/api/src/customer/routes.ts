@@ -43,10 +43,7 @@ const querySchema = z.object({
   status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']).optional(),
 });
 
-export function createCustomerRouter({
-  authService,
-  customerService,
-}: Dependencies): Router {
+export function createCustomerRouter({ authService, customerService }: Dependencies): Router {
   const router = Router();
   router.use(requireAuth(authService));
 
