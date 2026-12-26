@@ -1,8 +1,12 @@
 import Link from 'next/link';
 
-export function SiteHeader() {
+import { cn } from '@/lib/cn';
+
+type SiteHeaderProps = { className?: string };
+
+export function SiteHeader({ className }: SiteHeaderProps = {}) {
   return (
-    <header className="site-header">
+    <header className={cn("site-header", className)}>
       <Link className="wordmark" href="/" aria-label="WorkshopOS home">
         <span className="wordmark__symbol" aria-hidden="true">
           w
