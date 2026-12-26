@@ -131,13 +131,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const csrfToken = readCsrfCookie();
     try {
-      if (csrfToken) {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'x-csrf-token': csrfToken },
-        });
-      }
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        ...(csrfToken ? { headers: { 'x-csrf-token': csrfToken } } : {}),
+      });
     } catch {
       // The local session is still cleared; the proxy also expires browser cookies on logout.
     } finally {
