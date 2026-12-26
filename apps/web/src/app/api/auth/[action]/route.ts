@@ -4,6 +4,24 @@ const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').repla
 const TRUSTED_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 const ALLOWED_ACTIONS = new Set(['login', 'register', 'refresh', 'logout']);
 
+function clearProxyCookies(response: NextResponse) {
+  const secure = process.env.NODE_ENV === 'production';
+  response.cookies.set('workshopos_refresh', '', {
+    httpOnly: true,
+    secure,
+    sameSite: 'lax',
+    path: '/api/auth',
+    maxAge: 0,
+  });
+  response.cookies.set('workshopos_csrf', '', {
+    httpOnly: false,
+    secure,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
+}
+
 function forwardCookies(upstream: Response, response: NextResponse) {
   for (const cookie of upstream.headers.getSetCookie()) {
     const [pair, ...attributes] = cookie.split(';').map((part) => part.trim());
@@ -86,11 +104,16 @@ export async function POST(
       },
     });
     forwardCookies(upstream, response);
+    if (action === 'logout' || (action === 'refresh' && upstream.status === 401)) {
+      clearProxyCookies(response);
+    }
     return response;
   } catch {
-    return NextResponse.json(
+    const response = NextResponse.json(
       { error: { code: 'AUTH_SERVICE_UNAVAILABLE', message: 'The account service is unavailable.' } },
       { status: 502 },
     );
+    if (action === 'logout') clearProxyCookies(response);
+    return response;
   }
 }
