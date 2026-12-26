@@ -9,7 +9,7 @@ export function SiteHeader() {
       </Link>
 
       <nav className="site-nav" aria-label="Main navigation">
-        <Link className="site-nav__link site-nav__link--active" href="/workshops">
+        <Link className="site-nav__link site-nav__link--active" href="/#discover">
           Explore
         </Link>
         <Link className="site-nav__link" href="/#how-it-works">
