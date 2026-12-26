@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 
 import {
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
 
 type AccountMode = 'login' | 'register';
-type ReservationView = 'all' | 'upcoming' | 'past';
+type ReservationView = 'all' | CustomerReservation['status'];
 
 function formatReservationDate(value: string, timezone: string | null) {
   const date = new Date(value);
@@ -188,16 +188,18 @@ function SignInPanel() {
 }
 
 function ReservationEmptyState({ view }: { view: ReservationView }) {
-  const copy = {
-    all: ['Your next experience is waiting.', 'When you have a reservation, the details will appear here.'],
-    upcoming: ['Nothing on the calendar yet.', 'Your upcoming reservations will appear here.'],
-    past: ['Your story is just getting started.', 'Past workshop reservations will be collected here.'],
-  } as const;
+  const title =
+    view === 'all' ? 'Your next experience is waiting.' : 'No ' + statusLabel(view) + ' reservations yet.';
+  const description =
+    view === 'all'
+      ? 'When you have a reservation, the details will appear here.'
+      : 'Reservations with this status will appear here when they are available.';
+
   return (
     <div className="reservation-empty">
       <span className="reservation-empty__mark" aria-hidden="true">w</span>
-      <h3>{copy[view][0]}</h3>
-      <p>{copy[view][1]}</p>
+      <h3>{title}</h3>
+      <p>{description}</p>
       <Link className="button button--primary button--md" href="/#discover">
         Explore workshops <span aria-hidden="true">↗</span>
       </Link>
@@ -312,6 +314,7 @@ function ReservationsPanel() {
   const [reservations, setReservations] = useState<CustomerReservation[]>([]);
   const [view, setView] = useState<ReservationView>('all');
   const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -320,35 +323,34 @@ function ReservationsPanel() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiFetch('/api/customer/reservations?page=' + page + '&pageSize=24');
-      if (!response.ok) throw new Error(response.status === 401
-        ? 'Your session has expired. Please sign in again.'
-        : 'We could not load your reservations. Please try again.');
+      const params = new URLSearchParams({ page: String(page), pageSize: '24' });
+      if (view !== 'all') params.set('status', view);
+      const response = await apiFetch('/api/customer/reservations?' + params.toString());
+      if (!response.ok) {
+        throw new Error(
+          response.status === 401
+            ? 'Your session has expired. Please sign in again.'
+            : 'We could not load your reservations. Please try again.',
+        );
+      }
       const payload: unknown = await response.json();
       const parsed = customerReservationListResponseSchema.safeParse(payload);
-      if (!parsed.success) throw new Error('The reservation service returned an unexpected response.');
+      if (!parsed.success) {
+        throw new Error('The reservation service returned an unexpected response.');
+      }
       setReservations(parsed.data.reservations);
+      setTotal(parsed.data.pagination.total);
       setTotalPages(parsed.data.pagination.totalPages);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'We could not load your reservations.');
     } finally {
       setIsLoading(false);
     }
-  }, [apiFetch, page]);
+  }, [apiFetch, page, view]);
 
   useEffect(() => {
     void loadReservations();
   }, [loadReservations]);
-
-  const visibleReservations = useMemo(() => {
-    const now = Date.now();
-    return reservations.filter((reservation) => {
-      if (view === 'all') return true;
-      const upcoming = new Date(reservation.session.startsAt).getTime() >= now &&
-        reservation.status === 'CONFIRMED';
-      return view === 'upcoming' ? upcoming : !upcoming;
-    });
-  }, [reservations, view]);
 
   return (
     <section className="account-dashboard" aria-labelledby="reservations-title">
@@ -369,22 +371,24 @@ function ReservationsPanel() {
         <Link className="text-link" href="/#discover">Find another workshop <span aria-hidden="true">↗</span></Link>
       </div>
 
-      <div className="reservation-tabs" role="group" aria-label="Filter reservations">
-        {([
-          ['all', 'All'],
-          ['upcoming', 'Upcoming'],
-          ['past', 'Past'],
-        ] as const).map(([value, label]) => (
-          <button
-            type="button"
-            aria-pressed={view === value}
-            className={view === value ? 'is-active' : ''}
-            onClick={() => setView(value)}
-            key={value}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="reservation-filter">
+        <label htmlFor="reservation-status">Filter reservations</label>
+        <select
+          id="reservation-status"
+          value={view}
+          onChange={(event) => {
+            setView(event.target.value as ReservationView);
+            setPage(1);
+          }}
+        >
+          <option value="all">All reservations</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="ATTENDED">Attended</option>
+          <option value="NO_SHOW">No-show</option>
+          <option value="EXPIRED">Expired</option>
+        </select>
+        <span>{total} {total === 1 ? 'reservation' : 'reservations'}</span>
       </div>
 
       {isLoading ? (
@@ -398,10 +402,10 @@ function ReservationsPanel() {
           <p>{error}</p>
           <Button variant="secondary" onClick={() => void loadReservations()}>Try again</Button>
         </div>
-      ) : visibleReservations.length ? (
+      ) : reservations.length ? (
         <>
           <div className="reservation-list">
-            {visibleReservations.map((reservation) => (
+            {reservations.map((reservation) => (
               <ReservationCard reservation={reservation} key={reservation.id} />
             ))}
           </div>
