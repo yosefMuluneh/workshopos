@@ -1439,3 +1439,6 @@ a {
   .reservation-filter { flex-wrap: wrap; }
   .reservation-filter select { flex: 1; min-width: 150px; }
 }
+
+
+.reservation-card__venue { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
