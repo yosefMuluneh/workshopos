@@ -90,7 +90,12 @@ export function createOrganizationRouter({
     '/',
     asyncRoute(async (request, response) => {
       const input = parse(createOrganizationSchema, request.body);
-      const organization = await organizationService.create(request.auth!.userId, input);
+      const organization = await organizationService.create(request.auth!.userId, {
+        name: input.name,
+        ...(input.slug !== undefined ? { slug: input.slug } : {}),
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+      });
       response.status(201).json({ organization });
     }),
   );
@@ -133,7 +138,11 @@ export function createOrganizationRouter({
       const organization = await organizationService.update(
         request.auth!.userId,
         organizationId,
-        input,
+        {
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+        },
       );
       response.status(200).json({ organization });
     }),
