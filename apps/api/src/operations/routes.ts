@@ -27,7 +27,7 @@ function requireAuth(authService: AuthService): RequestHandler {
     catch (error) { next(error); }
   });
 }
-function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+function parse<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   const result = schema.safeParse(value);
   if (!result.success) throw new AuthError(400, 'VALIDATION_ERROR', result.error.issues[0]?.message ?? 'The request is invalid.');
   return result.data;
