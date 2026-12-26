@@ -6,9 +6,9 @@ import {
 const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 
 export type WorkshopSearch = {
-  q?: string;
-  category?: string;
-  page?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  page?: number | undefined;
 };
 
 export async function getPublicWorkshops(

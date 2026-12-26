@@ -4,8 +4,12 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="wordmark" href="/" aria-label="WorkshopOS home">
-        <span className="wordmark__symbol" aria-hidden="true">w</span>
-        <span className="wordmark__name">workshop<span>os</span></span>
+        <span className="wordmark__symbol" aria-hidden="true">
+          w
+        </span>
+        <span className="wordmark__name">
+          workshop<span>os</span>
+        </span>
       </Link>
 
       <nav className="site-nav" aria-label="Main navigation">

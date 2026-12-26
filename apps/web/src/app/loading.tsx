@@ -7,7 +7,9 @@ export default function Loading() {
           <div className="section-heading">
             <div>
               <p className="eyebrow">Just a moment</p>
-              <h2>Finding your <em>next thing.</em></h2>
+              <h2>
+                Finding your <em>next thing.</em>
+              </h2>
             </div>
           </div>
           <div className="workshop-grid loading-grid">

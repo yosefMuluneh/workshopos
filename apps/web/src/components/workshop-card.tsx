@@ -39,7 +39,8 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
           </Link>
         </h3>
         <p className="workshop-card__summary">
-          {workshop.summary || 'A practical, hands-on experience. Explore the details to learn more.'}
+          {workshop.summary ||
+            'A practical, hands-on experience. Explore the details to learn more.'}
         </p>
       </div>
 
