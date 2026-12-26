@@ -12,10 +12,6 @@ import {
 
 import { authSessionResponseSchema, type PublicUser } from '@workshopos/contracts';
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000'
-).replace(/\/$/, '');
-
 type Credentials = { email: string; password: string };
 type Registration = Credentials & { displayName: string };
 
@@ -79,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const response = await fetch(API_BASE_URL + '/api/v1/auth/refresh', {
+      const response = await fetch('/api/auth/refresh', {
         method: 'POST',
         credentials: 'include',
         headers: { 'x-csrf-token': csrfToken },
@@ -106,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (credentials: Credentials) => {
-      const response = await fetch(API_BASE_URL + '/api/v1/auth/login', {
+      const response = await fetch('/api/auth/login', {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
@@ -120,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (input: Registration) => {
-      const response = await fetch(API_BASE_URL + '/api/v1/auth/register', {
+      const response = await fetch('/api/auth/register', {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
@@ -136,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const csrfToken = readCsrfCookie();
     try {
       if (csrfToken) {
-        await fetch(API_BASE_URL + '/api/v1/auth/logout', {
+        await fetch('/api/auth/logout', {
           method: 'POST',
           credentials: 'include',
           headers: { 'x-csrf-token': csrfToken },
@@ -156,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const send = (bearer: string) => {
         const headers = new Headers(init.headers);
         headers.set('authorization', 'Bearer ' + bearer);
-        return fetch(API_BASE_URL + path, {
+        return fetch(path, {
           ...init,
           headers,
           credentials: 'include',
