@@ -52,12 +52,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
   let result = null;
+  let categoriesResult = null;
   let unavailable = false;
 
   try {
-    [result, categoriesResult] = await Promise.all([\n      getPublicWorkshops({ q: query, category, page }),\n      getPublicWorkshopCategories(),\n    ]);
+    result = await getPublicWorkshops({ q: query, category, page });
   } catch {
     unavailable = true;
+  }
+
+  if (!unavailable) {
+    try {
+      categoriesResult = await getPublicWorkshopCategories();
+    } catch {
+      categoriesResult = null;
+    }
   }
 
   const categories = categoriesResult?.categories ?? [];
