@@ -4,7 +4,7 @@ import { AccountExperience } from '@/components/account-experience';
 
 export const metadata: Metadata = {
   title: 'Your account',
-  description: 'Sign in to manage your WorkshopOS reservations.',
+  description: 'Your WorkshopOS account and learning overview.',
 };
 
 export default function AccountPage() {
