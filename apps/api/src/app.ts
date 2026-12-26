@@ -157,7 +157,11 @@ export function createApp({
     );
   }
 
-  if (authService && customerService) {\n    app.use('/api/v1', createCustomerRouter({ authService, customerService }));\n  }\n\n  if (authService && operationsService) {
+  if (authService && customerService) {
+    app.use('/api/v1', createCustomerRouter({ authService, customerService }));
+  }
+
+  if (authService && operationsService) {
     app.use(
       '/api/v1',
       createOperationsRouter({ authService, operationsService, rateLimiters: authRateLimiters }),
