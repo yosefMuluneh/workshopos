@@ -5,22 +5,22 @@ export type OperationsRole = 'OWNER' | 'ADMIN' | 'WORKSHOP_MANAGER' | 'STAFF';
 
 type WorkshopInput = {
   title: string;
-  slug?: string;
-  summary?: string | null;
-  description?: string | null;
-  categoryId?: string | null;
-  visibility?: 'PUBLIC' | 'UNLISTED';
+  slug?: string | undefined;
+  summary?: string | null | undefined;
+  description?: string | null | undefined;
+  categoryId?: string | null | undefined;
+  visibility?: 'PUBLIC' | 'UNLISTED' | undefined;
 };
 type WorkshopUpdate = Partial<WorkshopInput>;
-type VenueInput = { name: string; address?: string | null; timezone?: string | null };
+type VenueInput = { name: string; address?: string | null | undefined; timezone?: string | null | undefined };
 type SessionInput = {
   workshopId: string;
-  venueId?: string | null;
-  title?: string | null;
+  venueId?: string | null | undefined;
+  title?: string | null | undefined;
   startsAt: Date;
   endsAt: Date;
-  bookingOpensAt?: Date | null;
-  bookingClosesAt?: Date | null;
+  bookingOpensAt?: Date | null | undefined;
+  bookingClosesAt?: Date | null | undefined;
   capacity: number;
 };
 type SessionUpdate = Partial<Omit<SessionInput, 'workshopId'>>;
