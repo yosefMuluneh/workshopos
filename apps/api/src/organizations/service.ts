@@ -2,8 +2,7 @@ import { createOpaqueToken, hashOpaqueToken } from '../auth/crypto.js';
 import { AuthError } from '../auth/errors.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
-const roles = ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF'] as const;
-export type OrganizationRole = (typeof roles)[number];
+export type OrganizationRole = 'OWNER' | 'ADMIN' | 'WORKSHOP_MANAGER' | 'STAFF';
 
 type OrganizationInput = {
   name: string;
@@ -93,6 +92,7 @@ export class OrganizationService {
   }
 
   async create(userId: string, input: OrganizationInput) {
+    assertTimezone(input.timezone);
     const slug = slugify(input.slug || input.name);
     if (!slug) {
       throw new AuthError(400, 'VALIDATION_ERROR', 'The organization name must produce a valid slug.');
@@ -149,6 +149,7 @@ export class OrganizationService {
   }
 
   async update(userId: string, organizationId: string, input: OrganizationUpdate) {
+    assertTimezone(input.timezone);
     await this.authorize(userId, organizationId, 'organization:update');
     const updated = await this.db.$transaction(async (tx) => {
       const organization = await tx.organization.update({
