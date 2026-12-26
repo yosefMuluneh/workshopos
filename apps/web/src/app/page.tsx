@@ -51,23 +51,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const requestedPage = Number(params.page || 1);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
-  let result = null;
-  let categoriesResult = null;
-  let unavailable = false;
+  let result: Awaited<ReturnType<typeof getPublicWorkshops>> | null = null;
+  let categoriesResult: Awaited<ReturnType<typeof getPublicWorkshopCategories>> | null = null;
 
-  try {
-    result = await getPublicWorkshops({ q: query, category, page });
-  } catch {
-    unavailable = true;
+  const [workshopsResponse, categoriesResponse] = await Promise.allSettled([
+    getPublicWorkshops({ q: query, category, page }),
+    getPublicWorkshopCategories(),
+  ]);
+
+  if (workshopsResponse.status === 'fulfilled') {
+    result = workshopsResponse.value;
   }
 
-  if (!unavailable) {
-    try {
-      categoriesResult = await getPublicWorkshopCategories();
-    } catch {
-      categoriesResult = null;
-    }
+  if (categoriesResponse.status === 'fulfilled') {
+    categoriesResult = categoriesResponse.value;
   }
+
+  const unavailable = workshopsResponse.status === 'rejected';
 
   const categories = categoriesResult?.categories ?? [];
 
@@ -174,7 +174,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </span>
           </div>
 
-          <div className="category-row" aria-label="Filter by category">
+          <nav className="category-row" aria-label="Filter by category">
             <Link
               className={'category-filter' + (!category ? ' category-filter--active' : '')}
               href={directoryHref({ q: query })}
@@ -194,7 +194,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 {item.name}
               </Link>
             ))}
-          </div>
+          </nav>
 
           {unavailable ? (
             <div className="directory-state directory-state--error" role="alert">
