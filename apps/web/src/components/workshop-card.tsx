@@ -38,7 +38,6 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
           <span className="category-tag category-tag--muted">Workshop</span>
         )}
       </div>
-
       <div className="workshop-card__body">
         <p className="workshop-card__organization">{workshop.organization.name}</p>
         <h3 className="workshop-card__title">{workshop.title}</h3>
@@ -47,7 +46,6 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
             'A practical, hands-on experience. Explore the details to learn more.'}
         </p>
       </div>
-
       <div className="workshop-card__footer">
         <span className="workshop-card__date">
           <span className="workshop-card__date-mark" aria-hidden="true" />
