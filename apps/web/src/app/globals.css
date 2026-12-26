@@ -1279,3 +1279,69 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .reservation-loading span, .account-loading span { animation: none; }
 }
+
+
+/* Not-found and detail loading states */
+.not-found {
+  display: flex;
+  min-height: 620px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 70px 8%;
+}
+.not-found__code {
+  margin: 34px 0 10px;
+  color: #c6cec0;
+  font-size: clamp(76px, 12vw, 130px);
+  font-weight: 500;
+  letter-spacing: -.1em;
+  line-height: .9;
+}
+.not-found h1 {
+  margin: 12px 0;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 500;
+  letter-spacing: -.075em;
+}
+.not-found h1 em { color: var(--green); font-family: var(--serif); font-weight: 400; }
+.not-found > p:not(.eyebrow):not(.not-found__code) {
+  max-width: 430px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.detail-loading { padding: 70px 7% 100px; }
+.detail-loading span {
+  display: block;
+  background: #e9ece4;
+  animation: loading-pulse 1.4s ease-in-out infinite;
+}
+.detail-loading__line { width: 120px; height: 9px; margin-bottom: 42px; }
+.detail-loading__title { width: min(720px, 90%); height: 78px; margin-bottom: 20px; }
+.detail-loading__summary { width: min(560px, 75%); height: 22px; }
+.detail-loading__columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 80px; margin-top: 90px; }
+.detail-loading__columns > div, .detail-loading__columns > aside { display: grid; align-content: start; gap: 16px; }
+.detail-loading__columns span { height: 20px; }
+.detail-loading__columns span:first-child { width: 45%; height: 36px; margin-bottom: 18px; }
+.reservation-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 10px;
+}
+@media (max-width: 640px) {
+  .not-found { min-height: 540px; padding: 54px 0; }
+  .detail-loading { padding: 44px 0 70px; }
+  .detail-loading__title { height: 54px; }
+  .detail-loading__columns { grid-template-columns: 1fr; gap: 30px; margin-top: 58px; }
+  .detail-loading__columns > aside { display: none; }
+  .reservation-pagination { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-loading span { animation: none; }
+}
