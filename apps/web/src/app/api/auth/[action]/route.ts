@@ -44,6 +44,12 @@ export async function POST(
   context: { params: Promise<{ action: string }> },
 ) {
   const { action } = await context.params;
+  if (request.headers.get('origin') !== request.nextUrl.origin) {
+    return NextResponse.json(
+      { error: { code: 'CSRF_ORIGIN_REJECTED', message: 'The request origin is not allowed.' } },
+      { status: 403 },
+    );
+  }
   if (!ALLOWED_ACTIONS.has(action)) {
     return NextResponse.json(
       { error: { code: 'NOT_FOUND', message: 'The authentication action was not found.' } },
