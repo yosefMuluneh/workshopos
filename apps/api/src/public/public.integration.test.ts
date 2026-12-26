@@ -51,7 +51,7 @@ describe.sequential('public workshop discovery API integration', () => {
       },
     });
 
-    const unlisted = await prisma.workshop.create({
+    await prisma.workshop.create({
       data: {
         organizationId: organization.id,
         slug: 'unlisted-workshop',
@@ -62,7 +62,7 @@ describe.sequential('public workshop discovery API integration', () => {
       },
     });
 
-    const draft = await prisma.workshop.create({
+    await prisma.workshop.create({
       data: {
         organizationId: organization.id,
         slug: 'draft-workshop',
