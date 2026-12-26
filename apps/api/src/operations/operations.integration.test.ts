@@ -246,7 +246,8 @@ describe.sequential('workshop operations API integration', () => {
     expect(created.status).toBe(201);
 
     const sessionId = created.body.session.id as string;
-    const cancelUrl = '/api/v1/organizations/' + organizationId + '/sessions/' + sessionId + '/cancel';
+    const cancelUrl =
+      '/api/v1/organizations/' + organizationId + '/sessions/' + sessionId + '/cancel';
     const results = await Promise.all([
       request(app).post(cancelUrl).set(bearer(owner.token)),
       request(app).post(cancelUrl).set(bearer(owner.token)),
@@ -272,7 +273,9 @@ describe.sequential('workshop operations API integration', () => {
 
     const workshopId = workshop.body.workshop.id as string;
     const archived = await request(app)
-      .post('/api/v1/organizations/' + organizationId + '/workshops/' + workshopId + '/archive')
+      .post(
+        '/api/v1/organizations/' + organizationId + '/workshops/' + workshopId + '/archive',
+      )
       .set(bearer(owner.token));
     expect(archived.status).toBe(200);
 
