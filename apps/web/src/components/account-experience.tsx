@@ -209,7 +209,6 @@ function ReservationEmptyState({ view }: { view: ReservationView }) {
 
 function AccountOverview() {
   const { user, signOut, apiFetch } = useAuth();
-  const [reservations, setReservations] = useState<CustomerReservation[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -224,7 +223,6 @@ function AccountOverview() {
         const parsed = customerReservationListResponseSchema.safeParse(payload);
         if (!parsed.success) throw new Error('The account service returned an unexpected response.');
         if (active) {
-          setReservations(parsed.data.reservations);
           setTotal(parsed.data.pagination.total);
         }
       } catch (cause) {
@@ -236,14 +234,7 @@ function AccountOverview() {
     return () => { active = false; };
   }, [apiFetch]);
 
-  const nextReservation = reservations
-    .filter((reservation) =>
-      reservation.status === 'CONFIRMED' &&
-      new Date(reservation.session.startsAt).getTime() >= Date.now()
-    )
-    .sort((a, b) =>
-      new Date(a.session.startsAt).getTime() - new Date(b.session.startsAt).getTime()
-    )[0];
+
 
   return (
     <section className="account-overview">
@@ -277,15 +268,6 @@ function AccountOverview() {
             <>
               <p className="account-overview__count">{total}</p>
               <p className="account-overview__muted">{total === 1 ? 'reservation on file' : 'reservations on file'}</p>
-              {nextReservation ? (
-                <div className="account-overview__next">
-                  <span>Coming up next</span>
-                  <strong>{nextReservation.workshop.title}</strong>
-                  <small>{formatReservationDate(nextReservation.session.startsAt, nextReservation.venue?.timezone ?? null)}</small>
-                </div>
-              ) : (
-                <p className="account-overview__muted">Your next workshop will appear here.</p>
-              )}
             </>
           )}
           <Link className="button button--primary button--md account-overview__button" href="/account/reservations">
