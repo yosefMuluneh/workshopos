@@ -417,3 +417,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.loading-grid { margin-top: 40px; }
+.loading-card { gap: 22px; }
+.loading-card span { display: block; height: 10px; background: #eceee7; animation: loading-pulse 1.4s ease-in-out infinite; }
+.loading-card span:first-child { width: 28%; }
+.loading-card span:nth-child(2) { width: 82%; height: 28px; margin-top: 48px; }
+.loading-card span:last-child { width: 58%; margin-top: auto; }
+@keyframes loading-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loading-card span { animation: none; } }
