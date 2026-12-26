@@ -21,7 +21,7 @@ function asyncRoute(
 
 function requireAuth(authService: AuthService): RequestHandler {
   return asyncRoute(async (request, response, next) => {
-    const match = request.header('authorization')?.match(/^Bearer\\s+(.+)$/i);
+    const match = request.header('authorization')?.match(/^Bearer\s+(.+)$/i);
     if (!match) {
       response
         .status(401)
