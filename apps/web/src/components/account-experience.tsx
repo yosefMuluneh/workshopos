@@ -108,11 +108,10 @@ function SignInPanel() {
       </div>
 
       <div className="account-auth__panel">
-        <div className="account-auth__switch" role="tablist" aria-label="Account access">
+        <div className="account-auth__switch" role="group" aria-label="Account access">
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'login'}
+            aria-pressed={mode === 'login'}
             className={mode === 'login' ? 'is-active' : ''}
             onClick={() => { setMode('login'); setError(null); }}
           >
@@ -120,8 +119,7 @@ function SignInPanel() {
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'register'}
+            aria-pressed={mode === 'register'}
             className={mode === 'register' ? 'is-active' : ''}
             onClick={() => { setMode('register'); setError(null); }}
           >
@@ -371,7 +369,7 @@ function ReservationsPanel() {
         <Link className="text-link" href="/#discover">Find another workshop <span aria-hidden="true">↗</span></Link>
       </div>
 
-      <div className="reservation-tabs" role="tablist" aria-label="Filter reservations">
+      <div className="reservation-tabs" role="group" aria-label="Filter reservations">
         {([
           ['all', 'All'],
           ['upcoming', 'Upcoming'],
@@ -379,8 +377,7 @@ function ReservationsPanel() {
         ] as const).map(([value, label]) => (
           <button
             type="button"
-            role="tab"
-            aria-selected={view === value}
+            aria-pressed={view === value}
             className={view === value ? 'is-active' : ''}
             onClick={() => setView(value)}
             key={value}
