@@ -47,13 +47,17 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Categories, workshops, venues, sessions.
 - [x] Draft/publish/archive lifecycle and scheduling rules.
 - [x] Organization operational APIs.
-- [ ] Developer-run PostgreSQL integration tests, typecheck, lint, and production build.
+- [x] Developer-run PostgreSQL integration tests, typecheck, lint, and production build (PR #7).
 
 ## M6 — Public and customer experience
 
-- [ ] Discovery, filters, pagination, workshop detail.
-- [ ] Customer account and reservation history.
-- [ ] Responsive accessible loading/error/empty states.
+- [ ] Public discovery API: published/public workshops, text search, category filter, stable pagination, and future session summaries.
+- [ ] Public workshop detail API scoped by organization slug and workshop slug.
+- [ ] Customer account overview and authenticated, paginated reservation history.
+- [ ] Public directory, filters, pagination, and workshop detail pages.
+- [ ] Customer account and reservation history pages with clear sign-in states.
+- [ ] Responsive accessible loading, error, empty, and pagination states.
+- [ ] API and browser-level tests for visibility, tenant isolation, filtering, and customer ownership.
 
 ## M7 — Reservation engine
 
