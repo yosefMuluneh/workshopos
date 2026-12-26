@@ -11,6 +11,8 @@ import type { AuthRateLimiters } from './auth/rate-limit.js';
 import type { AuthService } from './auth/service.js';
 import { createOrganizationRouter } from './organizations/routes.js';
 import type { OrganizationService } from './organizations/service.js';
+import { createOperationsRouter } from './operations/routes.js';
+import type { WorkshopOperationsService } from './operations/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -19,6 +21,7 @@ type AppDependencies = {
   trustProxyHops?: number;
   authService?: AuthService;
   organizationService?: OrganizationService;
+  operationsService?: WorkshopOperationsService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -63,6 +66,7 @@ export function createApp({
   trustProxyHops = 0,
   authService,
   organizationService,
+  operationsService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
@@ -139,6 +143,13 @@ export function createApp({
         organizationService,
         rateLimiters: authRateLimiters,
       }),
+    );
+  }
+
+  if (authService && operationsService) {
+    app.use(
+      '/api/v1',
+      createOperationsRouter({ authService, operationsService, rateLimiters: authRateLimiters }),
     );
   }
 
