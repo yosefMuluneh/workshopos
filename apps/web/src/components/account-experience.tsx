@@ -207,6 +207,108 @@ function ReservationEmptyState({ view }: { view: ReservationView }) {
   );
 }
 
+function AccountOverview() {
+  const { user, signOut, apiFetch } = useAuth();
+  const [reservations, setReservations] = useState<CustomerReservation[]>([]);
+  const [total, setTotal] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const response = await apiFetch('/api/v1/me/reservations?page=1&pageSize=48');
+        if (!response.ok) throw new Error('Your account summary is temporarily unavailable.');
+        const payload: unknown = await response.json();
+        const parsed = customerReservationListResponseSchema.safeParse(payload);
+        if (!parsed.success) throw new Error('The account service returned an unexpected response.');
+        if (active) {
+          setReservations(parsed.data.reservations);
+          setTotal(parsed.data.pagination.total);
+        }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [apiFetch]);
+
+  const nextReservation = reservations
+    .filter((reservation) =>
+      reservation.status === 'CONFIRMED' &&
+      new Date(reservation.session.startsAt).getTime() >= Date.now()
+    )
+    .sort((a, b) =>
+      new Date(a.session.startsAt).getTime() - new Date(b.session.startsAt).getTime()
+    )[0];
+
+  return (
+    <section className="account-overview">
+      <div className="account-dashboard__heading">
+        <div>
+          <p className="eyebrow"><span className="eyebrow__line" /> Your WorkshopOS account</p>
+          <h1>Welcome back, <em>{user?.displayName.split(' ')[0]}.</em></h1>
+          <p className="account-dashboard__email">{user?.email}</p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={() => void signOut()}>Sign out</Button>
+      </div>
+
+      <div className="account-overview__grid">
+        <section className="account-overview__card" aria-labelledby="account-details-title">
+          <p className="eyebrow"><span className="eyebrow__line" /> Your details</p>
+          <h2 id="account-details-title">A little about <em>you.</em></h2>
+          <dl className="account-details">
+            <div><dt>Name</dt><dd>{user?.displayName}</dd></div>
+            <div><dt>Email</dt><dd>{user?.email}</dd></div>
+          </dl>
+        </section>
+
+        <section className="account-overview__card account-overview__card--accent" aria-labelledby="account-reservations-title">
+          <p className="eyebrow"><span className="eyebrow__line" /> Your plans</p>
+          <h2 id="account-reservations-title">Workshop <em>reservations.</em></h2>
+          {isLoading ? (
+            <div className="account-overview__loading" aria-label="Loading reservation summary"><span /><span /></div>
+          ) : error ? (
+            <p className="account-overview__muted" role="status">{error}</p>
+          ) : (
+            <>
+              <p className="account-overview__count">{total}</p>
+              <p className="account-overview__muted">{total === 1 ? 'reservation on file' : 'reservations on file'}</p>
+              {nextReservation ? (
+                <div className="account-overview__next">
+                  <span>Coming up next</span>
+                  <strong>{nextReservation.workshop.title}</strong>
+                  <small>{formatReservationDate(nextReservation.session.startsAt, nextReservation.venue?.timezone ?? null)}</small>
+                </div>
+              ) : (
+                <p className="account-overview__muted">Your next workshop will appear here.</p>
+              )}
+            </>
+          )}
+          <Link className="button button--primary button--md account-overview__button" href="/account/reservations">
+            View reservation history <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+      </div>
+
+      {!isLoading && !error && total === 0 ? (
+        <div className="account-overview__discover">
+          <div>
+            <h2>Your next experience is waiting.</h2>
+            <p>Explore practical workshops and find something that sparks your curiosity.</p>
+          </div>
+          <Link className="button button--secondary button--md" href="/#discover">
+            Explore workshops <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function ReservationsPanel() {
   const { user, signOut, apiFetch } = useAuth();
   const [reservations, setReservations] = useState<CustomerReservation[]>([]);
@@ -335,7 +437,7 @@ function ReservationsPanel() {
   );
 }
 
-export function AccountExperience() {
+export function AccountExperience({ showReservations = false }: { showReservations?: boolean }) {
   const { user, isLoading } = useAuth();
 
   return (
@@ -348,6 +450,7 @@ export function AccountExperience() {
           </Link>
           <nav className="site-nav" aria-label="Main navigation">
             <Link className="site-nav__link" href="/#discover">Explore workshops</Link>
+            <Link className="site-nav__link" href="/account/reservations">Reservations</Link>
           </nav>
           <Link className="site-nav__link" href="/">Back to home <span aria-hidden="true">↗</span></Link>
         </header>
@@ -356,7 +459,7 @@ export function AccountExperience() {
           <div className="account-loading" aria-label="Checking your account">
             <span /><span /><span />
           </div>
-        ) : user ? <ReservationsPanel /> : <SignInPanel />}
+        ) : user ? (showReservations ? <ReservationsPanel /> : <AccountOverview />) : <SignInPanel />}
 
         <footer className="site-footer">
           <Link className="wordmark wordmark--footer" href="/">
