@@ -39,7 +39,6 @@ const app = createApp({
 
 const emails: string[] = [];
 const organizationIds: string[] = [];
-const userIds: string[] = [];
 const password = 'correct-horse-battery-staple-42';
 
 async function register() {
@@ -50,7 +49,6 @@ async function register() {
     .set('Origin', env.CORS_ORIGIN)
     .send({ email, password, displayName: 'Customer History Test' });
   expect(response.status).toBe(201);
-  userIds.push(response.body.user.id as string);
   return {
     userId: response.body.user.id as string,
     token: response.body.accessToken as string,
