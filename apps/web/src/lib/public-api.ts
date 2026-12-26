@@ -1,7 +1,7 @@
 import {
-  publicWorkshopDetailResponseSchema,
+  publicWorkshopCategoriesResponseSchema,\n  publicWorkshopDetailResponseSchema,
   publicWorkshopListResponseSchema,
-  type PublicWorkshopDetailResponse,
+  type PublicWorkshopCategoriesResponse,\n  type PublicWorkshopDetailResponse,
   type PublicWorkshopListResponse,
 } from '@workshopos/contracts';
 
@@ -71,6 +71,27 @@ export async function getPublicWorkshopDetail(
 
   if (!parsed.success) {
     throw new Error('The workshop details returned an unexpected response.');
+  }
+
+  return parsed.data;
+}
+
+
+export async function getPublicWorkshopCategories(): Promise<PublicWorkshopCategoriesResponse> {
+  const response = await fetch(API_BASE_URL + '/api/v1/workshop-categories', {
+    next: { revalidate: 300 },
+    headers: { accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error('Workshop categories are temporarily unavailable.');
+  }
+
+  const payload: unknown = await response.json();
+  const parsed = publicWorkshopCategoriesResponseSchema.safeParse(payload);
+
+  if (!parsed.success) {
+    throw new Error('The category service returned an unexpected response.');
   }
 
   return parsed.data;
