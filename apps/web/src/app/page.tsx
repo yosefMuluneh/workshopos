@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { SiteHeader } from '@/components/site-header';
 import { WorkshopCard } from '@/components/workshop-card';
-import { getPublicWorkshops } from '@/lib/public-api';
+import { getPublicWorkshopCategories, getPublicWorkshops } from '@/lib/public-api';
 
 type HomePageProps = {
   searchParams: Promise<{
@@ -55,16 +55,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   let unavailable = false;
 
   try {
-    result = await getPublicWorkshops({ q: query, category, page });
+    [result, categoriesResult] = await Promise.all([\n      getPublicWorkshops({ q: query, category, page }),\n      getPublicWorkshopCategories(),\n    ]);
   } catch {
     unavailable = true;
   }
 
-  const categoryMap = new Map<string, string>();
-  for (const workshop of result?.workshops ?? []) {
-    if (workshop.category) categoryMap.set(workshop.category.slug, workshop.category.name);
-  }
-  const categories = Array.from(categoryMap, ([slug, name]) => ({ slug, name }));
+  const categories = categoriesResult?.categories ?? [];
 
   const pagination = result?.pagination;
   const firstResult =
