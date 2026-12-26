@@ -44,7 +44,8 @@ async function start(): Promise<void> {
 
   const organizationService = new OrganizationService(prisma);
   const operationsService = new WorkshopOperationsService(prisma);
-  const publicExperienceService = new PublicExperienceService(prisma);\n  const customerService = new CustomerExperienceService(prisma);
+  const publicExperienceService = new PublicExperienceService(prisma);
+  const customerService = new CustomerExperienceService(prisma);
 
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
@@ -58,7 +59,8 @@ async function start(): Promise<void> {
     authService,
     organizationService,
     operationsService,
-    publicExperienceService,\n    customerService,
+    publicExperienceService,
+    customerService,
     authRateLimiters: createAuthRateLimiters(redis),
     secureCookies: env.NODE_ENV === 'production',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
