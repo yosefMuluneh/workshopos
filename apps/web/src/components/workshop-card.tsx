@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import type { PublicWorkshopCard } from '@workshopos/contracts';
 
+import { cn } from '@/lib/cn';
+
 type WorkshopCardProps = {
   workshop: PublicWorkshopCard;
   className?: string;
@@ -12,16 +14,22 @@ const dateFormatter = new Intl.DateTimeFormat('en', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardProps) {
   const nextSession = workshop.upcomingSessions[0];
   const dateLabel = nextSession
-    ? dateFormatter.format(new Date(nextSession.startsAt))
+    ? dateFormatter.format(new Date(nextSession.startsAt)) + ' · UTC'
     : 'Dates to be announced';
+  const href = '/workshops/' + workshop.organization.slug + '/' + workshop.slug;
 
   return (
-    <article className={['workshop-card', className].filter(Boolean).join(' ')}>
+    <Link
+      className={cn('workshop-card', className)}
+      href={href}
+      aria-label={'Explore ' + workshop.title}
+    >
       <div className="workshop-card__topline">
         <span className="workshop-card__index">{String(index + 1).padStart(2, '0')}</span>
         {workshop.category ? (
@@ -33,11 +41,7 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
 
       <div className="workshop-card__body">
         <p className="workshop-card__organization">{workshop.organization.name}</p>
-        <h3 className="workshop-card__title">
-          <Link href={'/workshops/' + workshop.organization.slug + '/' + workshop.slug}>
-            {workshop.title}
-          </Link>
-        </h3>
+        <h3 className="workshop-card__title">{workshop.title}</h3>
         <p className="workshop-card__summary">
           {workshop.summary ||
             'A practical, hands-on experience. Explore the details to learn more.'}
@@ -49,14 +53,8 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
           <span className="workshop-card__date-mark" aria-hidden="true" />
           {dateLabel}
         </span>
-        <Link
-          className="workshop-card__link"
-          href={'/workshops/' + workshop.organization.slug + '/' + workshop.slug}
-          aria-label={'Explore ' + workshop.title}
-        >
-          <span aria-hidden="true">↗</span>
-        </Link>
+        <span className="workshop-card__link" aria-hidden="true">↗</span>
       </div>
-    </article>
+    </Link>
   );
 }
