@@ -213,6 +213,7 @@ export class WorkshopOperationsService {
   async deactivateVenue(userId: string, organizationId: string, venueId: string) {
     await this.authorize(userId, organizationId, true);
     return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM venues WHERE id = ${venueId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
       const venue = await tx.venue.findFirst({ where: { id: venueId, organizationId } });
       if (!venue) throw new AuthError(404, 'VENUE_NOT_FOUND', 'The venue was not found.');
       if (!venue.isActive) throw new AuthError(409, 'VENUE_INACTIVE', 'The venue is already inactive.');
