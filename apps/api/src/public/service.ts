@@ -15,21 +15,23 @@ const publicWorkshopWhere = {
   organization: { is: { status: 'ACTIVE' as const } },
 };
 
-const publicWorkshopSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  summary: true,
-  publishedAt: true,
-  organization: { select: { name: true, slug: true } },
-  category: { select: { name: true, slug: true, isActive: true } },
-  sessions: {
-    where: { status: 'SCHEDULED' as const, startsAt: { gt: new Date() } },
-    orderBy: { startsAt: 'asc' as const },
-    take: 3,
-    select: { id: true, title: true, startsAt: true, endsAt: true },
-  },
-};
+function publicWorkshopSelect(now: Date) {
+  return {
+    id: true,
+    slug: true,
+    title: true,
+    summary: true,
+    publishedAt: true,
+    organization: { select: { name: true, slug: true } },
+    category: { select: { name: true, slug: true, isActive: true } },
+    sessions: {
+      where: { status: 'SCHEDULED' as const, startsAt: { gt: now } },
+      orderBy: { startsAt: 'asc' as const },
+      take: 3,
+      select: { id: true, title: true, startsAt: true, endsAt: true },
+    },
+  };
+}
 
 function toPublicWorkshop<T extends {
   category: { name: string; slug: string; isActive: boolean } | null;
@@ -55,6 +57,7 @@ export class PublicExperienceService {
 
   async listWorkshops(input: PublicWorkshopQuery) {
     const q = input.q?.trim();
+    const now = new Date();
     const where = {
       ...publicWorkshopWhere,
       ...(input.category
@@ -82,7 +85,7 @@ export class PublicExperienceService {
     const [rows, total] = await this.db.$transaction([
       this.db.workshop.findMany({
         where,
-        select: publicWorkshopSelect,
+        select: publicWorkshopSelect(now),
         orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
         skip,
         take: input.pageSize,
@@ -101,13 +104,14 @@ export class PublicExperienceService {
   }
 
   async getWorkshop(organizationSlug: string, workshopSlug: string) {
+    const now = new Date();
     const workshop = await this.db.workshop.findFirst({
       where: {
         ...publicWorkshopWhere,
         slug: workshopSlug,
         organization: { is: { slug: organizationSlug, status: 'ACTIVE' } },
       },
-      select: { ...publicWorkshopSelect, description: true },
+      select: { ...publicWorkshopSelect(now), description: true },
     });
     if (!workshop) {
       throw new AuthError(404, 'WORKSHOP_NOT_FOUND', 'The workshop was not found.');

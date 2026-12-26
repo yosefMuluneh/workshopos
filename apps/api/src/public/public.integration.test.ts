@@ -10,7 +10,6 @@ import { PublicExperienceService } from './service.js';
 const suffix = randomUUID().slice(0, 8);
 const organizationSlug = 'public-test-' + suffix;
 const organizationIds: string[] = [];
-const workshopIds: string[] = [];
 const categorySlug = 'public-category-' + suffix;
 const app = createApp({
   checkDatabase: async () => undefined,
@@ -41,7 +40,6 @@ describe.sequential('public workshop discovery API integration', () => {
         publishedAt: new Date(),
       },
     });
-    workshopIds.push(publicWorkshop.id);
     await prisma.session.create({
       data: {
         organizationId: organization.id,
@@ -63,7 +61,6 @@ describe.sequential('public workshop discovery API integration', () => {
         publishedAt: new Date(),
       },
     });
-    workshopIds.push(unlisted.id);
 
     const draft = await prisma.workshop.create({
       data: {
@@ -74,7 +71,6 @@ describe.sequential('public workshop discovery API integration', () => {
         visibility: 'PUBLIC',
       },
     });
-    workshopIds.push(draft.id);
   });
 
   afterAll(async () => {

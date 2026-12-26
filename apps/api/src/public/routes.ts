@@ -16,7 +16,7 @@ function asyncRoute(
 const querySchema = z.object({
   q: z.string().trim().max(120).optional(),
   category: z.string().trim().min(1).max(100).optional(),
-  page: z.coerce.number().int().positive().default(1),
+  page: z.coerce.number().int().positive().max(1_000_000).default(1),
   pageSize: z.coerce.number().int().positive().max(48).default(12),
 });
 

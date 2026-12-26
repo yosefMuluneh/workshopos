@@ -216,7 +216,7 @@ export type UpdateSessionRequest = z.infer<typeof updateSessionRequestSchema>;
 export const publicWorkshopQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
   category: z.string().trim().min(1).max(100).optional(),
-  page: z.number().int().positive().default(1),
+  page: z.number().int().positive().max(1_000_000).default(1),
   pageSize: z.number().int().positive().max(48).default(12),
 });
 
