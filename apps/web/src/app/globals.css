@@ -507,11 +507,18 @@ a {
   letter-spacing: -0.055em;
   line-height: 1.16;
 }
-.workshop-card__title a {
+.workshop-card__title {
   transition: color 150ms ease;
 }
-.workshop-card__title a:hover {
+.workshop-card:hover .workshop-card__title,
+.workshop-card:focus-visible .workshop-card__title {
   color: var(--green);
+}
+.workshop-card:hover .workshop-card__link,
+.workshop-card:focus-visible .workshop-card__link {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
 }
 .workshop-card__summary {
   display: -webkit-box;
