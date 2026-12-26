@@ -11,8 +11,10 @@ type WorkshopInput = {
   categoryId?: string | null | undefined;
   visibility?: 'PUBLIC' | 'UNLISTED' | undefined;
 };
-type WorkshopUpdate = Partial<WorkshopInput>;
+type UpdateInput<T> = { [K in keyof T]?: T[K] | undefined };
+type WorkshopUpdate = UpdateInput<WorkshopInput>;
 type VenueInput = { name: string; address?: string | null | undefined; timezone?: string | null | undefined };
+type VenueUpdate = UpdateInput<VenueInput>;
 type SessionInput = {
   workshopId: string;
   venueId?: string | null | undefined;
@@ -23,7 +25,7 @@ type SessionInput = {
   bookingClosesAt?: Date | null | undefined;
   capacity: number;
 };
-type SessionUpdate = Partial<Omit<SessionInput, 'workshopId'>>;
+type SessionUpdate = UpdateInput<Omit<SessionInput, 'workshopId'>>;
 
 const canManage = new Set<OperationsRole>(['OWNER', 'ADMIN', 'WORKSHOP_MANAGER']);
 
@@ -195,7 +197,7 @@ export class WorkshopOperationsService {
       return venue;
     });
   }
-  async updateVenue(userId: string, organizationId: string, venueId: string, input: Partial<VenueInput>) {
+  async updateVenue(userId: string, organizationId: string, venueId: string, input: VenueUpdate) {
     await this.authorize(userId, organizationId, true);
     assertTimezone(input.timezone);
     const current = await this.db.venue.findFirst({ where: { id: venueId, organizationId } });
