@@ -133,7 +133,6 @@ export type AcceptOrganizationInvitationRequest = z.infer<
   typeof acceptOrganizationInvitationRequestSchema
 >;
 
-
 export const workshopStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
 export const workshopVisibilitySchema = z.enum(['PUBLIC', 'UNLISTED']);
 export const sessionStatusSchema = z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']);
@@ -164,7 +163,9 @@ export const createWorkshopRequestSchema = z.object({
   categoryId: z.string().uuid().nullable().optional(),
   visibility: workshopVisibilitySchema.optional(),
 });
-export const updateWorkshopRequestSchema = createWorkshopRequestSchema.partial().refine((value) => Object.keys(value).length > 0);
+export const updateWorkshopRequestSchema = createWorkshopRequestSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
 
 export const venueSchema = z.object({
   id: z.string().uuid(),
@@ -179,7 +180,9 @@ export const createVenueRequestSchema = z.object({
   address: z.string().trim().max(500).nullable().optional(),
   timezone: z.string().trim().max(64).nullable().optional(),
 });
-export const updateVenueRequestSchema = createVenueRequestSchema.partial().refine((value) => Object.keys(value).length > 0);
+export const updateVenueRequestSchema = createVenueRequestSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
 
 export const createSessionRequestSchema = z.object({
   workshopId: z.string().uuid(),
@@ -191,7 +194,10 @@ export const createSessionRequestSchema = z.object({
   bookingClosesAt: z.string().datetime({ offset: true }).nullable().optional(),
   capacity: z.number().int().positive().max(100000),
 });
-export const updateSessionRequestSchema = createSessionRequestSchema.omit({ workshopId: true }).partial().refine((value) => Object.keys(value).length > 0);
+export const updateSessionRequestSchema = createSessionRequestSchema
+  .omit({ workshopId: true })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
 
 export type WorkshopStatus = z.infer<typeof workshopStatusSchema>;
 export type WorkshopVisibility = z.infer<typeof workshopVisibilitySchema>;

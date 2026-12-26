@@ -147,7 +147,10 @@ export function createApp({
   }
 
   if (authService && operationsService) {
-    app.use('/api/v1', createOperationsRouter({ authService, operationsService, rateLimiters: authRateLimiters }));
+    app.use(
+      '/api/v1',
+      createOperationsRouter({ authService, operationsService, rateLimiters: authRateLimiters }),
+    );
   }
 
   app.use((_request, response) => {

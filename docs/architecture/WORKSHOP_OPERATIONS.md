@@ -40,24 +40,24 @@ M5 adds organization-scoped operational APIs for categories, workshops, venues, 
 
 All organization endpoints require an Authorization Bearer access token.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | /api/v1/categories | List active categories |
-| GET | /api/v1/organizations/:organizationId/workshops | List organization workshops |
-| POST | /api/v1/organizations/:organizationId/workshops | Create a draft workshop |
-| GET | /api/v1/organizations/:organizationId/workshops/:workshopId | Read a workshop and its sessions |
-| PATCH | /api/v1/organizations/:organizationId/workshops/:workshopId | Update a non-archived workshop |
-| POST | /api/v1/organizations/:organizationId/workshops/:workshopId/publish | Publish a draft workshop |
-| POST | /api/v1/organizations/:organizationId/workshops/:workshopId/archive | Archive a workshop |
-| GET | /api/v1/organizations/:organizationId/venues | List venues |
-| POST | /api/v1/organizations/:organizationId/venues | Create a venue |
-| PATCH | /api/v1/organizations/:organizationId/venues/:venueId | Update a venue |
-| POST | /api/v1/organizations/:organizationId/venues/:venueId/deactivate | Deactivate a venue |
-| GET | /api/v1/organizations/:organizationId/sessions | List sessions; optional workshopId filter |
-| POST | /api/v1/organizations/:organizationId/sessions | Schedule a session |
-| PATCH | /api/v1/organizations/:organizationId/sessions/:sessionId | Update a scheduled session |
-| POST | /api/v1/organizations/:organizationId/sessions/:sessionId/cancel | Cancel a scheduled session |
-| POST | /api/v1/organizations/:organizationId/sessions/:sessionId/complete | Complete an elapsed session |
+| Method | Path                                                                | Purpose                                   |
+| ------ | ------------------------------------------------------------------- | ----------------------------------------- |
+| GET    | /api/v1/categories                                                  | List active categories                    |
+| GET    | /api/v1/organizations/:organizationId/workshops                     | List organization workshops               |
+| POST   | /api/v1/organizations/:organizationId/workshops                     | Create a draft workshop                   |
+| GET    | /api/v1/organizations/:organizationId/workshops/:workshopId         | Read a workshop and its sessions          |
+| PATCH  | /api/v1/organizations/:organizationId/workshops/:workshopId         | Update a non-archived workshop            |
+| POST   | /api/v1/organizations/:organizationId/workshops/:workshopId/publish | Publish a draft workshop                  |
+| POST   | /api/v1/organizations/:organizationId/workshops/:workshopId/archive | Archive a workshop                        |
+| GET    | /api/v1/organizations/:organizationId/venues                        | List venues                               |
+| POST   | /api/v1/organizations/:organizationId/venues                        | Create a venue                            |
+| PATCH  | /api/v1/organizations/:organizationId/venues/:venueId               | Update a venue                            |
+| POST   | /api/v1/organizations/:organizationId/venues/:venueId/deactivate    | Deactivate a venue                        |
+| GET    | /api/v1/organizations/:organizationId/sessions                      | List sessions; optional workshopId filter |
+| POST   | /api/v1/organizations/:organizationId/sessions                      | Schedule a session                        |
+| PATCH  | /api/v1/organizations/:organizationId/sessions/:sessionId           | Update a scheduled session                |
+| POST   | /api/v1/organizations/:organizationId/sessions/:sessionId/cancel    | Cancel a scheduled session                |
+| POST   | /api/v1/organizations/:organizationId/sessions/:sessionId/complete  | Complete an elapsed session               |
 
 All mutations write audit events. Reservation allocation, customer discovery, and email delivery are intentionally deferred to M6, M7, and M9 respectively.
 
