@@ -132,3 +132,76 @@ export type CreateOrganizationInvitationRequest = z.infer<
 export type AcceptOrganizationInvitationRequest = z.infer<
   typeof acceptOrganizationInvitationRequestSchema
 >;
+
+
+export const workshopStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
+export const workshopVisibilitySchema = z.enum(['PUBLIC', 'UNLISTED']);
+export const sessionStatusSchema = z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']);
+
+export const categorySchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(100),
+  slug: z.string().min(1).max(100),
+  description: z.string().nullable(),
+});
+export const workshopSchema = z.object({
+  id: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  categoryId: z.string().uuid().nullable(),
+  slug: z.string().min(2).max(100),
+  title: z.string().min(3).max(180),
+  summary: z.string().nullable(),
+  description: z.string().nullable(),
+  status: workshopStatusSchema,
+  visibility: workshopVisibilitySchema,
+  publishedAt: z.string().datetime().nullable(),
+});
+export const createWorkshopRequestSchema = z.object({
+  title: z.string().trim().min(3).max(180),
+  slug: z.string().trim().min(2).max(100).optional(),
+  summary: z.string().trim().max(500).nullable().optional(),
+  description: z.string().trim().max(20000).nullable().optional(),
+  categoryId: z.string().uuid().nullable().optional(),
+  visibility: workshopVisibilitySchema.optional(),
+});
+export const updateWorkshopRequestSchema = createWorkshopRequestSchema.partial().refine((value) => Object.keys(value).length > 0);
+
+export const venueSchema = z.object({
+  id: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  name: z.string().min(2).max(160),
+  address: z.string().nullable(),
+  timezone: z.string().nullable(),
+  isActive: z.boolean(),
+});
+export const createVenueRequestSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  address: z.string().trim().max(500).nullable().optional(),
+  timezone: z.string().trim().max(64).nullable().optional(),
+});
+export const updateVenueRequestSchema = createVenueRequestSchema.partial().refine((value) => Object.keys(value).length > 0);
+
+export const createSessionRequestSchema = z.object({
+  workshopId: z.string().uuid(),
+  venueId: z.string().uuid().nullable().optional(),
+  title: z.string().trim().max(180).nullable().optional(),
+  startsAt: z.string().datetime({ offset: true }),
+  endsAt: z.string().datetime({ offset: true }),
+  bookingOpensAt: z.string().datetime({ offset: true }).nullable().optional(),
+  bookingClosesAt: z.string().datetime({ offset: true }).nullable().optional(),
+  capacity: z.number().int().positive().max(100000),
+});
+export const updateSessionRequestSchema = createSessionRequestSchema.omit({ workshopId: true }).partial().refine((value) => Object.keys(value).length > 0);
+
+export type WorkshopStatus = z.infer<typeof workshopStatusSchema>;
+export type WorkshopVisibility = z.infer<typeof workshopVisibilitySchema>;
+export type SessionStatus = z.infer<typeof sessionStatusSchema>;
+export type Category = z.infer<typeof categorySchema>;
+export type Workshop = z.infer<typeof workshopSchema>;
+export type CreateWorkshopRequest = z.infer<typeof createWorkshopRequestSchema>;
+export type UpdateWorkshopRequest = z.infer<typeof updateWorkshopRequestSchema>;
+export type Venue = z.infer<typeof venueSchema>;
+export type CreateVenueRequest = z.infer<typeof createVenueRequestSchema>;
+export type UpdateVenueRequest = z.infer<typeof updateVenueRequestSchema>;
+export type CreateSessionRequest = z.infer<typeof createSessionRequestSchema>;
+export type UpdateSessionRequest = z.infer<typeof updateSessionRequestSchema>;
