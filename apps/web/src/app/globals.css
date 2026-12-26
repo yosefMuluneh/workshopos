@@ -1397,3 +1397,10 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .account-overview__loading span { animation: none; }
 }
+
+
+.error-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) {
+  .error-actions { align-items: stretch; flex-direction: column; width: 100%; }
+  .error-actions > * { justify-content: center; }
+}
