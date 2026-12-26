@@ -26,11 +26,8 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
       </nav>
 
       <div className="site-header__actions">
-        <Link className="site-nav__link site-nav__account" href="/account">
-          Sign in
-        </Link>
         <Link className="button button--primary button--sm site-header__cta" href="/account">
-          Your account <span aria-hidden="true">↗</span>
+          Sign in <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </header>
