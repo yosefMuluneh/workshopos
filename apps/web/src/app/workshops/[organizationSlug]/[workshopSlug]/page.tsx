@@ -31,12 +31,17 @@ export async function generateMetadata({ params }: WorkshopPageProps): Promise<M
   if (!result) return { title: 'Workshop not found' };
 
   const { workshop } = result;
+  const description = (
+    workshop.summary ??
+    workshop.description ??
+    'Explore this hands-on workshop.'
+  ).slice(0, 160);
   return {
     title: workshop.title,
-    description: workshop.summary ?? workshop.description ?? 'Explore this hands-on workshop.',
+    description,
     openGraph: {
       title: workshop.title,
-      description: workshop.summary ?? 'Explore this hands-on workshop.',
+      description,
       type: 'website',
     },
   };
@@ -62,7 +67,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
           <span aria-hidden="true">/</span>
           {workshop.category ? (
             <>
-              <Link href={'/?category=' + encodeURIComponent(workshop.category.slug)}>
+              <Link href={'/?category=' + encodeURIComponent(workshop.category.slug) + '#discover'}>
                 {workshop.category.name}
               </Link>
               <span aria-hidden="true">/</span>
@@ -90,9 +95,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
             <div className="workshop-detail__meta">
               <span>
                 <span className="meta-dot" aria-hidden="true" />
-                {upcomingSessions.length > 0
-                  ? upcomingSessions.length + ' upcoming ' + (upcomingSessions.length === 1 ? 'session' : 'sessions')
-                  : 'Schedule to be announced'}
+                {upcomingSessions.length > 0 ? 'Upcoming sessions' : 'Schedule to be announced'}
               </span>
               <span>By {workshop.organization.name}</span>
             </div>
