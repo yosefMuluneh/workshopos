@@ -49,31 +49,31 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
     encodeURIComponent(reservation.workshop.slug);
 
   return (
-    <article className="reservation-card">
-      <div className="reservation-card__main">
-        <div className="reservation-card__topline">
-          <span className="reservation-card__organization">{reservation.organization.name}</span>
-          <span
-            className={'reservation-status reservation-status--' + reservation.status.toLowerCase()}
-          >
+    <article className="group flex items-start justify-between gap-5 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5 transition hover:border-[#b9c5b6] sm:p-6">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+            {reservation.organization.name}
+          </span>
+          <span className="rounded-full bg-[#edf1e8] px-2.5 py-1 text-[9px] font-semibold capitalize text-[var(--green)]">
             {statusLabel(reservation.status)}
           </span>
         </div>
-        <h3>
+        <h3 className="mt-3 text-lg font-semibold tracking-[-0.04em] text-[var(--ink)] transition-colors group-hover:text-[var(--green)]">
           <Link href={href}>{reservation.workshop.title}</Link>
         </h3>
-        <p className="reservation-card__session">
+        <p className="mt-2 text-xs leading-6 text-[#667168]">
           {reservation.session.title || 'Workshop session'} ·{' '}
           {formatReservationDate(reservation.session.startsAt, reservation.venue?.timezone ?? null)}
         </p>
         {reservation.venue?.name || reservation.venue?.address ? (
-          <p className="reservation-card__venue">
+          <p className="mt-1 text-[11px] text-[var(--muted)]">
             {[reservation.venue.name, reservation.venue.address].filter(Boolean).join(' · ')}
           </p>
         ) : null}
-        <div className="reservation-card__meta">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--line)] pt-3 text-[10px] text-[var(--muted)]">
           <span>
-            Reference <strong>{reservation.reference}</strong>
+            Reference <strong className="font-semibold text-[var(--ink)]">{reservation.reference}</strong>
           </span>
           <span>
             {reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}
@@ -81,7 +81,7 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
         </div>
       </div>
       <Link
-        className="reservation-card__arrow"
+        className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--line)] text-sm text-[var(--green)] transition hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-white"
         href={href}
         aria-label={'View ' + reservation.workshop.title}
       >
@@ -330,13 +330,16 @@ function ReservationEmptyState({ view }: { view: ReservationView }) {
       : 'Reservations with this status will appear here when they are available.';
 
   return (
-    <div className="reservation-empty">
-      <span className="reservation-empty__mark" aria-hidden="true">
+    <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--white)] px-6 py-12 text-center">
+      <span className="grid size-12 place-items-center rounded-full border border-[#b9c5b6] font-serif text-2xl italic text-[var(--green)]" aria-hidden="true">
         w
       </span>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      <Link className="button button--primary button--md" href="/#discover">
+      <h3 className="mt-5 text-xl font-semibold tracking-[-0.05em] text-[var(--ink)]">{title}</h3>
+      <p className="mt-2 max-w-sm text-xs leading-6 text-[var(--muted)]">{description}</p>
+      <Link
+        className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-full bg-[var(--green)] px-5 text-xs font-semibold text-white transition hover:bg-[var(--green-dark)]"
+        href="/#discover"
+      >
         Explore workshops <span aria-hidden="true">↗</span>
       </Link>
     </div>
@@ -359,9 +362,7 @@ function AccountOverview() {
         const parsed = customerReservationListResponseSchema.safeParse(payload);
         if (!parsed.success)
           throw new Error('The account service returned an unexpected response.');
-        if (active) {
-          setTotal(parsed.data.pagination.total);
-        }
+        if (active) setTotal(parsed.data.pagination.total);
       } catch (cause) {
         if (active)
           setError(cause instanceof Error ? cause.message : 'Unable to load your account.');
@@ -374,72 +375,69 @@ function AccountOverview() {
     };
   }, [apiFetch]);
 
+  const firstName = user?.displayName.trim().split(/\s+/)[0] || 'there';
+
   return (
-    <section className="account-overview">
-      <div className="account-dashboard__heading">
+    <section className="py-12 sm:py-16" aria-labelledby="account-overview-title">
+      <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end">
         <div>
-          <p className="eyebrow">
-            <span className="eyebrow__line" /> Your WorkshopOS account
+          <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--green)]">
+            Your WorkshopOS account
           </p>
-          <h1>
-            Welcome back, <em>{user?.displayName.split(' ')[0]}.</em>
+          <h1 id="account-overview-title" className="mt-4 text-4xl font-medium tracking-[-0.075em] sm:text-6xl">
+            Welcome back, <em className="font-serif font-normal text-[var(--green)]">{firstName}.</em>
           </h1>
-          <p className="account-dashboard__email">{user?.email}</p>
+          <p className="mt-3 text-xs text-[var(--muted)]">{user?.email}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => void signOut()}>
           Sign out
         </Button>
       </div>
 
-      <div className="account-overview__grid">
-        <section className="account-overview__card" aria-labelledby="account-details-title">
-          <p className="eyebrow">
-            <span className="eyebrow__line" /> Your details
+      <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6 sm:p-8" aria-labelledby="account-details-title">
+          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--green)]">
+            Your details
           </p>
-          <h2 id="account-details-title">
-            A little about <em>you.</em>
+          <h2 id="account-details-title" className="mt-5 text-2xl font-semibold tracking-[-0.06em]">
+            A little about <em className="font-serif font-normal text-[var(--green)]">you.</em>
           </h2>
-          <dl className="account-details">
-            <div>
-              <dt>Name</dt>
-              <dd>{user?.displayName}</dd>
+          <dl className="mt-7">
+            <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-3 border-t border-[var(--line)] py-4">
+              <dt className="text-[11px] text-[var(--muted)]">Name</dt>
+              <dd className="m-0 break-words text-xs text-[var(--ink)]">{user?.displayName}</dd>
             </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{user?.email}</dd>
+            <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-3 border-t border-[var(--line)] py-4">
+              <dt className="text-[11px] text-[var(--muted)]">Email</dt>
+              <dd className="m-0 break-all text-xs text-[var(--ink)]">{user?.email}</dd>
             </div>
           </dl>
         </section>
 
-        <section
-          className="account-overview__card account-overview__card--accent"
-          aria-labelledby="account-reservations-title"
-        >
-          <p className="eyebrow">
-            <span className="eyebrow__line" /> Your plans
+        <section className="rounded-2xl border border-[#d7dfd2] bg-[#edf1e8] p-6 sm:p-8" aria-labelledby="account-reservations-title">
+          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--green)]">
+            Your plans
           </p>
-          <h2 id="account-reservations-title">
-            Workshop <em>reservations.</em>
+          <h2 id="account-reservations-title" className="mt-5 text-2xl font-semibold tracking-[-0.06em]">
+            Workshop <em className="font-serif font-normal text-[var(--green)]">reservations.</em>
           </h2>
           {isLoading ? (
-            <div className="account-overview__loading" aria-label="Loading reservation summary">
-              <span />
-              <span />
+            <div className="mt-7 space-y-3" aria-label="Loading reservation summary">
+              <span className="block h-12 w-20 animate-pulse rounded-lg bg-[#dce5d7]" />
+              <span className="block h-3 w-36 animate-pulse rounded bg-[#dce5d7]" />
             </div>
           ) : error ? (
-            <p className="account-overview__muted" role="status">
-              {error}
-            </p>
+            <p className="mt-7 text-xs leading-6 text-[#8a3f2d]" role="status">{error}</p>
           ) : (
             <>
-              <p className="account-overview__count">{total}</p>
-              <p className="account-overview__muted">
+              <p className="mt-6 font-serif text-6xl leading-none text-[var(--green)]">{total}</p>
+              <p className="mt-2 text-xs text-[var(--muted)]">
                 {total === 1 ? 'reservation on file' : 'reservations on file'}
               </p>
             </>
           )}
           <Link
-            className="button button--primary button--md account-overview__button"
+            className="mt-7 inline-flex min-h-12 w-full items-center justify-between rounded-xl bg-[var(--green)] px-4 text-xs font-semibold text-white transition hover:bg-[var(--green-dark)]"
             href="/account/reservations"
           >
             View reservation history <span aria-hidden="true">↗</span>
@@ -448,12 +446,17 @@ function AccountOverview() {
       </div>
 
       {!isLoading && !error && total === 0 ? (
-        <div className="account-overview__discover">
+        <div className="mt-4 flex flex-col justify-between gap-5 rounded-2xl border border-[var(--line)] px-6 py-6 sm:flex-row sm:items-center sm:px-8">
           <div>
-            <h2>Your next experience is waiting.</h2>
-            <p>Explore practical workshops and find something that sparks your curiosity.</p>
+            <h2 className="text-lg font-semibold tracking-[-0.04em]">Your next experience is waiting.</h2>
+            <p className="mt-1 text-xs leading-6 text-[var(--muted)]">
+              Explore practical workshops and find something that sparks your curiosity.
+            </p>
           </div>
-          <Link className="button button--secondary button--md" href="/#discover">
+          <Link
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-3 rounded-full border border-[var(--line)] px-5 text-xs font-semibold transition hover:border-[var(--green)] hover:text-[var(--green)]"
+            href="/#discover"
+          >
             Explore workshops <span aria-hidden="true">↗</span>
           </Link>
         </div>
