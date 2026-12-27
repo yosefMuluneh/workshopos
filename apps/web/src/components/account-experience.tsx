@@ -259,8 +259,10 @@ function SignInPanel() {
             />
           </label>
 
-          <label className="block text-xs font-semibold text-[#4e5a50]" htmlFor="account-password">
-            Password
+          <div>
+            <label className="block text-xs font-semibold text-[#4e5a50]" htmlFor="account-password">
+              Password
+            </label>
             <span className="relative mt-2 block">
               <input
                 id="account-password"
@@ -289,7 +291,7 @@ function SignInPanel() {
                 Use at least 12 characters.
               </span>
             ) : null}
-          </label>
+          </div>
 
           {error ? (
             <p className="rounded-xl border border-[#ead7cf] bg-[#fbf3ef] px-4 py-3 text-xs leading-5 text-[#8a3f2d]" role="alert">
