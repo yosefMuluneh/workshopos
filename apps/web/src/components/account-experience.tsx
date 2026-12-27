@@ -94,6 +94,7 @@ function SignInPanel() {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -114,60 +115,123 @@ function SignInPanel() {
     }
   }
 
-  return (
-    <section className="account-auth" aria-labelledby="account-title">
-      <div className="account-auth__intro">
-        <p className="eyebrow">
-          <span className="eyebrow__line" /> Your WorkshopOS account
-        </p>
-        <h1 id="account-title">
-          Your next chapter
-          <br />
-          <em>starts with curiosity.</em>
-        </h1>
-        <p>Sign in to keep your workshop reservations and learning experiences together.</p>
-        <div className="account-auth__footnote">DISCOVER · LEARN · MAKE</div>
-      </div>
+  const fieldClass =
+    'mt-2 min-h-12 w-full rounded-xl border border-[var(--line)] bg-white px-4 text-sm text-[var(--ink)] outline-none transition placeholder:text-[#a1a79f] hover:border-[#b8c4b8] focus:border-[var(--green)] focus:ring-4 focus:ring-[var(--green)]/10';
 
-      <div className="account-auth__panel">
-        <div className="account-auth__switch" role="group" aria-label="Account access">
-          <button
-            type="button"
-            aria-pressed={mode === 'login'}
-            className={mode === 'login' ? 'is-active' : ''}
-            onClick={() => {
-              setMode('login');
-              setError(null);
-            }}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'register'}
-            className={mode === 'register' ? 'is-active' : ''}
-            onClick={() => {
-              setMode('register');
-              setError(null);
-            }}
-          >
-            Create account
-          </button>
+  return (
+    <section
+      aria-labelledby="account-title"
+      className="mx-auto grid min-h-[min(760px,calc(100svh-170px))] w-full max-w-[1120px] items-stretch gap-5 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(400px,480px)] lg:gap-8 lg:py-16"
+    >
+      <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] bg-[var(--green-dark)] p-7 text-white sm:p-10 lg:min-h-[600px] lg:p-12">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-20 size-72 rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-32 size-48 rounded-full border border-white/10" />
+        <div className="relative">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d5e3a2]">
+            <span className="size-1.5 rounded-full bg-[#d5e3a2]" />
+            Your WorkshopOS account
+          </p>
+          <h1 id="account-title" className="mt-10 max-w-xl text-5xl font-medium leading-[0.98] tracking-[-0.075em] sm:text-6xl xl:text-7xl">
+            Make time for
+            <br />
+            <em className="font-serif font-normal text-[#d5e3a2]">what moves you.</em>
+          </h1>
+          <p className="mt-7 max-w-md text-sm leading-7 text-white/70 sm:text-base">
+            Keep your workshop plans together, return to the things you love learning, and make
+            every new experience count.
+          </p>
         </div>
 
-        <h2>{mode === 'login' ? 'Welcome back.' : 'A good place to begin.'}</h2>
-        <p className="account-auth__hint">
-          {mode === 'login'
-            ? 'Enter your details to access your reservations.'
-            : 'Create an account to keep your workshop plans close.'}
-        </p>
+        <div className="relative mt-12 flex items-end justify-between border-t border-white/15 pt-5">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+            Discover · Learn · Make
+          </span>
+          <span className="font-serif text-5xl italic leading-none text-[#d5e3a2]" aria-hidden="true">
+            w.
+          </span>
+        </div>
+      </div>
 
-        <form className="account-form" onSubmit={handleSubmit}>
+      <div className="flex flex-col justify-center rounded-[28px] border border-[var(--line)] bg-[var(--white)] p-6 shadow-[0_24px_70px_rgba(32,41,35,0.06)] sm:p-9 lg:p-10">
+        <div className="mb-8">
+          <div className="inline-flex rounded-full bg-[var(--paper-deep)] p-1" role="group" aria-label="Account access">
+            <button
+              type="button"
+              aria-pressed={mode === 'login'}
+              className={cn(
+                'min-h-10 rounded-full px-5 text-xs font-semibold transition-colors',
+                mode === 'login'
+                  ? 'bg-white text-[var(--ink)] shadow-sm'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)]',
+              )}
+              onClick={() => {
+                setMode('login');
+                setError(null);
+              }}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === 'register'}
+              className={cn(
+                'min-h-10 rounded-full px-5 text-xs font-semibold transition-colors',
+                mode === 'register'
+                  ? 'bg-white text-[var(--ink)] shadow-sm'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)]',
+              )}
+              onClick={() => {
+                setMode('register');
+                setError(null);
+              }}
+            >
+              Create account
+            </button>
+          </div>
+
+          <h2 className="mt-7 text-3xl font-semibold tracking-[-0.06em] text-[var(--ink)]">
+            {mode === 'login' ? 'Welcome back.' : 'Start something good.'}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+            {mode === 'login'
+              ? 'Sign in to pick up where your curiosity left off.'
+              : 'Create an account to keep your workshop experiences in one place.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Google sign-in will be available in a future release."
+          className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[#858d84] opacity-75"
+        >
+          <span className="grid size-6 place-items-center rounded-full border border-[var(--line)] text-xs font-bold text-[#737c73]" aria-hidden="true">
+            G
+          </span>
+          Continue with Google
+          <span className="ml-auto rounded-full bg-[var(--paper-deep)] px-2 py-1 text-[9px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+            Soon
+          </span>
+        </button>
+
+        <div className="my-6 flex items-center gap-4">
+          <span className="h-px flex-1 bg-[var(--line)]" />
+          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#9aa197]">
+            or with email
+          </span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+        </div>
+
+        <form className="grid gap-5" onSubmit={handleSubmit}>
           {mode === 'register' ? (
-            <label>
+            <label className="block text-xs font-semibold text-[#4e5a50]" htmlFor="display-name">
               Your name
               <input
+                id="display-name"
+                className={fieldClass}
                 autoComplete="name"
+                placeholder="How should we address you?"
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 minLength={2}
@@ -176,45 +240,76 @@ function SignInPanel() {
               />
             </label>
           ) : null}
-          <label>
+
+          <label className="block text-xs font-semibold text-[#4e5a50]" htmlFor="account-email">
             Email address
             <input
+              id="account-email"
+              className={fieldClass}
               type="email"
               autoComplete="email"
+              placeholder="you@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               maxLength={320}
               required
             />
           </label>
-          <label>
+
+          <label className="block text-xs font-semibold text-[#4e5a50]" htmlFor="account-password">
             Password
-            <input
-              type="password"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={mode === 'register' ? 12 : 1}
-              maxLength={128}
-              required
-            />
+            <span className="relative mt-2 block">
+              <input
+                id="account-password"
+                className={cn(fieldClass, 'pr-20')}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                placeholder={mode === 'login' ? 'Enter your password' : 'Create a password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={mode === 'register' ? 12 : 1}
+                maxLength={128}
+                required
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-3 my-auto h-9 px-2 text-xs font-semibold text-[var(--green)] hover:text-[var(--green-dark)] focus-visible:rounded-md"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </span>
             {mode === 'register' ? (
-              <span className="account-form__help">Use at least 12 characters.</span>
+              <span className="mt-2 block text-[11px] font-normal text-[var(--muted)]">
+                Use at least 12 characters.
+              </span>
             ) : null}
           </label>
 
           {error ? (
-            <p className="account-form__error" role="alert">
+            <p className="rounded-xl border border-[#ead7cf] bg-[#fbf3ef] px-4 py-3 text-xs leading-5 text-[#8a3f2d]" role="alert">
               {error}
             </p>
           ) : null}
-          <Button type="submit" size="lg" disabled={isSubmitting} className="account-form__submit">
-            {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
-            <span aria-hidden="true">↗</span>
-          </Button>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-1 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-[var(--green)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--green-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)] disabled:cursor-wait disabled:opacity-65"
+          >
+            {isSubmitting
+              ? 'Please wait…'
+              : mode === 'login'
+                ? 'Sign in to your account'
+                : 'Create your account'}
+            {!isSubmitting ? <span aria-hidden="true">↗</span> : null}
+          </button>
         </form>
-        <p className="account-auth__privacy">
-          Your account is used to manage your WorkshopOS reservations.
+
+        <p className="mt-7 border-t border-[var(--line)] pt-5 text-center text-[11px] leading-5 text-[var(--muted)]">
+          Your account details are used only to manage your WorkshopOS experience.
         </p>
       </div>
     </section>
