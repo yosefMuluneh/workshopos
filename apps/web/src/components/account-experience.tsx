@@ -11,6 +11,7 @@ import {
 } from '@workshopos/contracts';
 
 import { Button } from '@/components/ui/button';
+import { SiteHeader } from '@/components/site-header';
 import { useAuth } from '@/components/auth-provider';
 
 type AccountMode = 'login' | 'register';
@@ -612,27 +613,7 @@ export function AccountExperience({ showReservations = false }: { showReservatio
   return (
     <main className="site-shell">
       <div className="site-container">
-        <header className="site-header">
-          <Link className="wordmark" href="/" aria-label="WorkshopOS home">
-            <span className="wordmark__symbol" aria-hidden="true">
-              w
-            </span>
-            <span className="wordmark__name">
-              workshop<span>os</span>
-            </span>
-          </Link>
-          <nav className="site-nav" aria-label="Main navigation">
-            <Link className="site-nav__link" href="/#discover">
-              Explore workshops
-            </Link>
-            <Link className="site-nav__link" href="/account/reservations">
-              Reservations
-            </Link>
-          </nav>
-          <Link className="site-nav__link" href="/">
-            Back to home <span aria-hidden="true">↗</span>
-          </Link>
-        </header>
+        <SiteHeader />
 
         {isLoading ? (
           <div className="account-loading" aria-label="Checking your account">
