@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: WorkshopPageProps): Promise<M
     workshop.description ??
     'Explore this hands-on workshop.'
   ).slice(0, 160);
+
   return {
     title: workshop.title,
     description,
@@ -56,143 +57,173 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
   const { workshop } = result;
   const description = workshop.description?.trim() || workshop.summary?.trim();
   const upcomingSessions = workshop.upcomingSessions;
+  const firstSession = upcomingSessions[0];
 
   return (
-    <main className="site-shell">
-      <div className="site-container">
-        <SiteHeader />
+    <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
+      <SiteHeader />
 
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">Explore</Link>
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12">
+        <nav className="flex flex-wrap items-center gap-2.5 py-6 text-[11px] text-[var(--muted)]" aria-label="Breadcrumb">
+          <Link className="transition-colors hover:text-[var(--green)]" href="/">
+            Explore
+          </Link>
           <span aria-hidden="true">/</span>
           {workshop.category ? (
             <>
-              <Link href={'/?category=' + encodeURIComponent(workshop.category.slug) + '#discover'}>
+              <Link
+                className="transition-colors hover:text-[var(--green)]"
+                href={'/?category=' + encodeURIComponent(workshop.category.slug) + '#discover'}
+              >
                 {workshop.category.name}
               </Link>
               <span aria-hidden="true">/</span>
             </>
           ) : null}
-          <span aria-current="page">{workshop.title}</span>
+          <span className="font-medium text-[var(--ink)]" aria-current="page">
+            {workshop.title}
+          </span>
         </nav>
 
-        <article className="workshop-detail">
-          <header className="workshop-detail__header">
-            <div className="workshop-detail__eyebrow">
-              {workshop.category ? (
-                <span className="category-tag">{workshop.category.name}</span>
-              ) : (
-                <span className="category-tag category-tag--muted">Workshop</span>
-              )}
-              <span className="workshop-detail__organizer">
+        <article>
+          <header className="border-b border-[var(--line)] pb-12 pt-10 sm:pb-16 sm:pt-14">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
+                {workshop.category?.name ?? 'Workshop'}
+              </span>
+              <span className="text-xs text-[var(--muted)]">
                 Hosted by {workshop.organization.name}
               </span>
             </div>
 
-            <h1>{workshop.title}</h1>
+            <h1 className="mt-8 max-w-5xl text-[clamp(3rem,7vw,6.75rem)] font-medium leading-[0.96] tracking-[-0.085em]">
+              {workshop.title}
+            </h1>
             {workshop.summary ? (
-              <p className="workshop-detail__summary">{workshop.summary}</p>
+              <p className="mt-7 max-w-3xl font-serif text-xl leading-8 text-[var(--muted)] sm:text-2xl sm:leading-9">
+                {workshop.summary}
+              </p>
             ) : null}
 
-            <div className="workshop-detail__meta">
-              <span>
-                <span className="meta-dot" aria-hidden="true" />
+            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[11px] text-[var(--muted)]">
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2 rounded-full border border-[var(--green)]" aria-hidden="true" />
                 {upcomingSessions.length > 0 ? 'Upcoming sessions' : 'Schedule to be announced'}
               </span>
-              <span>By {workshop.organization.name}</span>
+              <span>Organized by {workshop.organization.name}</span>
             </div>
           </header>
 
-          <div className="workshop-detail__layout">
-            <div className="workshop-detail__main">
-              <section className="detail-section" aria-labelledby="about-title">
-                <p className="eyebrow">
-                  <span className="eyebrow__line" /> The experience
+          <div className="grid items-start gap-14 py-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-20 lg:py-20">
+            <div className="min-w-0">
+              <section aria-labelledby="about-title">
+                <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
+                  <span className="h-px w-7 bg-[var(--green)]" />
+                  The experience
                 </p>
-                <h2 id="about-title">
-                  About this <em>workshop.</em>
+                <h2 id="about-title" className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
+                  About this <em className="font-serif font-normal text-[var(--green)]">workshop.</em>
                 </h2>
                 {description ? (
-                  <div className="detail-copy">
+                  <div className="mt-7 max-w-3xl space-y-5 text-sm leading-8 text-[#59645b]">
                     {description.split(/\n{2,}/).map((paragraph, index) => (
                       <p key={index}>{paragraph}</p>
                     ))}
                   </div>
                 ) : (
-                  <p className="detail-copy detail-copy--muted">
+                  <p className="mt-7 max-w-2xl text-sm leading-7 text-[var(--muted)]">
                     More information about this workshop will be shared by the organizer soon.
                   </p>
                 )}
               </section>
 
-              <section
-                className="detail-section detail-section--sessions"
-                aria-labelledby="sessions-title"
-              >
-                <p className="eyebrow">
-                  <span className="eyebrow__line" /> Make a plan
+              <section className="mt-16 sm:mt-20" aria-labelledby="sessions-title">
+                <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
+                  <span className="h-px w-7 bg-[var(--green)]" />
+                  Make a plan
                 </p>
-                <h2 id="sessions-title">
-                  Upcoming <em>sessions.</em>
+                <h2 id="sessions-title" className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
+                  Upcoming <em className="font-serif font-normal text-[var(--green)]">sessions.</em>
                 </h2>
+
                 {upcomingSessions.length > 0 ? (
-                  <ol className="session-list">
+                  <ol className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
                     {upcomingSessions.map((session, index) => (
-                      <li className="session-item" key={session.id}>
-                        <span className="session-item__number">
+                      <li className="grid gap-4 py-6 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-start" key={session.id}>
+                        <span className="pt-1 font-mono text-[11px] tabular-nums text-[#9ba398]">
                           {String(index + 1).padStart(2, '0')}
                         </span>
-                        <div className="session-item__content">
-                          <h3>{session.title || 'Workshop session'}</h3>
-                          <p>{formatUtcDate(session.startsAt)}</p>
-                          <span>
+                        <div>
+                          <h3 className="text-base font-semibold tracking-[-0.03em]">
+                            {session.title || 'Workshop session'}
+                          </h3>
+                          <p className="mt-2 text-sm text-[var(--ink)]">
+                            {formatUtcDate(session.startsAt)}
+                          </p>
+                          <p className="mt-1 text-xs text-[var(--muted)]">
                             {formatUtcTime(session.startsAt)} – {formatUtcTime(session.endsAt)} UTC
-                          </span>
+                          </p>
                         </div>
-                        <span className="session-item__status">Scheduled</span>
+                        <span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
+                          Scheduled
+                        </span>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <div className="detail-empty">
-                    <h3>New dates are on the way.</h3>
-                    <p>
+                  <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-7">
+                    <h3 className="text-lg font-semibold tracking-[-0.04em]">
+                      New dates are on the way.
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
                       There are no upcoming sessions published right now. Check back for updates.
                     </p>
                   </div>
                 )}
                 {upcomingSessions.length > 0 ? (
-                  <p className="detail-timezone-note">Session times are displayed in UTC.</p>
+                  <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
+                    Session times are displayed in UTC because a venue timezone is not available in
+                    the public workshop details.
+                  </p>
                 ) : null}
               </section>
             </div>
 
-            <aside className="workshop-detail__aside">
-              <div className="detail-aside-card">
-                <p className="eyebrow">
-                  <span className="eyebrow__line" /> Your next step
+            <aside className="lg:sticky lg:top-28">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-7 sm:p-8">
+                <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--green)]">
+                  <span className="h-px w-6 bg-[var(--green)]" />
+                  Your next step
                 </p>
-                <h2>
-                  Curiosity starts <em>here.</em>
+                <h2 className="mt-6 text-3xl font-medium leading-tight tracking-[-0.065em]">
+                  Curiosity starts <em className="font-serif font-normal text-[var(--green)]">here.</em>
                 </h2>
-                <p>
+                <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
                   Explore the session details and keep this workshop in mind for your next learning
                   experience.
                 </p>
-                {upcomingSessions.length > 0 ? (
-                  <div className="detail-aside-card__next">
-                    <span>Next session</span>
-                    <strong>{formatUtcDate(upcomingSessions[0]!.startsAt)}</strong>
-                    <small>{formatUtcTime(upcomingSessions[0]!.startsAt)} UTC</small>
+
+                {firstSession ? (
+                  <div className="my-7 border-y border-[var(--line)] py-5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+                      Next session
+                    </span>
+                    <strong className="mt-2 block text-sm font-semibold">
+                      {formatUtcDate(firstSession.startsAt)}
+                    </strong>
+                    <span className="mt-1 block text-xs text-[var(--muted)]">
+                      {formatUtcTime(firstSession.startsAt)} UTC
+                    </span>
                   </div>
                 ) : null}
+
                 <Link
-                  className="button button--secondary button--md detail-aside-card__button"
+                  className="inline-flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--green)] hover:bg-[var(--paper)]"
                   href="/#discover"
                 >
                   Explore more workshops <span aria-hidden="true">↗</span>
                 </Link>
-                <p className="detail-aside-card__note">
+                <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
                   Online reservations are planned for a future release.
                 </p>
               </div>
@@ -200,29 +231,35 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
           </div>
         </article>
 
-        <section className="closing-note closing-note--detail">
-          <p className="eyebrow">
-            <span className="eyebrow__line" /> Keep exploring
+        <section className="mb-12 rounded-[28px] bg-[var(--paper-deep)] px-7 py-12 sm:px-12 sm:py-14">
+          <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
+            <span className="h-px w-7 bg-[var(--green)]" />
+            Keep exploring
           </p>
-          <p>
-            There is always <em>more to learn.</em>
+          <p className="mt-6 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
+            There is always <em className="font-serif font-normal text-[var(--green)]">more to learn.</em>
           </p>
-          <Link className="closing-note__link" href="/#discover">
+          <Link
+            className="mt-7 inline-flex items-center gap-3 text-xs font-bold text-[var(--green)] hover:text-[var(--green-dark)]"
+            href="/#discover"
+          >
             Back to all workshops <span aria-hidden="true">↗</span>
           </Link>
         </section>
 
-        <footer className="site-footer">
-          <Link className="wordmark wordmark--footer" href="/">
-            <span className="wordmark__symbol" aria-hidden="true">
+        <footer className="flex min-h-24 flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-7">
+          <Link className="inline-flex items-center gap-2.5" href="/">
+            <span className="grid size-8 place-items-center rounded-full bg-[var(--green)] font-serif text-xl italic text-white">
               w
             </span>
-            <span className="wordmark__name">
-              workshop<span>os</span>
+            <span className="text-sm font-semibold tracking-[-0.06em]">
+              workshop<span className="font-normal text-[var(--green)]">os</span>
             </span>
           </Link>
-          <p>Made for curious people.</p>
-          <span>© {new Date().getFullYear()} WorkshopOS</span>
+          <p className="hidden text-[11px] text-[var(--muted)] sm:block">Made for curious people.</p>
+          <span className="text-[10px] text-[var(--muted)]">
+            © {new Date().getFullYear()} WorkshopOS
+          </span>
         </footer>
       </div>
     </main>
