@@ -32,9 +32,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function readCsrfCookie() {
   if (typeof document === 'undefined') return null;
-  const cookie = document.cookie
-    .split('; ')
-    .find((item) => item.startsWith('workshopos_csrf='));
+  const cookie = document.cookie.split('; ').find((item) => item.startsWith('workshopos_csrf='));
   return cookie ? decodeURIComponent(cookie.slice('workshopos_csrf='.length)) : null;
 }
 
@@ -76,10 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const applySession = useCallback((session: {
-    user: PublicUser;
-    accessToken: string;
-  }) => {
+  const applySession = useCallback((session: { user: PublicUser; accessToken: string }) => {
     setUser(session.user);
     setAccessToken(session.accessToken);
   }, []);

@@ -16,7 +16,7 @@ type HomePageProps = {
 function directoryHref(values: {
   q?: string | undefined;
   category?: string | undefined;
-  page?: number;
+  page?: number | undefined;
 }) {
   const params = new URLSearchParams();
   if (values.q) params.set('q', values.q);
@@ -37,7 +37,9 @@ function EmptyDirectory({
   return (
     <div className="directory-state">
       <span className="directory-state__eyebrow">A little quiet here</span>
-      <h3>{hasFilters ? 'No workshops match those filters.' : 'The next chapter is taking shape.'}</h3>
+      <h3>
+        {hasFilters ? 'No workshops match those filters.' : 'The next chapter is taking shape.'}
+      </h3>
       <p>
         {hasFilters
           ? 'Try another search or clear your filters to see all available workshops.'
@@ -57,7 +59,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const query = params.q?.trim() || undefined;
   const category = params.category || undefined;
   const requestedPage = Number(params.page || 1);
-  const page = Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 1_000_000 ? requestedPage : 1;
+  const page =
+    Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 1_000_000
+      ? requestedPage
+      : 1;
 
   let result: Awaited<ReturnType<typeof getPublicWorkshops>> | null = null;
   let categoriesResult: Awaited<ReturnType<typeof getPublicWorkshopCategories>> | null = null;

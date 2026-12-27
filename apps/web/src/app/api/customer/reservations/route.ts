@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 
@@ -28,7 +29,12 @@ export async function GET(request: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { error: { code: 'CUSTOMER_SERVICE_UNAVAILABLE', message: 'Reservations are temporarily unavailable.' } },
+      {
+        error: {
+          code: 'CUSTOMER_SERVICE_UNAVAILABLE',
+          message: 'Reservations are temporarily unavailable.',
+        },
+      },
       { status: 502 },
     );
   }

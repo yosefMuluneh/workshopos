@@ -6,7 +6,7 @@ type SiteHeaderProps = { className?: string };
 
 export function SiteHeader({ className }: SiteHeaderProps = {}) {
   return (
-    <header className={cn("site-header", className)}>
+    <header className={cn('site-header', className)}>
       <Link className="wordmark" href="/" aria-label="WorkshopOS home">
         <span className="wordmark__symbol" aria-hidden="true">
           w

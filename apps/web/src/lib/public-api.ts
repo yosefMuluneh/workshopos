@@ -45,7 +45,6 @@ export async function getPublicWorkshops(
   return parsed.data;
 }
 
-
 export async function getPublicWorkshopDetail(
   organizationSlug: string,
   workshopSlug: string,
@@ -77,7 +76,6 @@ export async function getPublicWorkshopDetail(
 
   return parsed.data;
 }
-
 
 export async function getPublicWorkshopCategories(): Promise<PublicWorkshopCategoriesResponse> {
   const response = await fetch(API_BASE_URL + '/api/v1/workshop-categories', {

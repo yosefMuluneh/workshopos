@@ -42,8 +42,7 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
         <p className="workshop-card__organization">{workshop.organization.name}</p>
         <h3 className="workshop-card__title">{workshop.title}</h3>
         <p className="workshop-card__summary">
-          {workshop.summary ||
-            'Explore the workshop details and upcoming sessions.'}
+          {workshop.summary || 'Explore the workshop details and upcoming sessions.'}
         </p>
       </div>
       <div className="workshop-card__footer">
@@ -51,7 +50,9 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
           <span className="workshop-card__date-mark" aria-hidden="true" />
           {dateLabel}
         </span>
-        <span className="workshop-card__link" aria-hidden="true">↗</span>
+        <span className="workshop-card__link" aria-hidden="true">
+          ↗
+        </span>
       </div>
     </Link>
   );

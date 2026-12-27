@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 
@@ -25,7 +26,9 @@ export async function GET(request: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { error: { code: 'AUTH_SERVICE_UNAVAILABLE', message: 'The account service is unavailable.' } },
+      {
+        error: { code: 'AUTH_SERVICE_UNAVAILABLE', message: 'The account service is unavailable.' },
+      },
       { status: 502 },
     );
   }

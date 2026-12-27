@@ -24,11 +24,13 @@ function formatReservationDate(value: string, timezone: string | null) {
     }).format(date);
     return timezone ? formatted : formatted + ' UTC';
   } catch {
-    return new Intl.DateTimeFormat('en', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: 'UTC',
-    }).format(date) + ' UTC';
+    return (
+      new Intl.DateTimeFormat('en', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'UTC',
+      }).format(date) + ' UTC'
+    );
   }
 }
 
@@ -48,11 +50,15 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
       <div className="reservation-card__main">
         <div className="reservation-card__topline">
           <span className="reservation-card__organization">{reservation.organization.name}</span>
-          <span className={'reservation-status reservation-status--' + reservation.status.toLowerCase()}>
+          <span
+            className={'reservation-status reservation-status--' + reservation.status.toLowerCase()}
+          >
             {statusLabel(reservation.status)}
           </span>
         </div>
-        <h3><Link href={href}>{reservation.workshop.title}</Link></h3>
+        <h3>
+          <Link href={href}>{reservation.workshop.title}</Link>
+        </h3>
         <p className="reservation-card__session">
           {reservation.session.title || 'Workshop session'} ·{' '}
           {formatReservationDate(reservation.session.startsAt, reservation.venue?.timezone ?? null)}
@@ -63,11 +69,19 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
           </p>
         ) : null}
         <div className="reservation-card__meta">
-          <span>Reference <strong>{reservation.reference}</strong></span>
-          <span>{reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}</span>
+          <span>
+            Reference <strong>{reservation.reference}</strong>
+          </span>
+          <span>
+            {reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}
+          </span>
         </div>
       </div>
-      <Link className="reservation-card__arrow" href={href} aria-label={'View ' + reservation.workshop.title}>
+      <Link
+        className="reservation-card__arrow"
+        href={href}
+        aria-label={'View ' + reservation.workshop.title}
+      >
         <span aria-hidden="true">↗</span>
       </Link>
     </article>
@@ -103,9 +117,12 @@ function SignInPanel() {
   return (
     <section className="account-auth" aria-labelledby="account-title">
       <div className="account-auth__intro">
-        <p className="eyebrow"><span className="eyebrow__line" /> Your WorkshopOS account</p>
+        <p className="eyebrow">
+          <span className="eyebrow__line" /> Your WorkshopOS account
+        </p>
         <h1 id="account-title">
-          Your next chapter<br />
+          Your next chapter
+          <br />
           <em>starts with curiosity.</em>
         </h1>
         <p>Sign in to keep your workshop reservations and learning experiences together.</p>
@@ -118,7 +135,10 @@ function SignInPanel() {
             type="button"
             aria-pressed={mode === 'login'}
             className={mode === 'login' ? 'is-active' : ''}
-            onClick={() => { setMode('login'); setError(null); }}
+            onClick={() => {
+              setMode('login');
+              setError(null);
+            }}
           >
             Sign in
           </button>
@@ -126,7 +146,10 @@ function SignInPanel() {
             type="button"
             aria-pressed={mode === 'register'}
             className={mode === 'register' ? 'is-active' : ''}
-            onClick={() => { setMode('register'); setError(null); }}
+            onClick={() => {
+              setMode('register');
+              setError(null);
+            }}
           >
             Create account
           </button>
@@ -175,10 +198,16 @@ function SignInPanel() {
               maxLength={128}
               required
             />
-            {mode === 'register' ? <span className="account-form__help">Use at least 12 characters.</span> : null}
+            {mode === 'register' ? (
+              <span className="account-form__help">Use at least 12 characters.</span>
+            ) : null}
           </label>
 
-          {error ? <p className="account-form__error" role="alert">{error}</p> : null}
+          {error ? (
+            <p className="account-form__error" role="alert">
+              {error}
+            </p>
+          ) : null}
           <Button type="submit" size="lg" disabled={isSubmitting} className="account-form__submit">
             {isSubmitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
             <span aria-hidden="true">↗</span>
@@ -194,7 +223,9 @@ function SignInPanel() {
 
 function ReservationEmptyState({ view }: { view: ReservationView }) {
   const title =
-    view === 'all' ? 'Your next experience is waiting.' : 'No ' + statusLabel(view) + ' reservations yet.';
+    view === 'all'
+      ? 'Your next experience is waiting.'
+      : 'No ' + statusLabel(view) + ' reservations yet.';
   const description =
     view === 'all'
       ? 'When you have a reservation, the details will appear here.'
@@ -202,7 +233,9 @@ function ReservationEmptyState({ view }: { view: ReservationView }) {
 
   return (
     <div className="reservation-empty">
-      <span className="reservation-empty__mark" aria-hidden="true">w</span>
+      <span className="reservation-empty__mark" aria-hidden="true">
+        w
+      </span>
       <h3>{title}</h3>
       <p>{description}</p>
       <Link className="button button--primary button--md" href="/#discover">
@@ -226,56 +259,91 @@ function AccountOverview() {
         if (!response.ok) throw new Error('Your account summary is temporarily unavailable.');
         const payload: unknown = await response.json();
         const parsed = customerReservationListResponseSchema.safeParse(payload);
-        if (!parsed.success) throw new Error('The account service returned an unexpected response.');
+        if (!parsed.success)
+          throw new Error('The account service returned an unexpected response.');
         if (active) {
           setTotal(parsed.data.pagination.total);
         }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.');
+        if (active)
+          setError(cause instanceof Error ? cause.message : 'Unable to load your account.');
       } finally {
         if (active) setIsLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [apiFetch]);
-
-
 
   return (
     <section className="account-overview">
       <div className="account-dashboard__heading">
         <div>
-          <p className="eyebrow"><span className="eyebrow__line" /> Your WorkshopOS account</p>
-          <h1>Welcome back, <em>{user?.displayName.split(' ')[0]}.</em></h1>
+          <p className="eyebrow">
+            <span className="eyebrow__line" /> Your WorkshopOS account
+          </p>
+          <h1>
+            Welcome back, <em>{user?.displayName.split(' ')[0]}.</em>
+          </h1>
           <p className="account-dashboard__email">{user?.email}</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void signOut()}>Sign out</Button>
+        <Button variant="secondary" size="sm" onClick={() => void signOut()}>
+          Sign out
+        </Button>
       </div>
 
       <div className="account-overview__grid">
         <section className="account-overview__card" aria-labelledby="account-details-title">
-          <p className="eyebrow"><span className="eyebrow__line" /> Your details</p>
-          <h2 id="account-details-title">A little about <em>you.</em></h2>
+          <p className="eyebrow">
+            <span className="eyebrow__line" /> Your details
+          </p>
+          <h2 id="account-details-title">
+            A little about <em>you.</em>
+          </h2>
           <dl className="account-details">
-            <div><dt>Name</dt><dd>{user?.displayName}</dd></div>
-            <div><dt>Email</dt><dd>{user?.email}</dd></div>
+            <div>
+              <dt>Name</dt>
+              <dd>{user?.displayName}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{user?.email}</dd>
+            </div>
           </dl>
         </section>
 
-        <section className="account-overview__card account-overview__card--accent" aria-labelledby="account-reservations-title">
-          <p className="eyebrow"><span className="eyebrow__line" /> Your plans</p>
-          <h2 id="account-reservations-title">Workshop <em>reservations.</em></h2>
+        <section
+          className="account-overview__card account-overview__card--accent"
+          aria-labelledby="account-reservations-title"
+        >
+          <p className="eyebrow">
+            <span className="eyebrow__line" /> Your plans
+          </p>
+          <h2 id="account-reservations-title">
+            Workshop <em>reservations.</em>
+          </h2>
           {isLoading ? (
-            <div className="account-overview__loading" aria-label="Loading reservation summary"><span /><span /></div>
+            <div className="account-overview__loading" aria-label="Loading reservation summary">
+              <span />
+              <span />
+            </div>
           ) : error ? (
-            <p className="account-overview__muted" role="status">{error}</p>
+            <p className="account-overview__muted" role="status">
+              {error}
+            </p>
           ) : (
             <>
               <p className="account-overview__count">{total}</p>
-              <p className="account-overview__muted">{total === 1 ? 'reservation on file' : 'reservations on file'}</p>
+              <p className="account-overview__muted">
+                {total === 1 ? 'reservation on file' : 'reservations on file'}
+              </p>
             </>
           )}
-          <Link className="button button--primary button--md account-overview__button" href="/account/reservations">
+          <Link
+            className="button button--primary button--md account-overview__button"
+            href="/account/reservations"
+          >
             View reservation history <span aria-hidden="true">↗</span>
           </Link>
         </section>
@@ -343,11 +411,17 @@ function ReservationsPanel() {
     <section className="account-dashboard" aria-labelledby="reservations-title">
       <div className="account-dashboard__heading">
         <div>
-          <p className="eyebrow"><span className="eyebrow__line" /> Your learning, in one place</p>
-          <h1 id="reservations-title">Good to see you, <em>{user?.displayName.split(' ')[0]}.</em></h1>
+          <p className="eyebrow">
+            <span className="eyebrow__line" /> Your learning, in one place
+          </p>
+          <h1 id="reservations-title">
+            Good to see you, <em>{user?.displayName.split(' ')[0]}.</em>
+          </h1>
           <p className="account-dashboard__email">{user?.email}</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void signOut()}>Sign out</Button>
+        <Button variant="secondary" size="sm" onClick={() => void signOut()}>
+          Sign out
+        </Button>
       </div>
 
       <div className="reservations-heading">
@@ -355,7 +429,9 @@ function ReservationsPanel() {
           <h2>Your reservations</h2>
           <p>Keep track of the workshops you have planned.</p>
         </div>
-        <Link className="text-link" href="/#discover">Find another workshop <span aria-hidden="true">↗</span></Link>
+        <Link className="text-link" href="/#discover">
+          Find another workshop <span aria-hidden="true">↗</span>
+        </Link>
       </div>
 
       <div className="reservation-filter">
@@ -375,19 +451,25 @@ function ReservationsPanel() {
           <option value="NO_SHOW">No-show</option>
           <option value="EXPIRED">Expired</option>
         </select>
-        <span>{total} {total === 1 ? 'reservation' : 'reservations'}</span>
+        <span>
+          {total} {total === 1 ? 'reservation' : 'reservations'}
+        </span>
       </div>
 
       {isLoading ? (
         <div className="reservation-loading" aria-label="Loading reservations">
-          <span /><span /><span />
+          <span />
+          <span />
+          <span />
         </div>
       ) : error ? (
         <div className="directory-state directory-state--error" role="alert">
           <span className="directory-state__eyebrow">A temporary issue</span>
           <h3>We couldn’t load your reservations.</h3>
           <p>{error}</p>
-          <Button variant="secondary" onClick={() => void loadReservations()}>Try again</Button>
+          <Button variant="secondary" onClick={() => void loadReservations()}>
+            Try again
+          </Button>
         </div>
       ) : reservations.length ? (
         <>
@@ -406,7 +488,9 @@ function ReservationsPanel() {
               >
                 Previous
               </Button>
-              <span>Page {page} of {totalPages}</span>
+              <span>
+                Page {page} of {totalPages}
+              </span>
               <Button
                 variant="secondary"
                 size="sm"
@@ -433,26 +517,50 @@ export function AccountExperience({ showReservations = false }: { showReservatio
       <div className="site-container">
         <header className="site-header">
           <Link className="wordmark" href="/" aria-label="WorkshopOS home">
-            <span className="wordmark__symbol" aria-hidden="true">w</span>
-            <span className="wordmark__name">workshop<span>os</span></span>
+            <span className="wordmark__symbol" aria-hidden="true">
+              w
+            </span>
+            <span className="wordmark__name">
+              workshop<span>os</span>
+            </span>
           </Link>
           <nav className="site-nav" aria-label="Main navigation">
-            <Link className="site-nav__link" href="/#discover">Explore workshops</Link>
-            <Link className="site-nav__link" href="/account/reservations">Reservations</Link>
+            <Link className="site-nav__link" href="/#discover">
+              Explore workshops
+            </Link>
+            <Link className="site-nav__link" href="/account/reservations">
+              Reservations
+            </Link>
           </nav>
-          <Link className="site-nav__link" href="/">Back to home <span aria-hidden="true">↗</span></Link>
+          <Link className="site-nav__link" href="/">
+            Back to home <span aria-hidden="true">↗</span>
+          </Link>
         </header>
 
         {isLoading ? (
           <div className="account-loading" aria-label="Checking your account">
-            <span /><span /><span />
+            <span />
+            <span />
+            <span />
           </div>
-        ) : user ? (showReservations ? <ReservationsPanel /> : <AccountOverview />) : <SignInPanel />}
+        ) : user ? (
+          showReservations ? (
+            <ReservationsPanel />
+          ) : (
+            <AccountOverview />
+          )
+        ) : (
+          <SignInPanel />
+        )}
 
         <footer className="site-footer">
           <Link className="wordmark wordmark--footer" href="/">
-            <span className="wordmark__symbol" aria-hidden="true">w</span>
-            <span className="wordmark__name">workshop<span>os</span></span>
+            <span className="wordmark__symbol" aria-hidden="true">
+              w
+            </span>
+            <span className="wordmark__name">
+              workshop<span>os</span>
+            </span>
           </Link>
           <p>Made for curious people.</p>
           <span>© {new Date().getFullYear()} WorkshopOS</span>

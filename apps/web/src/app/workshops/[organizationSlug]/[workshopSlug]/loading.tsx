@@ -8,8 +8,16 @@ export default function WorkshopLoading() {
           <span className="detail-loading__title" />
           <span className="detail-loading__summary" />
           <div className="detail-loading__columns">
-            <div><span /><span /><span /></div>
-            <aside><span /><span /><span /></aside>
+            <div>
+              <span />
+              <span />
+              <span />
+            </div>
+            <aside>
+              <span />
+              <span />
+              <span />
+            </aside>
           </div>
         </div>
       </div>

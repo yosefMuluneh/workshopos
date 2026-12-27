@@ -90,7 +90,9 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
             </div>
 
             <h1>{workshop.title}</h1>
-            {workshop.summary ? <p className="workshop-detail__summary">{workshop.summary}</p> : null}
+            {workshop.summary ? (
+              <p className="workshop-detail__summary">{workshop.summary}</p>
+            ) : null}
 
             <div className="workshop-detail__meta">
               <span>
@@ -104,8 +106,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
           <div className="workshop-detail__layout">
             <div className="workshop-detail__main">
               <section className="detail-section" aria-labelledby="about-title">
-                <p className="eyebrow"><span className="eyebrow__line" /> The experience</p>
-                <h2 id="about-title">About this <em>workshop.</em></h2>
+                <p className="eyebrow">
+                  <span className="eyebrow__line" /> The experience
+                </p>
+                <h2 id="about-title">
+                  About this <em>workshop.</em>
+                </h2>
                 {description ? (
                   <div className="detail-copy">
                     {description.split(/\n{2,}/).map((paragraph, index) => (
@@ -119,14 +125,23 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 )}
               </section>
 
-              <section className="detail-section detail-section--sessions" aria-labelledby="sessions-title">
-                <p className="eyebrow"><span className="eyebrow__line" /> Make a plan</p>
-                <h2 id="sessions-title">Upcoming <em>sessions.</em></h2>
+              <section
+                className="detail-section detail-section--sessions"
+                aria-labelledby="sessions-title"
+              >
+                <p className="eyebrow">
+                  <span className="eyebrow__line" /> Make a plan
+                </p>
+                <h2 id="sessions-title">
+                  Upcoming <em>sessions.</em>
+                </h2>
                 {upcomingSessions.length > 0 ? (
                   <ol className="session-list">
                     {upcomingSessions.map((session, index) => (
                       <li className="session-item" key={session.id}>
-                        <span className="session-item__number">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="session-item__number">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
                         <div className="session-item__content">
                           <h3>{session.title || 'Workshop session'}</h3>
                           <p>{formatUtcDate(session.startsAt)}</p>
@@ -141,7 +156,9 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 ) : (
                   <div className="detail-empty">
                     <h3>New dates are on the way.</h3>
-                    <p>There are no upcoming sessions published right now. Check back for updates.</p>
+                    <p>
+                      There are no upcoming sessions published right now. Check back for updates.
+                    </p>
                   </div>
                 )}
                 {upcomingSessions.length > 0 ? (
@@ -152,8 +169,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
 
             <aside className="workshop-detail__aside">
               <div className="detail-aside-card">
-                <p className="eyebrow"><span className="eyebrow__line" /> Your next step</p>
-                <h2>Curiosity starts <em>here.</em></h2>
+                <p className="eyebrow">
+                  <span className="eyebrow__line" /> Your next step
+                </p>
+                <h2>
+                  Curiosity starts <em>here.</em>
+                </h2>
                 <p>
                   Explore the session details and keep this workshop in mind for your next learning
                   experience.
@@ -162,12 +183,13 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   <div className="detail-aside-card__next">
                     <span>Next session</span>
                     <strong>{formatUtcDate(upcomingSessions[0]!.startsAt)}</strong>
-                    <small>
-                      {formatUtcTime(upcomingSessions[0]!.startsAt)} UTC
-                    </small>
+                    <small>{formatUtcTime(upcomingSessions[0]!.startsAt)} UTC</small>
                   </div>
                 ) : null}
-                <Link className="button button--secondary button--md detail-aside-card__button" href="/#discover">
+                <Link
+                  className="button button--secondary button--md detail-aside-card__button"
+                  href="/#discover"
+                >
                   Explore more workshops <span aria-hidden="true">↗</span>
                 </Link>
                 <p className="detail-aside-card__note">
@@ -179,8 +201,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
         </article>
 
         <section className="closing-note closing-note--detail">
-          <p className="eyebrow"><span className="eyebrow__line" /> Keep exploring</p>
-          <p>There is always <em>more to learn.</em></p>
+          <p className="eyebrow">
+            <span className="eyebrow__line" /> Keep exploring
+          </p>
+          <p>
+            There is always <em>more to learn.</em>
+          </p>
           <Link className="closing-note__link" href="/#discover">
             Back to all workshops <span aria-hidden="true">↗</span>
           </Link>
@@ -188,8 +214,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
 
         <footer className="site-footer">
           <Link className="wordmark wordmark--footer" href="/">
-            <span className="wordmark__symbol" aria-hidden="true">w</span>
-            <span className="wordmark__name">workshop<span>os</span></span>
+            <span className="wordmark__symbol" aria-hidden="true">
+              w
+            </span>
+            <span className="wordmark__name">
+              workshop<span>os</span>
+            </span>
           </Link>
           <p>Made for curious people.</p>
           <span>© {new Date().getFullYear()} WorkshopOS</span>

@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const TRUSTED_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
@@ -43,14 +44,13 @@ function forwardCookies(upstream: Response, response: NextResponse) {
     const maxAgeValue = options.get('max-age');
     const expiresValue = options.get('expires');
     const sameSiteValue = options.get('samesite')?.toLowerCase();
-    const sameSite =
-      sameSiteValue === 'strict' || sameSiteValue === 'none' ? sameSiteValue : 'lax';
+    const sameSite = sameSiteValue === 'strict' || sameSiteValue === 'none' ? sameSiteValue : 'lax';
 
     response.cookies.set(name, value, {
       httpOnly: options.has('httponly'),
       secure: options.has('secure'),
       sameSite,
-      path: name === 'workshopos_refresh' ? '/api/auth' : options.get('path') ?? '/',
+      path: name === 'workshopos_refresh' ? '/api/auth' : (options.get('path') ?? '/'),
       ...(maxAgeValue !== undefined && Number.isFinite(Number(maxAgeValue))
         ? { maxAge: Number(maxAgeValue) }
         : {}),
@@ -59,12 +59,9 @@ function forwardCookies(upstream: Response, response: NextResponse) {
   }
 }
 
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ action: string }> },
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
-  if (request.headers.get('origin') !== request.nextUrl.origin) {
+  if (request.headers.get('origin') !== TRUSTED_ORIGIN) {
     return NextResponse.json(
       { error: { code: 'CSRF_ORIGIN_REJECTED', message: 'The request origin is not allowed.' } },
       { status: 403 },
@@ -112,7 +109,9 @@ export async function POST(
     return response;
   } catch {
     const response = NextResponse.json(
-      { error: { code: 'AUTH_SERVICE_UNAVAILABLE', message: 'The account service is unavailable.' } },
+      {
+        error: { code: 'AUTH_SERVICE_UNAVAILABLE', message: 'The account service is unavailable.' },
+      },
       { status: 502 },
     );
     if (action === 'logout') clearProxyCookies(response);
