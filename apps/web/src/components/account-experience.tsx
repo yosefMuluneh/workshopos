@@ -508,79 +508,101 @@ function ReservationsPanel() {
     void loadReservations();
   }, [loadReservations]);
 
+  const firstName = user?.displayName.trim().split(/\s+/)[0] || 'there';
+  const filterClass =
+    'min-h-10 rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]';
+
   return (
-    <section className="account-dashboard" aria-labelledby="reservations-title">
-      <div className="account-dashboard__heading">
+    <section className="py-12 sm:py-16" aria-labelledby="reservations-title">
+      <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end">
         <div>
-          <p className="eyebrow">
-            <span className="eyebrow__line" /> Your learning, in one place
+          <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--green)]">
+            Your learning, in one place
           </p>
-          <h1 id="reservations-title">
-            Good to see you, <em>{user?.displayName.split(' ')[0]}.</em>
+          <h1 id="reservations-title" className="mt-4 text-4xl font-medium tracking-[-0.075em] sm:text-6xl">
+            Good to see you, <em className="font-serif font-normal text-[var(--green)]">{firstName}.</em>
           </h1>
-          <p className="account-dashboard__email">{user?.email}</p>
+          <p className="mt-3 text-xs text-[var(--muted)]">{user?.email}</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => void signOut()}>
           Sign out
         </Button>
       </div>
 
-      <div className="reservations-heading">
+      <div className="mt-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2>Your reservations</h2>
-          <p>Keep track of the workshops you have planned.</p>
+          <h2 className="text-2xl font-semibold tracking-[-0.055em]">Your reservations</h2>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            Keep track of the workshops you have planned.
+          </p>
         </div>
-        <Link className="text-link" href="/#discover">
-          Find another workshop <span aria-hidden="true">↗</span>
+        <Link className="text-xs font-semibold text-[var(--green)] hover:text-[var(--green-dark)]" href="/#discover">
+          Find another workshop ↗
         </Link>
       </div>
 
-      <div className="reservation-filter">
-        <label htmlFor="reservation-status">Filter reservations</label>
-        <select
-          id="reservation-status"
-          value={view}
-          onChange={(event) => {
-            setView(event.target.value as ReservationView);
-            setPage(1);
-          }}
-        >
-          <option value="all">All reservations</option>
-          <option value="CONFIRMED">Confirmed</option>
-          <option value="CANCELLED">Cancelled</option>
-          <option value="ATTENDED">Attended</option>
-          <option value="NO_SHOW">No-show</option>
-          <option value="EXPIRED">Expired</option>
-        </select>
-        <span>
+      <div className="mt-7 flex flex-col gap-3 border-b border-[var(--line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter reservations">
+          {([
+            ['all', 'All'],
+            ['CONFIRMED', 'Confirmed'],
+            ['CANCELLED', 'Cancelled'],
+            ['ATTENDED', 'Attended'],
+            ['NO_SHOW', 'No-show'],
+            ['EXPIRED', 'Expired'],
+          ] as const).map(([value, label]) => (
+            <button
+              className={cn(
+                filterClass,
+                view === value
+                  ? 'border-[var(--green)] bg-[var(--green)] text-white'
+                  : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--green)] hover:text-[var(--green)]',
+              )}
+              type="button"
+              aria-pressed={view === value}
+              key={value}
+              onClick={() => {
+                setView(value);
+                setPage(1);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[11px] text-[var(--muted)]">
           {total} {total === 1 ? 'reservation' : 'reservations'}
         </span>
       </div>
 
       {isLoading ? (
-        <div className="reservation-loading" aria-label="Loading reservations">
-          <span />
-          <span />
-          <span />
+        <div className="mt-5 grid gap-3" aria-label="Loading reservations">
+          {[0, 1, 2].map((item) => (
+            <div className="h-36 animate-pulse rounded-2xl border border-[var(--line)] bg-[var(--white)]" key={item} />
+          ))}
         </div>
       ) : error ? (
-        <div className="directory-state directory-state--error" role="alert">
-          <span className="directory-state__eyebrow">A temporary issue</span>
-          <h3>We couldn’t load your reservations.</h3>
-          <p>{error}</p>
-          <Button variant="secondary" onClick={() => void loadReservations()}>
+        <div className="mt-5 rounded-2xl border border-[#e4d8c8] bg-[#faf5ee] px-6 py-12 text-center" role="alert">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a6045]">
+            A temporary issue
+          </p>
+          <h3 className="mt-3 text-xl font-semibold tracking-[-0.05em]">
+            We couldn’t load your reservations.
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-[var(--muted)]">{error}</p>
+          <Button className="mt-5" variant="secondary" onClick={() => void loadReservations()}>
             Try again
           </Button>
         </div>
       ) : reservations.length ? (
         <>
-          <div className="reservation-list">
+          <div className="mt-5 grid gap-3">
             {reservations.map((reservation) => (
               <ReservationCard reservation={reservation} key={reservation.id} />
             ))}
           </div>
           {totalPages > 1 ? (
-            <div className="reservation-pagination" aria-label="Reservation pages">
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--line)] pt-5" aria-label="Reservation pages">
               <Button
                 variant="secondary"
                 size="sm"
@@ -589,8 +611,8 @@ function ReservationsPanel() {
               >
                 Previous
               </Button>
-              <span>
-                Page {page} of {totalPages}
+              <span className="text-xs tabular-nums text-[var(--muted)]">
+                Page <strong className="text-[var(--ink)]">{page}</strong> of {totalPages}
               </span>
               <Button
                 variant="secondary"
@@ -604,7 +626,9 @@ function ReservationsPanel() {
           ) : null}
         </>
       ) : (
-        <ReservationEmptyState view={view} />
+        <div className="mt-5">
+          <ReservationEmptyState view={view} />
+        </div>
       )}
     </section>
   );
