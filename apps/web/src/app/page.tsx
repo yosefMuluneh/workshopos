@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { SiteHeader } from '@/components/site-header';
 import { WorkshopCard } from '@/components/workshop-card';
+import { cn } from '@/lib/cn';
 import { getPublicWorkshopCategories, getPublicWorkshops } from '@/lib/public-api';
 
 type HomePageProps = {
