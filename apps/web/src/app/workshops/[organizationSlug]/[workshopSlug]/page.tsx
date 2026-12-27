@@ -86,35 +86,59 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
         </nav>
 
         <article>
-          <header className="border-b border-[var(--line)] pb-12 pt-10 sm:pb-16 sm:pt-14">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
-                {workshop.category?.name ?? 'Workshop'}
-              </span>
-              <span className="text-xs text-[var(--muted)]">
-                Hosted by {workshop.organization.name}
-              </span>
+          <header className="grid items-center gap-8 border-b border-[var(--line)] pb-10 pt-5 sm:pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+            <div className="py-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-[#e5ecdf] px-3 py-1.5 text-[10px] font-bold text-[var(--green)]">
+                  {workshop.category?.name ?? 'Workshop'}
+                </span>
+                <span className="text-xs text-[var(--muted)]">
+                  Hosted by {workshop.organization.name}
+                </span>
+              </div>
+              <h1 className="mt-7 max-w-3xl text-[clamp(3.2rem,6.4vw,6.25rem)] font-medium leading-[0.91] tracking-[-0.09em]">
+                {workshop.title}
+              </h1>
+              {workshop.summary ? (
+                <p className="mt-6 max-w-2xl font-serif text-xl leading-8 text-[#737c73] sm:text-2xl">
+                  {workshop.summary}
+                </p>
+              ) : null}
+              <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[11px] text-[var(--muted)]">
+                <span className="inline-flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-[#8ba27e]" aria-hidden="true" />
+                  {upcomingSessions.length > 0 ? upcomingSessions.length + ' upcoming session' + (upcomingSessions.length === 1 ? '' : 's') : 'Schedule to be announced'}
+                </span>
+                <span>Organized by {workshop.organization.name}</span>
+              </div>
             </div>
 
-            <h1 className="mt-8 max-w-5xl text-[clamp(3rem,7vw,6.75rem)] font-medium leading-[0.96] tracking-[-0.085em]">
-              {workshop.title}
-            </h1>
-            {workshop.summary ? (
-              <p className="mt-7 max-w-3xl font-serif text-xl leading-8 text-[var(--muted)] sm:text-2xl sm:leading-9">
-                {workshop.summary}
-              </p>
-            ) : null}
-
-            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[11px] text-[var(--muted)]">
-              <span className="inline-flex items-center gap-2">
-                <span className="size-2 rounded-full border border-[var(--green)]" aria-hidden="true" />
-                {upcomingSessions.length > 0 ? 'Upcoming sessions' : 'Schedule to be announced'}
+            <div className="relative isolate flex min-h-[290px] items-center justify-center overflow-hidden rounded-[28px] bg-[#e8e2d7] p-5 sm:min-h-[370px]">
+              <span className="absolute -right-12 -top-16 size-64 rounded-full border border-[#8b765f]/20" />
+              <span className="absolute -bottom-24 -left-10 size-72 rounded-full border border-[#8b765f]/20" />
+              <span className="absolute left-6 top-6 text-[9px] font-bold uppercase tracking-[0.16em] text-[#786b5c]">
+                The joy of making
               </span>
-              <span>Organized by {workshop.organization.name}</span>
+              <svg viewBox="0 0 440 320" className="relative z-10 w-full max-w-[440px]" fill="none" role="img" aria-label="Illustration of a handmade pottery vessel">
+                <ellipse cx="220" cy="275" rx="132" ry="17" fill="#493b30" opacity=".12" />
+                <circle cx="324" cy="84" r="35" fill="#d2b48f" />
+                <path d="M143 89 C143 117 112 140 112 195 C112 243 152 265 220 265 C288 265 328 243 328 195 C328 140 297 117 297 89 C261 103 179 103 143 89Z" fill="#a9674c" />
+                <path d="M143 89 C179 103 261 103 297 89 L289 110 C255 126 185 126 151 110Z" fill="#dfb18a" />
+                <path d="M128 174 C171 194 269 194 312 174" stroke="#f0d5b8" strokeWidth="6" strokeLinecap="round" opacity=".75" />
+                <path d="M121 215 C169 240 271 240 319 215" stroke="#f0d5b8" strokeWidth="4" strokeLinecap="round" opacity=".5" />
+                <path d="M92 276 H348" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+                <path d="M93 276 V294 M347 276 V294" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".45" />
+                <path d="M88 294 H352" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".45" />
+                <path d="M80 188 C62 168 63 147 78 133 C98 146 100 169 80 188Z" fill="#809276" />
+                <path d="M91 176 C97 151 116 140 137 145 C129 166 111 178 91 176Z" fill="#9aaa8d" />
+              </svg>
+              <span className="absolute bottom-5 right-5 rounded-full bg-[#f8f5ed]/80 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#5c6658] backdrop-blur-sm">
+                Learn by doing
+              </span>
             </div>
           </header>
 
-          <div className="grid items-start gap-14 py-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-20 lg:py-20">
+          <div className="grid items-start gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14 lg:py-14">
             <div className="min-w-0">
               <section aria-labelledby="about-title">
                 <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
@@ -190,7 +214,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
             </div>
 
             <aside className="lg:sticky lg:top-28">
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-7 sm:p-8">
+              <div className="rounded-[24px] border border-[#d8dfd3] bg-[#e9eee5] p-7 shadow-[0_18px_45px_rgba(40,65,48,0.06)] sm:p-8">
                 <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--green)]">
                   <span className="h-px w-6 bg-[var(--green)]" />
                   Your next step
@@ -231,7 +255,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
           </div>
         </article>
 
-        <section className="mb-12 rounded-[28px] bg-[var(--paper-deep)] px-7 py-12 sm:px-12 sm:py-14">
+        <section className="mb-12 rounded-[28px] bg-[#e5e9dc] px-7 py-10 sm:px-12 sm:py-12">
           <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
             <span className="h-px w-7 bg-[var(--green)]" />
             Keep exploring
