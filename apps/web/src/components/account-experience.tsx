@@ -638,15 +638,14 @@ export function AccountExperience({ showReservations = false }: { showReservatio
   const { user, isLoading } = useAuth();
 
   return (
-    <main className="site-shell">
-      <div className="site-container">
-        <SiteHeader />
-
+    <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <SiteHeader />
+      <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-8 lg:px-12">
         {isLoading ? (
-          <div className="account-loading" aria-label="Checking your account">
-            <span />
-            <span />
-            <span />
+          <div className="grid min-h-[65svh] content-center gap-4" aria-label="Checking your account">
+            <span className="h-10 w-48 animate-pulse rounded-lg bg-[var(--paper-deep)]" />
+            <span className="h-5 w-72 max-w-full animate-pulse rounded bg-[var(--paper-deep)]" />
+            <span className="mt-8 h-48 rounded-2xl border border-[var(--line)] bg-[var(--white)]" />
           </div>
         ) : user ? (
           showReservations ? (
@@ -658,17 +657,19 @@ export function AccountExperience({ showReservations = false }: { showReservatio
           <SignInPanel />
         )}
 
-        <footer className="site-footer">
-          <Link className="wordmark wordmark--footer" href="/">
-            <span className="wordmark__symbol" aria-hidden="true">
+        <footer className="flex min-h-24 flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-7">
+          <Link className="inline-flex items-center gap-2.5" href="/">
+            <span className="grid size-8 place-items-center rounded-full bg-[var(--green)] font-serif text-xl italic text-white">
               w
             </span>
-            <span className="wordmark__name">
-              workshop<span>os</span>
+            <span className="text-sm font-semibold tracking-[-0.06em]">
+              workshop<span className="font-normal text-[var(--green)]">os</span>
             </span>
           </Link>
-          <p>Made for curious people.</p>
-          <span>© {new Date().getFullYear()} WorkshopOS</span>
+          <p className="hidden text-[11px] text-[var(--muted)] sm:block">Made for curious people.</p>
+          <span className="text-[10px] text-[var(--muted)]">
+            © {new Date().getFullYear()} WorkshopOS
+          </span>
         </footer>
       </div>
     </main>
