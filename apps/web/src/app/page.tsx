@@ -100,71 +100,86 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
       <SiteHeader />
 
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <section
-          className="relative grid min-h-[570px] items-center gap-14 border-b border-[var(--line)] py-20 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-24"
+          className="grid items-center gap-10 border-b border-[var(--line)] py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16"
           aria-labelledby="hero-title"
         >
-          <div className="max-w-3xl">
+          <div className="relative z-10 py-5 lg:py-10">
             <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
               <span className="h-px w-7 bg-[var(--green)]" />
-              Learn something real
+              Make time for what moves you
             </p>
             <h1
               id="hero-title"
-              className="mt-8 text-[clamp(3.8rem,8vw,7.5rem)] font-medium leading-[0.91] tracking-[-0.09em]"
+              className="mt-7 max-w-[760px] text-[clamp(3.5rem,7.2vw,7rem)] font-medium leading-[0.9] tracking-[-0.095em]"
             >
-              Make room for
+              Less watching.
               <br />
-              <em className="font-serif font-normal text-[var(--green)]">what you want</em>
+              More <em className="font-serif font-normal text-[var(--green)]">making.</em>
               <br />
-              to learn.
+              More you.
             </h1>
-            <p className="mt-8 max-w-xl text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
-              Good things happen when you get hands-on. Find thoughtful workshops, meet people who
-              make things, and leave with a new skill.
+            <p className="mt-7 max-w-[490px] text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
+              Find a workshop that gets you out of your routine. Learn with your hands, meet your
+              people, and make something you are proud to take home.
             </p>
-            <a
-              className="mt-9 inline-flex min-h-12 items-center gap-4 border-b border-[var(--green)] pb-2 text-sm font-semibold text-[var(--green)] transition-colors hover:text-[var(--green-dark)]"
-              href="#discover"
-            >
-              Find your next workshop <span aria-hidden="true">↓</span>
-            </a>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                className="inline-flex min-h-12 items-center justify-center gap-4 rounded-full bg-[var(--green)] px-6 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(40,92,69,0.16)] transition hover:-translate-y-0.5 hover:bg-[var(--green-dark)]"
+                href="#discover"
+              >
+                Find your workshop <span aria-hidden="true">↗</span>
+              </a>
+              <span className="text-[11px] text-[var(--muted)]">A good day starts with trying.</span>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[var(--line)] pt-5 text-[10px] font-semibold uppercase tracking-[0.13em] text-[var(--muted)]">
+              <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#9aaf88]" /> Real people</span>
+              <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#c68d69]" /> Practical skills</span>
+              <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#d1b95e]" /> New experiences</span>
+            </div>
           </div>
 
-          <aside
-            className="relative hidden min-h-[330px] border-l border-[#cbd2c4] pl-8 pt-2 lg:block"
-            aria-label="WorkshopOS philosophy"
-          >
-            <span className="absolute -left-px top-0 h-px w-10 bg-[var(--green)]" />
-            <p className="text-[10px] font-bold tracking-[0.18em] text-[#879187]">01 / MAKE</p>
-            <p className="mt-16 text-4xl font-medium leading-[1.08] tracking-[-0.07em]">
-              Less scrolling.
-              <br />
-              More <em className="font-serif font-normal text-[var(--green)]">doing.</em>
-            </p>
-            <p className="mt-5 max-w-[220px] text-xs leading-6 text-[var(--muted)]">
-              A considered collection of experiences built around learning by doing.
-            </p>
-            <div className="mt-10 flex items-center gap-3 text-[#8b9589]">
-              <span className="grid size-9 place-items-center rounded-full border border-[#b8c2b4] font-serif text-xl italic text-[var(--green)]">
-                W
-              </span>
-              <span className="text-[9px] font-bold leading-4 tracking-[0.12em]">
-                WORKSHOP
-                <br />
-                CULTURE
-              </span>
+          <div className="relative mx-auto w-full max-w-[590px] lg:ml-auto">
+            <div className="relative overflow-hidden rounded-[30px] bg-[#e5e6d9] p-5 sm:p-7">
+              <div className="absolute -right-20 -top-20 size-72 rounded-full border border-[#667d68]/20" />
+              <div className="absolute -right-8 -top-8 size-48 rounded-full border border-[#667d68]/20" />
+              <div className="relative flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.16em] text-[#526858]">
+                <span>Workshop culture</span>
+                <span>01 / 03</span>
+              </div>
+              <div className="relative mt-5 flex min-h-[300px] items-center justify-center overflow-hidden rounded-[22px] bg-[#d4d8c8] sm:min-h-[370px]">
+                <span className="absolute left-6 top-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#526858]">Make something real</span>
+                <svg viewBox="0 0 500 380" className="h-full w-full max-h-[390px]" fill="none" role="img" aria-label="Illustration of a handmade clay vessel on a studio table">
+                  <ellipse cx="252" cy="320" rx="160" ry="21" fill="#334c3c" opacity=".12" />
+                  <circle cx="372" cy="98" r="47" fill="#e9c99b" />
+                  <path d="M120 283 C138 254 146 225 148 193 C150 164 136 136 130 110 C154 122 184 125 209 115 C232 105 249 83 259 60 C269 91 287 111 314 120 C340 129 363 123 384 109 C372 150 353 179 355 210 C357 240 371 265 390 283Z" fill="#789078" opacity=".3" />
+                  <path d="M194 106 C194 137 160 158 160 219 C160 271 193 296 251 296 C309 296 342 271 342 219 C342 158 308 137 308 106 C277 121 225 121 194 106Z" fill="#a85f43" />
+                  <path d="M194 106 C225 121 277 121 308 106 L301 127 C272 142 230 142 201 127Z" fill="#d9a27a" />
+                  <path d="M180 190 C215 207 287 207 322 190" stroke="#e9c6a4" strokeWidth="7" strokeLinecap="round" opacity=".8" />
+                  <path d="M171 232 C214 253 288 253 331 232" stroke="#e9c6a4" strokeWidth="5" strokeLinecap="round" opacity=".55" />
+                  <path d="M120 299 H382" stroke="#526858" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+                  <path d="M109 299 V322 M394 299 V322" stroke="#526858" strokeWidth="3" strokeLinecap="round" opacity=".4" />
+                  <path d="M108 322 H395" stroke="#526858" strokeWidth="3" strokeLinecap="round" opacity=".4" />
+                  <path d="M102 202 C78 184 73 162 83 144 C108 151 120 176 102 202Z" fill="#718c70" />
+                  <path d="M112 187 C114 160 131 145 155 144 C154 169 137 187 112 187Z" fill="#8ba085" />
+                  <path d="M92 210 C115 201 133 204 146 220" stroke="#526858" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+                <span className="absolute bottom-5 right-5 rounded-full bg-[#f7f7f2]/80 px-4 py-2 text-[10px] font-semibold text-[#344c3c] backdrop-blur-sm">Made by hand. Made by you.</span>
+              </div>
+              <div className="relative flex items-end justify-between gap-4 pt-5">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#647668]">Your next chapter</p>
+                  <p className="mt-1 font-serif text-2xl italic text-[#263b2e] sm:text-3xl">Starts with a little curiosity.</p>
+                </div>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#8b9b89] text-lg text-[#365642]" aria-hidden="true">↗</span>
+              </div>
             </div>
-          </aside>
-
-          <div className="absolute bottom-6 left-0 right-0 flex justify-between text-[9px] font-semibold uppercase tracking-[0.14em] text-[#92998f]">
-            <span>Curiosity looks good on you.</span>
-            <span className="hidden sm:inline">Discover · Learn · Make</span>
+            <span className="absolute -bottom-4 -left-4 hidden rounded-full border border-[var(--line)] bg-[var(--white)] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--green)] shadow-sm sm:block">Discover · Learn · Make</span>
           </div>
         </section>
 
-        <section className="py-20 sm:py-24" id="discover" aria-labelledby="discovery-title">
+        <section className="py-14 sm:py-16" id="discover" aria-labelledby="discovery-title">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
               <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
@@ -184,7 +199,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </p>
           </div>
 
-          <div className="mt-12 flex flex-col gap-4 border-y border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--white)] px-5 py-2 sm:flex-row sm:items-center sm:justify-between" role="search" border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
             <form
               action="/#discover"
               method="get"
@@ -265,7 +280,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </div>
           ) : result && result.workshops.length > 0 ? (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {result.workshops.map((workshop, index) => (
                   <WorkshopCard workshop={workshop} index={index} key={workshop.id} />
                 ))}
