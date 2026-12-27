@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 
+import { cn } from '@/lib/cn';
+
 import {
   customerReservationListResponseSchema,
   type CustomerReservation,
