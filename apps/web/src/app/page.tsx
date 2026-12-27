@@ -199,7 +199,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </p>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--white)] px-5 py-2 sm:flex-row sm:items-center sm:justify-between" role="search" border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--white)] px-5 py-2 sm:flex-row sm:items-center sm:justify-between">
             <form
               action="/#discover"
               method="get"
