@@ -30,7 +30,7 @@ const app = createApp({
   },
   corsOrigin: env.CORS_ORIGIN,
   authService,
-  organizationService: new OrganizationService(prisma),
+  organizationService: new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64')),
   operationsService: new WorkshopOperationsService(prisma),
   publicExperienceService: new PublicExperienceService(prisma),
   customerService: new CustomerExperienceService(prisma),
