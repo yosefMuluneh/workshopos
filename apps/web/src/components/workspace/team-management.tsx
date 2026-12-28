@@ -1,29 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { z } from 'zod';
 
+import {
+  organizationInvitationListResponseSchema,
+  organizationMemberListResponseSchema,
+  type OrganizationInvitation,
+  type OrganizationMember,
+} from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
 
-const memberSchema = z.object({
-  id: z.string().uuid(),
-  role: z.enum(['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
-  status: z.string(),
-  createdAt: z.string(),
-  user: z.object({ id: z.string().uuid(), email: z.string().email(), displayName: z.string() }),
-});
-const invitationSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
-  status: z.string(),
-  expiresAt: z.string(),
-  createdAt: z.string(),
-});
-const memberListSchema = z.object({ members: z.array(memberSchema) });
-const invitationListSchema = z.object({ invitations: z.array(invitationSchema) });
-type Member = z.infer<typeof memberSchema>;
-type Invitation = z.infer<typeof invitationSchema>;
+type Member = OrganizationMember;
+type Invitation = OrganizationInvitation;
+
 type Role = 'ADMIN' | 'WORKSHOP_MANAGER' | 'STAFF';
 
 export function TeamManagement({ organizationId }: { organizationId: string }) {
@@ -49,8 +38,8 @@ export function TeamManagement({ organizationId }: { organizationId: string }) {
         memberResponse.json().catch(() => null),
         invitationResponse.json().catch(() => null),
       ]);
-      const parsedMembers = memberListSchema.safeParse(memberPayload);
-      const parsedInvitations = invitationListSchema.safeParse(invitationPayload);
+      const parsedMembers = organizationMemberListResponseSchema.safeParse(memberPayload);
+      const parsedInvitations = organizationInvitationListResponseSchema.safeParse(invitationPayload);
       if (!memberResponse.ok || !parsedMembers.success || !invitationResponse.ok || !parsedInvitations.success) {
         throw new Error(memberResponse.status === 403 || invitationResponse.status === 403 ? 'Your role does not allow team administration.' : 'Team information could not be loaded.');
       }
