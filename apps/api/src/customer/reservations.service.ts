@@ -148,7 +148,13 @@ export class ReservationService {
     try {
       return await this.db.$transaction(async (tx) => {
         const now = new Date();
-        await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM idempotency_records WHERE user_id = ${userId}::uuid AND operation = ${CREATE_OPERATION} AND key = ${idempotencyKey} FOR UPDATE`;
+        await tx.$queryRaw<Array<{ id: string }>>
+          `SELECT id
+           FROM idempotency_records
+           WHERE user_id = ${userId}::uuid
+             AND operation = ${CREATE_OPERATION}
+             AND key = ${idempotencyKey}
+           FOR UPDATE`;
         const existing = await tx.idempotencyRecord.findUnique({
           where: {
             userId_operation_key: { userId, operation: CREATE_OPERATION, key: idempotencyKey },
