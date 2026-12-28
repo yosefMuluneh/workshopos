@@ -80,10 +80,12 @@ jobs:
         run: |
           pnpm exec prettier --write \
             apps/api/src/customer/reservations.integration.test.ts \
-            apps/api/src/customer/reservations.service.ts
-          git --no-pager diff -- \
+            apps/api/src/customer/reservations.service.ts \\
+            apps/web/src/components/workshop-card.tsx
+          git --no-pager diff -- \\
             apps/api/src/customer/reservations.integration.test.ts \
-            apps/api/src/customer/reservations.service.ts
+            apps/api/src/customer/reservations.service.ts \\
+            apps/web/src/components/workshop-card.tsx
           pnpm exec prettier --check \
             .github/workflows/ci.yml \
             apps/api/src/app.ts \
