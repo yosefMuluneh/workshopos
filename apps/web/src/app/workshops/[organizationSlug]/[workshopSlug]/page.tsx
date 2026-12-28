@@ -216,7 +216,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                             if (remaining === 0) return <span className="w-fit rounded-full bg-[var(--danger-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--danger)]">Fully booked</span>;
                             if (notYetOpen) return <span className="w-fit rounded-full bg-[var(--warning-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--warning)]">Booking opens {formatSessionDate(session.bookingOpensAt!, session.venue?.timezone ?? null)}</span>;
                             if (closed) return <span className="w-fit rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--muted)]">Booking closed</span>;
-                            return <><span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">{remaining} {remaining === 1 ? 'place' : 'places'} left</span><ReservationAction sessionId={session.id} /></>;
+                            return <><span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">{remaining} {remaining === 1 ? 'place' : 'places'} left</span><ReservationAction sessionId={session.id} maxQuantity={remaining} /></>;
                           })()}
                         </div>
                       </li>
