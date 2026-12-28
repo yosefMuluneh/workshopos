@@ -96,11 +96,15 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 - [ ] Security review of authentication, tenant boundaries, platform administration, outbox delivery, and production configuration.
 - [ ] Dependency and secret/configuration audit with actionable remediation.
-- [ ] Critical-path end-to-end tests for customer discovery/reservation, organization operations, invitations, and platform administration.
-- [ ] API and worker health/readiness signals, structured logs, and operational metrics.
-- [ ] Production Docker/runtime configuration and deployment runbook.
-- [ ] Migration, backup/restore, rollback, and incident-response procedures.
-- [ ] Full CI, production builds, and manual browser verification.
+- [x] Weekly dependency and GitHub Actions update automation is configured through Dependabot.
+- [ ] Critical-path browser end-to-end tests for customer discovery/reservation, organization operations, invitations, and platform administration.
+- [x] API and worker health/readiness signals.
+- [x] Structured JSON API and worker logs with query-string, recipient, message-body, token, and provider-response redaction.
+- [ ] Operational metrics and alert thresholds for API latency, worker lag, and outbox delivery failures.
+- [x] Production Docker/runtime configuration and deployment runbook, verified by the CI production-stack smoke test.
+- [ ] Migration, backup/restore, rollback, and incident-response procedures verified through a restore/recovery exercise.
+- [x] Full CI, production builds, and migration validation.
+- [ ] Manual browser verification of customer and organization journeys.
 
 ## Merge gates
 
