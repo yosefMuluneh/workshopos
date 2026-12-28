@@ -3,21 +3,22 @@ import { existsSync, realpathSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 
-function loadPlaywright() {
+function loadPackage(name) {
   for (const directory of process.env.PATH.split(delimiter)) {
     const binary = join(directory, process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
     if (!existsSync(binary)) continue;
     const packageDirectory = dirname(realpathSync(binary));
     try {
-      return createRequire(join(packageDirectory, 'package.json'))('playwright');
+      return createRequire(join(packageDirectory, 'package.json'))(name);
     } catch {
       // Continue until the pnpm dlx-provided package is found.
     }
   }
-  throw new Error('Playwright was not found. Run this script through pnpm dlx --package=playwright.');
+  throw new Error(`Package ${name} was not found. Run this script through pnpm dlx with its package.`);
 }
 
-const { chromium } = loadPlaywright();
+const { chromium } = loadPackage('playwright');
+const AxeBuilder = loadPackage('@axe-core/playwright').default;
 const baseUrl = process.env.WEB_BASE_URL ?? 'http://127.0.0.1:3000';
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const failures = [];
@@ -80,6 +81,14 @@ try {
         .map((element) => element.outerHTML.slice(0, 180));
     });
     assert.deepEqual(unnamed, [], `Visible controls without accessible names at ${width}px: ${unnamed.join('; ')}`);
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    assert.deepEqual(
+      accessibility.violations.map((violation) => ({ id: violation.id, impact: violation.impact, help: violation.help, nodes: violation.nodes.map((node) => node.target) })),
+      [],
+      `WCAG accessibility violations at ${width}px`,
+    );
   }
 
   for (const viewport of [
