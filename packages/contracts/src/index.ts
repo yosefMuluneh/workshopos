@@ -331,7 +331,6 @@ export type CustomerReservation = z.infer<typeof customerReservationSchema>;
 export type CustomerReservationQuery = z.infer<typeof customerReservationQuerySchema>;
 export type CustomerReservationListResponse = z.infer<typeof customerReservationListResponseSchema>;
 
-
 export const createCustomerReservationRequestSchema = z.object({
   sessionId: z.string().uuid(),
   quantity: z.number().int().min(1).max(8),
