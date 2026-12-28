@@ -55,7 +55,7 @@ function mapReservation(
     id: string;
     reference: string;
     quantity: number;
-    status: 'CONFIRMED';
+    status: string;
     createdAt: Date;
     session: {
       id: string;
@@ -77,7 +77,7 @@ function mapReservation(
       id: row.id,
       reference: row.reference,
       quantity: row.quantity,
-      status: row.status,
+      status: 'CONFIRMED',
       createdAt: row.createdAt.toISOString(),
       session: {
         id: row.session.id,
@@ -178,6 +178,18 @@ export class ReservationService {
             expiresAt: new Date(now.getTime() + IDEMPOTENCY_TTL_MS),
           },
         });
+
+        const existingReservation = await tx.reservation.findFirst({
+          where: { userId, sessionId: input.sessionId, status: 'CONFIRMED' },
+          select: { id: true },
+        });
+        if (existingReservation) {
+          throw new AuthError(
+            409,
+            'RESERVATION_ALREADY_EXISTS',
+            'You already have a confirmed reservation for this session.',
+          );
+        }
 
         const allocated = await tx.$queryRaw<Array<{ id: string; organizationId: string }>>`
           UPDATE "sessions" AS s
