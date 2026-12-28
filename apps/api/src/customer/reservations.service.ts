@@ -52,24 +52,24 @@ function reservationReference(): string {
 }
 
 function mapReservation(row: {
+  id: string;
+  reference: string;
+  quantity: number;
+  status: string;
+  createdAt: Date;
+  session: {
     id: string;
-    reference: string;
-    quantity: number;
-    status: string;
-    createdAt: Date;
-    session: {
+    title: string | null;
+    startsAt: Date;
+    endsAt: Date;
+    workshop: {
       id: string;
-      title: string | null;
-      startsAt: Date;
-      endsAt: Date;
-      workshop: {
-        id: string;
-        slug: string;
-        title: string;
-        organization: { name: string; slug: string };
-      };
-      venue: { name: string; address: string | null; timezone: string | null } | null;
+      slug: string;
+      title: string;
+      organization: { name: string; slug: string };
     };
+    venue: { name: string; address: string | null; timezone: string | null } | null;
+  };
 }): ReservationResponse {
   return {
     reservation: {
