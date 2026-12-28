@@ -1,4 +1,4 @@
-/* global process, URL, window, document, getComputedStyle, console */
+/* global process, URL, window, document, getComputedStyle, console, fetch */
 
 import assert from 'node:assert/strict';
 import { existsSync, realpathSync } from 'node:fs';
