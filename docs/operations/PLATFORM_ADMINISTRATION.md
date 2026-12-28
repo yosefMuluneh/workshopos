@@ -20,6 +20,14 @@ A previously suspended grant is not silently reactivated. After an explicit secu
 pnpm --filter @workshopos/api platform-admin:grant -- operator@example.com --reactivate
 ```
 
+Revoke a grant without suspending the user's normal account:
+
+```bash
+pnpm --filter @workshopos/api platform-admin:grant -- operator@example.com --revoke
+```
+
+Revocation is serialized with user suspension and grant provisioning, is audited, and is refused when it would remove the last active platform administrator.
+
 The command records a global audit entry. Keep database credentials and production shell access restricted; do not expose this command through an application route or customer-facing interface.
 
 ## API surface
