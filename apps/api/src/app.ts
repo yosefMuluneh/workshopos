@@ -40,12 +40,33 @@ type AppDependencies = {
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
+  healthCheckTimeoutMs?: number;
 };
 
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
 };
+
+async function runHealthCheck(
+  check: () => Promise<void>,
+  timeoutMs: number,
+): Promise<'ok' | 'unavailable'> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      check(),
+      new Promise<never>((_resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Health check timed out.')), timeoutMs);
+      }),
+    ]);
+    return 'ok';
+  } catch {
+    return 'unavailable';
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
 
 export function isEmailUniqueConflict(error: unknown): boolean {
   const prismaError =
@@ -91,6 +112,7 @@ export function createApp({
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
+  healthCheckTimeoutMs = 2_000,
 }: AppDependencies): Application {
   const app = express();
 
@@ -136,32 +158,13 @@ export function createApp({
   });
 
   app.get('/health/ready', async (_request, response) => {
-    const checks = {
-      database: 'ok' as 'ok' | 'unavailable',
-      redis: 'ok' as 'ok' | 'unavailable',
-      worker: 'ok' as 'ok' | 'unavailable',
-    };
-
-    try {
-      await checkDatabase();
-    } catch {
-      checks.database = 'unavailable';
-    }
-
-    try {
-      await checkRedis();
-    } catch {
-      checks.redis = 'unavailable';
-    }
-
-    try {
-      await checkWorker();
-    } catch {
-      checks.worker = 'unavailable';
-    }
-
-    const ready =
-      checks.database === 'ok' && checks.redis === 'ok' && checks.worker === 'ok';
+    const [database, redis, worker] = await Promise.all([
+      runHealthCheck(checkDatabase, healthCheckTimeoutMs),
+      runHealthCheck(checkRedis, healthCheckTimeoutMs),
+      runHealthCheck(checkWorker, healthCheckTimeoutMs),
+    ]);
+    const checks = { database, redis, worker };
+    const ready = database === 'ok' && redis === 'ok' && worker === 'ok';
     response.status(ready ? 200 : 503).json({
       status: ready ? 'ready' : 'not_ready',
       checks,
