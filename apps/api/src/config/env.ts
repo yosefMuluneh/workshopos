@@ -13,6 +13,7 @@ const envSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
+  WORKER_HEARTBEAT_MAX_AGE_SECONDS: z.coerce.number().int().min(30).max(600).default(120),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CORS_ORIGIN: z
     .string()
