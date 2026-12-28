@@ -77,11 +77,11 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M9 — Background processing
 
-- [ ] Transactional outbox writes for reservation, invitation, attendance, and password-reset events.
-- [ ] Safe outbox dispatcher with row locking, deterministic BullMQ job IDs, and crash recovery.
-- [ ] Worker delivery with bounded retries, exponential backoff, and dead-letter state.
-- [ ] Email provider abstraction and secure invitation/password-reset templates.
-- [ ] Integration tests for atomic event writes, duplicate delivery, retry behavior, and worker recovery.
+- [ ] Transactional outbox writes for reservation creation/cancellation, session cancellation, invitations, attendance, and password-reset events.
+- [ ] PostgreSQL outbox worker using `FOR UPDATE SKIP LOCKED`, expiring delivery leases, and crash recovery.
+- [ ] Bounded exponential retries, permanent-failure/dead-letter state, and provider idempotency keys.
+- [ ] Development console provider and production Resend adapter with secure invitation/password-reset templates.
+- [ ] Integration tests for atomic event writes, encrypted tokens, retry behavior, and worker recovery.
 
 ## M10 — Platform administration
 
