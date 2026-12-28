@@ -26,7 +26,7 @@ const authService = new AuthService(prisma, {
 });
 const app = createApp({
   checkDatabase: async () => {
-    await prisma.$queryRaw\`SELECT 1\`;
+    await prisma.$queryRaw`SELECT 1`;
   },
   corsOrigin: env.CORS_ORIGIN,
   authService,
