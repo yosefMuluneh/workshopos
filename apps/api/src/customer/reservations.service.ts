@@ -388,6 +388,7 @@ export class ReservationService {
           organizationId: true,
           sessionId: true,
           quantity: true,
+          reference: true,
           status: true,
           user: { select: { email: true } },
           session: {
@@ -450,10 +451,7 @@ export class ReservationService {
           aggregateId: current.id,
           payload: {
             email: current.user.email,
-            reference: (await tx.reservation.findUniqueOrThrow({
-              where: { id: current.id },
-              select: { reference: true },
-            })).reference,
+            reference: current.reference,
             workshopTitle: current.session.workshop.title,
             organizationName: current.session.workshop.organization.name,
             startsAt: current.session.startsAt.toISOString(),
