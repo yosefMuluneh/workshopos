@@ -240,4 +240,31 @@ describe.sequential('platform administration API integration', () => {
     expect(selfSuspension.status).toBe(409);
     expect(selfSuspension.body.error.code).toBe('CANNOT_SUSPEND_SELF');
   });
+
+
+  it('serializes concurrent administrator suspensions so one active platform admin remains', async () => {
+    const first = await register();
+    const second = await register();
+    await prisma.platformAdminGrant.createMany({
+      data: [{ userId: first.userId }, { userId: second.userId }],
+    });
+
+    const [firstSuspendsSecond, secondSuspendsFirst] = await Promise.all([
+      request(app)
+        .post('/api/v1/platform/users/' + second.userId + '/suspend')
+        .set(bearer(first.token))
+        .send({ reason: 'Concurrent security review requires account suspension.' }),
+      request(app)
+        .post('/api/v1/platform/users/' + first.userId + '/suspend')
+        .set(bearer(second.token))
+        .send({ reason: 'Concurrent security review requires account suspension.' }),
+    ]);
+
+    const outcomes = [firstSuspendsSecond, secondSuspendsFirst].map((response) => response.status);
+    expect(outcomes.sort()).toEqual([200, 409]);
+    const activeAdmins = await prisma.platformAdminGrant.count({
+      where: { status: 'ACTIVE', user: { is: { status: 'ACTIVE' } } },
+    });
+    expect(activeAdmins).toBeGreaterThanOrEqual(1);
+  });
 });
