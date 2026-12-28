@@ -389,7 +389,6 @@ export type CustomerReservationCancelResponse = z.infer<
   typeof customerReservationCancelResponseSchema
 >;
 
-
 export const organizationWorkspaceReservationSchema = z.object({
   id: z.string().uuid(),
   reference: z.string().min(1).max(24),
