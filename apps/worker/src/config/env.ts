@@ -19,7 +19,10 @@ const envSchema = z
         message: 'APP_BASE_URL must be an origin without a path or trailing slash.',
       }),
     EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
-    EMAIL_API_KEY: z.string().min(1).optional(),
+    EMAIL_API_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(1).optional(),
+    ),
     EMAIL_FROM: z.string().min(3).default('WorkshopOS <notifications@example.test>'),
     WORKER_POLL_INTERVAL_MS: z.coerce.number().int().min(250).max(60_000).default(2_000),
     WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(20),
