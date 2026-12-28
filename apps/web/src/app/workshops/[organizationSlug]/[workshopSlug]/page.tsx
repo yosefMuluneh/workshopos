@@ -10,19 +10,29 @@ type WorkshopPageProps = {
   params: Promise<{ organizationSlug: string; workshopSlug: string }>;
 };
 
-function formatUtcDate(value: string) {
-  return new Intl.DateTimeFormat('en', {
-    dateStyle: 'full',
-    timeZone: 'UTC',
-  }).format(new Date(value));
+function formatSessionDate(value: string, timezone: string | null) {
+  const date = new Date(value);
+  try {
+    return new Intl.DateTimeFormat('en', {
+      dateStyle: 'full',
+      timeZone: timezone ?? 'UTC',
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en', { dateStyle: 'full', timeZone: 'UTC' }).format(date);
+  }
 }
 
-function formatUtcTime(value: string) {
-  return new Intl.DateTimeFormat('en', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(new Date(value));
+function formatSessionTime(value: string, timezone: string | null) {
+  const date = new Date(value);
+  try {
+    return new Intl.DateTimeFormat('en', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: timezone ?? 'UTC',
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(date);
+  }
 }
 
 export async function generateMetadata({ params }: WorkshopPageProps): Promise<Metadata> {
@@ -183,17 +193,31 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                             {session.title || 'Workshop session'}
                           </h3>
                           <p className="mt-2 text-sm text-[var(--ink)]">
-                            {formatUtcDate(session.startsAt)}
+                            {formatSessionDate(session.startsAt, session.venue?.timezone ?? null)}
                           </p>
                           <p className="mt-1 text-xs text-[var(--muted)]">
-                            {formatUtcTime(session.startsAt)} – {formatUtcTime(session.endsAt)} UTC
+                            {formatSessionTime(session.startsAt, session.venue?.timezone ?? null)} – {formatSessionTime(session.endsAt, session.venue?.timezone ?? null)} {session.venue?.timezone ?? 'UTC'}
                           </p>
+                          {session.venue ? (
+                            <div className="mt-3 text-xs leading-5 text-[var(--muted)]">
+                              <p className="font-semibold text-[var(--ink)]">{session.venue.name}</p>
+                              {session.venue.address ? <p>{session.venue.address}</p> : null}
+                            </div>
+                          ) : null}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                          <span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
-                            Scheduled
-                          </span>
-                          <ReservationAction sessionId={session.id} />
+                          {(() => {
+                            const now = Date.now();
+                            const remaining = Math.max(0, session.capacity - session.reservedCount);
+                            const opensAt = session.bookingOpensAt ? new Date(session.bookingOpensAt).getTime() : null;
+                            const closesAt = session.bookingClosesAt ? new Date(session.bookingClosesAt).getTime() : null;
+                            const notYetOpen = opensAt !== null && opensAt > now;
+                            const closed = closesAt !== null && closesAt <= now;
+                            if (remaining === 0) return <span className="w-fit rounded-full bg-[var(--danger-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--danger)]">Fully booked</span>;
+                            if (notYetOpen) return <span className="w-fit rounded-full bg-[var(--warning-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--warning)]">Booking opens {formatSessionDate(session.bookingOpensAt!, session.venue?.timezone ?? null)}</span>;
+                            if (closed) return <span className="w-fit rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--muted)]">Booking closed</span>;
+                            return <><span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">{remaining} {remaining === 1 ? 'place' : 'places'} left</span><ReservationAction sessionId={session.id} /></>;
+                          })()}
                         </div>
                       </li>
                     ))}
@@ -210,8 +234,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 )}
                 {upcomingSessions.length > 0 ? (
                   <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
-                    Session times are displayed in UTC because a venue timezone is not available in
-                    the public workshop details.
+                    Times use each venue’s timezone when available; otherwise they are shown in UTC. Availability is refreshed when you reserve.
                   </p>
                 ) : null}
               </section>
@@ -237,10 +260,10 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                       Next session
                     </span>
                     <strong className="mt-2 block text-sm font-semibold">
-                      {formatUtcDate(firstSession.startsAt)}
+                      {formatSessionDate(firstSession.startsAt, firstSession.venue?.timezone ?? null)}
                     </strong>
                     <span className="mt-1 block text-xs text-[var(--muted)]">
-                      {formatUtcTime(firstSession.startsAt)} UTC
+                      {formatSessionTime(firstSession.startsAt, firstSession.venue?.timezone ?? null)} {firstSession.venue?.timezone ?? 'UTC'}
                     </span>
                   </div>
                 ) : null}
