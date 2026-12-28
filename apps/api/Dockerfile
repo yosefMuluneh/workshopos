@@ -17,7 +17,7 @@ COPY packages/contracts/package.json packages/contracts/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm --filter @workshopos/api build
+RUN pnpm --filter @workshopos/contracts build && pnpm --filter @workshopos/api build
 
 FROM build AS migrate
 CMD ["pnpm", "--filter", "@workshopos/api", "db:deploy"]
