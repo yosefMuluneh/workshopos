@@ -50,6 +50,19 @@ async function start(): Promise<void> {
     checkRedis: async () => {
       await redis.ping();
     },
+    checkWorker: async () => {
+      const activeWorkers = await prisma.workerHeartbeat.count({
+        where: {
+          status: 'RUNNING',
+          lastSeenAt: {
+            gt: new Date(Date.now() - env.WORKER_HEARTBEAT_MAX_AGE_SECONDS * 1000),
+          },
+        },
+      });
+      if (activeWorkers === 0) {
+        throw new Error('No healthy background worker heartbeat was found.');
+      }
+    },
     authService,
     organizationService,
     operationsService,
