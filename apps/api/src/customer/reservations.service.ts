@@ -131,7 +131,11 @@ export class ReservationService {
     input: CreateReservationInput,
     idempotencyKey: string,
   ): Promise<ReservationResponse> {
-    if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > MAX_RESERVATION_QUANTITY) {
+    if (
+      !Number.isInteger(input.quantity) ||
+      input.quantity < 1 ||
+      input.quantity > MAX_RESERVATION_QUANTITY
+    ) {
       throw new AuthError(
         400,
         'INVALID_RESERVATION_QUANTITY',
