@@ -1,33 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { z } from 'zod';
 
+import { organizationWorkspaceReservationListResponseSchema, type OrganizationWorkspaceReservation } from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
 
-const reservationSchema = z.object({
-  id: z.string().uuid(),
-  reference: z.string(),
-  quantity: z.number().int(),
-  status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']),
-  createdAt: z.string(),
-  cancelledAt: z.string().nullable(),
-  user: z.object({ id: z.string().uuid(), displayName: z.string(), email: z.string().email() }),
-  session: z.object({
-    id: z.string().uuid(),
-    title: z.string().nullable(),
-    startsAt: z.string(),
-    endsAt: z.string(),
-    status: z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']),
-    workshop: z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }),
-    venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
-  }),
-});
-const listSchema = z.object({
-  reservations: z.array(reservationSchema),
-  pagination: z.object({ page: z.number(), pageSize: z.number(), total: z.number(), totalPages: z.number() }),
-});
-type Reservation = z.infer<typeof reservationSchema>;
+type Reservation = OrganizationWorkspaceReservation;
 type Status = 'ALL' | Reservation['status'];
 
 function dateLabel(value: string, timezone: string | null) {
@@ -58,7 +36,7 @@ export function ReservationManagement({ organizationId }: { organizationId: stri
       if (query) params.set('search', query);
       const response = await apiFetch('/api/backend/organizations/' + organizationId + '/workspace/reservations?' + params.toString());
       const payload: unknown = await response.json().catch(() => null);
-      const parsed = listSchema.safeParse(payload);
+      const parsed = organizationWorkspaceReservationListResponseSchema.safeParse(payload);
       if (!response.ok || !parsed.success) throw new Error(response.status === 403 ? 'Your role does not allow reservation access.' : 'Reservations could not be loaded.');
       setReservations(parsed.data.reservations);
       setTotal(parsed.data.pagination.total);
