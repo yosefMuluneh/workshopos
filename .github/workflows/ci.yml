@@ -184,7 +184,7 @@ jobs:
           WORKER_BATCH_SIZE=20
           WORKER_MAX_ATTEMPTS=8
           EOF
-          docker compose --env-file .env.production -f docker-compose.production.yml config --quiet
+          env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml config --quiet
 
       - name: Lint
         run: pnpm lint
@@ -200,8 +200,8 @@ jobs:
 
       - name: Build and smoke-test production stack
         run: |
-          docker compose --env-file .env.production -f docker-compose.production.yml up -d --build || {
-            docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
+          env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml up -d --build || {
+            env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
             exit 1
           }
           for attempt in $(seq 1 60); do
@@ -218,4 +218,4 @@ jobs:
 
       - name: Tear down production smoke stack
         if: always()
-        run: docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans
+        run: env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans
