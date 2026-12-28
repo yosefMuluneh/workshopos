@@ -1,3 +1,5 @@
+/* global window, document */
+
 import { expect, test } from '@playwright/test';
 import axeModule from '@axe-core/playwright';
 
