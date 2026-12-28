@@ -139,6 +139,17 @@ describe.sequential('reservation engine API integration', () => {
       .send({ sessionId, quantity: 2 });
 
     expect(first.status).toBe(201);
+    const confirmationEvent = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        aggregateId: first.body.reservation.id as string,
+        eventType: 'reservation.created',
+      },
+    });
+    expect(confirmationEvent.payload).toMatchObject({
+      email: owner.email,
+      reference: first.body.reservation.reference,
+      quantity: 2,
+    });
     expect(first.body.reservation).toMatchObject({
       quantity: 2,
       status: 'CONFIRMED',
