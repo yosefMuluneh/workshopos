@@ -101,13 +101,15 @@ export function TeamManagement({ organizationId }: { organizationId: string }) {
 
   async function revoke(invitation: Invitation) {
     if (!window.confirm('Revoke the pending invitation for ' + invitation.email + '?')) return;
-    const response = await apiFetch('/api/backend/organizations/' + organizationId + '/invitations/' + invitation.id, { method: 'DELETE' });
-    if (!response.ok) {
-      setError('The invitation could not be revoked.');
-      return;
+    setError(null);
+    try {
+      const response = await apiFetch('/api/backend/organizations/' + organizationId + '/invitations/' + invitation.id, { method: 'DELETE' });
+      if (!response.ok) throw new Error('The invitation could not be revoked.');
+      setNotice('Invitation revoked.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The invitation could not be revoked.');
     }
-    setNotice('Invitation revoked.');
-    await load();
   }
 
   const input = 'min-h-11 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm outline-none focus:border-[var(--primary)]';
