@@ -30,18 +30,6 @@ async function start(): Promise<void> {
       passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
       tokenEncryptionKey: Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
     },
-    env.NODE_ENV === 'development'
-      ? (email, token) => {
-          console.info(
-            '[DEV ONLY] Password reset for ' +
-              email +
-              ': ' +
-              env.CORS_ORIGIN +
-              '/reset-password?token=' +
-              token,
-          );
-        }
-      : undefined,
   );
 
   const organizationService = new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'));
