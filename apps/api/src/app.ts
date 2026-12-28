@@ -18,6 +18,8 @@ import type { PublicExperienceService } from './public/service.js';
 import { createCustomerRouter } from './customer/routes.js';
 import type { CustomerExperienceService } from './customer/service.js';
 import type { ReservationService } from './customer/reservations.service.js';
+import { createOrganizationWorkspaceRouter } from './workspace/routes.js';
+import type { OrganizationWorkspaceService } from './workspace/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -30,6 +32,7 @@ type AppDependencies = {
   publicExperienceService?: PublicExperienceService;
   customerService?: CustomerExperienceService;
   reservationService?: ReservationService;
+  workspaceService?: OrganizationWorkspaceService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -78,6 +81,7 @@ export function createApp({
   publicExperienceService,
   customerService,
   reservationService,
+  workspaceService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
@@ -169,6 +173,17 @@ export function createApp({
         customerService,
         ...(reservationService ? { reservationService } : {}),
         reservationRateLimiter: authRateLimiters.standard,
+      }),
+    );
+  }
+
+  if (authService && workspaceService) {
+    app.use(
+      '/api/v1/organizations/:organizationId/workspace',
+      createOrganizationWorkspaceRouter({
+        authService,
+        workspaceService,
+        rateLimiters: authRateLimiters,
       }),
     );
   }
