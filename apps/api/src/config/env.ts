@@ -10,6 +10,7 @@ const developmentEncryptionKey = 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+  AUTH_COOKIE_SECURE: z.preprocess((value) => value === '' ? undefined : value, z.enum(['true', 'false']).optional()),
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
