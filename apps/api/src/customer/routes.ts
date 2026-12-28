@@ -93,9 +93,7 @@ export function createCustomerRouter({
             input.error.issues[0]?.message ?? 'The request body is invalid.',
           );
         }
-        const idempotencyKey = idempotencyKeySchema.safeParse(
-          request.header('idempotency-key'),
-        );
+        const idempotencyKey = idempotencyKeySchema.safeParse(request.header('idempotency-key'));
         if (!idempotencyKey.success) {
           throw new AuthError(
             400,
