@@ -2,6 +2,8 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { Router } from 'express';
 import { z } from 'zod';
 
+import { createCustomerReservationRequestSchema } from '@workshopos/contracts';
+
 import { AuthError } from '../auth/errors.js';
 import type { AuthService } from '../auth/service.js';
 import type { CustomerExperienceService } from './service.js';
@@ -45,10 +47,7 @@ const querySchema = z.object({
   pageSize: z.coerce.number().int().positive().max(48).default(12),
   status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']).optional(),
 });
-const createReservationSchema = z.object({
-  sessionId: z.string().uuid(),
-  quantity: z.number().int().min(1).max(8),
-});
+const createReservationSchema = createCustomerReservationRequestSchema;
 const reservationIdSchema = z.string().uuid();
 const idempotencyKeySchema = z.string().regex(/^[\x21-\x7E]{1,128}$/);
 
