@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import request from 'supertest';
+import {
+  organizationWorkspaceDashboardResponseSchema,
+  organizationWorkspaceReservationListResponseSchema,
+  organizationWorkspaceReservationSchema,
+} from '@workshopos/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from '../app.js';
@@ -165,6 +170,7 @@ describe.sequential('organization workspace API integration', () => {
       .get('/api/v1/organizations/' + organizationId + '/workspace/dashboard')
       .set(bearer(owner.token));
     expect(dashboard.status).toBe(200);
+    expect(() => organizationWorkspaceDashboardResponseSchema.parse(dashboard.body.dashboard)).not.toThrow();
     expect(dashboard.body.dashboard.summary.workshops.PUBLISHED).toBe(1);
     expect(dashboard.body.dashboard.summary.sessions.upcoming).toBe(1);
     expect(dashboard.body.dashboard.summary.reservations.CONFIRMED).toBe(1);
@@ -183,6 +189,7 @@ describe.sequential('organization workspace API integration', () => {
       )
       .set(bearer(owner.token));
     expect(list.status).toBe(200);
+    expect(() => organizationWorkspaceReservationListResponseSchema.parse(list.body)).not.toThrow();
     expect(list.body.reservations).toHaveLength(1);
     expect(list.body.pagination).toMatchObject({ page: 1, pageSize: 10, total: 1, totalPages: 1 });
     expect(list.body.reservations[0].user.email).toBe(owner.email);
@@ -197,6 +204,7 @@ describe.sequential('organization workspace API integration', () => {
       )
       .set(bearer(owner.token));
     expect(detail.status).toBe(200);
+    expect(() => organizationWorkspaceReservationSchema.parse(detail.body.reservation)).not.toThrow();
     expect(detail.body.reservation.id).toBe(reservationId);
 
     const participants = await request(app)
@@ -209,6 +217,7 @@ describe.sequential('organization workspace API integration', () => {
       )
       .set(bearer(owner.token));
     expect(participants.status).toBe(200);
+    expect(() => organizationWorkspaceReservationListResponseSchema.parse(participants.body)).not.toThrow();
     expect(participants.body.reservations).toHaveLength(1);
     expect(participants.body.reservations[0].quantity).toBe(2);
   });
