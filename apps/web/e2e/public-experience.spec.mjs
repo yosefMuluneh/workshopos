@@ -125,6 +125,20 @@ test.describe('public customer experience', () => {
 
     await page.goto('/workspace/' + organization.id);
     await expect(page.getByRole('heading', { name: 'Browser E2E Studio' })).toBeVisible();
+    const workspaceAccessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    const workspaceBlocking = workspaceAccessibility.violations.filter((violation) =>
+      ['serious', 'critical'].includes(violation.impact ?? ''),
+    );
+    expect(workspaceBlocking, 'Organization workspace accessibility: ' + JSON.stringify(workspaceBlocking.map((item) => item.id))).toEqual([]);
+    const workspaceDimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(workspaceDimensions.document).toBeLessThanOrEqual(workspaceDimensions.viewport);
+    expect(workspaceDimensions.body).toBeLessThanOrEqual(workspaceDimensions.viewport);
     const workspaceMenu = page.locator('button[aria-controls="workspace-navigation"]');
     await workspaceMenu.focus();
     await page.keyboard.press('Enter');
