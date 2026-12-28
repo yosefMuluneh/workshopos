@@ -80,7 +80,9 @@ jobs:
         run: |
           pnpm --filter @workshopos/api exec prisma format
           pnpm exec prettier --write \
+            .github/dependabot.yml \
             .github/workflows/ci.yml \
+            .github/workflows/dependency-audit.yml \
             apps/api/src/app.test.ts \
             apps/api/src/config/env.ts \
             apps/web/next.config.ts \
@@ -111,6 +113,7 @@ jobs:
             apps/worker/src/outbox.integration.test.ts \
             apps/worker/src/retry.ts \
             apps/worker/src/retry.test.ts \
+            docs/architecture/SECURITY.md \
             docs/architecture/ORGANIZATION_WORKSPACE.md \
             docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md \
             docs/operations/ROADMAP.md \
@@ -119,7 +122,9 @@ jobs:
             pnpm-lock.yaml
           git --no-pager diff -- .github/workflows/ci.yml
           pnpm exec prettier --check \
+            .github/dependabot.yml \
             .github/workflows/ci.yml \
+            .github/workflows/dependency-audit.yml \
             apps/api/src/app.test.ts \
             apps/api/src/config/env.ts \
             apps/web/next.config.ts \
