@@ -21,7 +21,7 @@ const items: NavigationItem[] = [
 ];
 
 export function WorkspaceShell({ organizationId, children }: Props) {
-  const { apiFetch, user, isLoading: authLoading } = useAuth();
+  const { apiFetch, user, signOut, isLoading: authLoading } = useAuth();
   const pathname = usePathname();
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +64,7 @@ export function WorkspaceShell({ organizationId, children }: Props) {
       <div className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="min-w-0"><Link href="/workspace" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">All workspaces</Link><div className="mt-1 flex flex-wrap items-center gap-3"><h1 className="truncate text-lg font-semibold tracking-tight">{organization.name}</h1><span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">{organization.role?.replaceAll('_', ' ')}</span></div></div>
-          <Link href="/" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">Public site ↗</Link>
+          <div className="flex items-center gap-4"><Link href="/" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">Public site ↗</Link><button type="button" onClick={() => void signOut()} className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--danger)]">Sign out</button></div>
         </div>
       </div>
       <div className="mx-auto grid max-w-[1480px] gap-0 lg:grid-cols-[230px_minmax(0,1fr)]">
