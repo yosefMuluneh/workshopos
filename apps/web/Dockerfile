@@ -14,7 +14,7 @@ COPY packages/contracts/package.json packages/contracts/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm --filter @workshopos/web build
+RUN pnpm --filter @workshopos/contracts build && pnpm --filter @workshopos/web build
 RUN pnpm install --prod --frozen-lockfile
 RUN chown -R node:node /app
 
