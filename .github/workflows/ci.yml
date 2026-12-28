@@ -197,9 +197,22 @@ jobs:
 
       - name: Build
         run: pnpm build
- 
-      - name: Build production containers
+
+      - name: Build and smoke-test production stack
         run: |
-          docker build -f apps/api/Dockerfile -t workshopos-api:ci .
-          docker build -f apps/worker/Dockerfile -t workshopos-worker:ci .
-          docker build -f apps/web/Dockerfile -t workshopos-web:ci .
+          docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4000/health/live >/dev/null \
+              && curl -fsS http://127.0.0.1:4000/health/ready >/dev/null \
+              && curl -fsS http://127.0.0.1:3000 >/dev/null; then
+              echo "Production API, worker readiness, and web smoke checks passed."
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
+          exit 1
+
+      - name: Tear down production smoke stack
+        if: always()
+        run: docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans
