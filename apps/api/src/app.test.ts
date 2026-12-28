@@ -76,7 +76,7 @@ describe('health endpoints', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       status: 'ready',
-      checks: { database: 'ok', redis: 'ok' },
+      checks: { database: 'ok', redis: 'ok', worker: 'ok' },
     });
   });
 
@@ -91,7 +91,7 @@ describe('health endpoints', () => {
     expect(response.status).toBe(503);
     expect(response.body).toEqual({
       status: 'not_ready',
-      checks: { database: 'unavailable', redis: 'ok' },
+      checks: { database: 'unavailable', redis: 'ok', worker: 'ok' },
     });
   });
 
@@ -106,7 +106,23 @@ describe('health endpoints', () => {
     expect(response.status).toBe(503);
     expect(response.body).toEqual({
       status: 'not_ready',
-      checks: { database: 'ok', redis: 'unavailable' },
+      checks: { database: 'ok', redis: 'unavailable', worker: 'ok' },
+    });
+  });
+
+  it('returns 503 when the background worker heartbeat is stale or unavailable', async () => {
+    const app = createApp({
+      checkDatabase: vi.fn().mockResolvedValue(undefined),
+      checkRedis: vi.fn().mockResolvedValue(undefined),
+      checkWorker: vi.fn().mockRejectedValue(new Error('worker heartbeat is stale')),
+    });
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({
+      status: 'not_ready',
+      checks: { database: 'ok', redis: 'ok', worker: 'unavailable' },
     });
   });
 });
