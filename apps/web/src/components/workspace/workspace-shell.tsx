@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -29,6 +29,7 @@ export function WorkspaceShell({ organizationId, children }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
   const base = '/workspace/' + organizationId;
 
   useEffect(() => {
@@ -82,11 +83,11 @@ export function WorkspaceShell({ organizationId, children }: Props) {
         <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-3 lg:min-h-[calc(100vh-145px)] lg:border-b-0 lg:border-r lg:p-5">
           <div className="mb-2 flex items-center justify-between gap-3 lg:hidden">
             <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Workspace navigation</span>
-            <button type="button" aria-expanded={mobileNavOpen} aria-controls="workspace-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="min-h-10 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--ink)]">
+            <button ref={mobileNavButtonRef} type="button" aria-label={mobileNavOpen ? 'Close workspace navigation' : 'Open workspace navigation'} aria-expanded={mobileNavOpen} aria-controls="workspace-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="min-h-10 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--ink)]">
               {mobileNavOpen ? 'Close menu' : 'Open menu'}
             </button>
           </div>
-          <nav id="workspace-navigation" aria-label="Organization workspace" className={(mobileNavOpen ? 'flex' : 'hidden') + ' flex-col gap-1 lg:flex'}>
+          <nav id="workspace-navigation" aria-label="Organization workspace" onKeyDown={(event) => { if (event.key === 'Escape') { setMobileNavOpen(false); mobileNavButtonRef.current?.focus(); } }} className={(mobileNavOpen ? 'flex' : 'hidden') + ' flex-col gap-1 lg:flex'}>
             {visibleItems.map((item) => {
               const href = base + item.href;
               const active = item.href === '' ? pathname === base : pathname.startsWith(href);
