@@ -200,4 +200,4 @@ jobs:
         run: |
           docker build -f apps/api/Dockerfile -t workshopos-api:ci .
           docker build -f apps/worker/Dockerfile -t workshopos-worker:ci .
-          docker build -f apps/web/Dockerfile -t workshopos-web:ci
+          docker build -f apps/web/Dockerfile -t workshopos-web:ci .
