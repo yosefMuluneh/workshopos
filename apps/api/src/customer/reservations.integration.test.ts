@@ -297,6 +297,16 @@ describe.sequential('reservation engine API integration', () => {
     });
     expect(reservation.status).toBe('CANCELLED');
     expect(reservation.cancelledAt).toBeInstanceOf(Date);
+    const cancellationEvent = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        organizationId,
+        aggregateId: reservation.id,
+        eventType: 'reservation.cancelled',
+      },
+    });
+    expect(cancellationEvent.payload).toMatchObject({
+      reference: reservation.reference,
+    });
   });
 
   it('requires authentication, an idempotency key, and a bounded quantity', async () => {
