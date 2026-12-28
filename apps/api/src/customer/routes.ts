@@ -11,6 +11,7 @@ type Dependencies = {
   authService: AuthService;
   customerService: CustomerExperienceService;
   reservationService?: ReservationService;
+  reservationRateLimiter?: RequestHandler;
 };
 
 function asyncRoute(
@@ -55,6 +56,7 @@ export function createCustomerRouter({
   authService,
   customerService,
   reservationService,
+  reservationRateLimiter,
 }: Dependencies): Router {
   const router = Router();
   router.use(requireAuth(authService));
@@ -82,6 +84,7 @@ export function createCustomerRouter({
   if (reservationService) {
     router.post(
       '/me/reservations',
+      reservationRateLimiter ?? ((_request, _response, next) => next()),
       asyncRoute(async (request, response) => {
         const input = createReservationSchema.safeParse(request.body);
         if (!input.success) {
