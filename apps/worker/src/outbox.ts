@@ -49,6 +49,14 @@ function requiredString(payload: Record<string, unknown>, key: string): string {
   return value;
 }
 
+function assertNotExpired(payload: Record<string, unknown>): void {
+  const expiresAt = requiredString(payload, 'expiresAt');
+  const expiry = new Date(expiresAt);
+  if (Number.isNaN(expiry.getTime()) || expiry.getTime() <= Date.now()) {
+    throw new PermanentDeliveryError('The outbox message expired before it could be delivered.');
+  }
+}
+
 function decryptToken(payload: Record<string, unknown>): string {
   const ciphertext = requiredString(payload, 'tokenCiphertext');
   const nonce = requiredString(payload, 'tokenNonce');
@@ -99,6 +107,7 @@ function buildMessage(event: OutboxEvent): EmailMessage {
   const payload = event.payload as Record<string, unknown>;
 
   if (event.event_type === 'auth.password_reset.requested') {
+    assertNotExpired(payload);
     const token = decryptToken(payload);
     const email = requiredString(payload, 'email');
     const url = env.APP_BASE_URL + '/reset-password?token=' + encodeURIComponent(token);
@@ -106,6 +115,7 @@ function buildMessage(event: OutboxEvent): EmailMessage {
   }
 
   if (event.event_type === 'organization.invitation.created') {
+    assertNotExpired(payload);
     const token = decryptToken(payload);
     const email = requiredString(payload, 'email');
     const organizationName = requiredString(payload, 'organizationName');
@@ -289,14 +299,16 @@ export async function runWorker(): Promise<void> {
         continue;
       }
 
-      for (const event of events) {
-        if (stopping) break;
-        try {
-          await processEvent(event);
-        } catch (error) {
-          await markFailed(event, error);
-        }
-      }
+      await Promise.all(
+        events.map(async (event) => {
+          if (stopping) return;
+          try {
+            await processEvent(event);
+          } catch (error) {
+            await markFailed(event, error);
+          }
+        }),
+      );
     }
   } finally {
     process.removeListener('SIGINT', stop);
