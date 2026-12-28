@@ -235,6 +235,15 @@ export const publicSessionSummarySchema = z.object({
   title: z.string().nullable(),
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime(),
+  capacity: z.number().int().positive(),
+  reservedCount: z.number().int().nonnegative(),
+  bookingOpensAt: z.string().datetime().nullable(),
+  bookingClosesAt: z.string().datetime().nullable(),
+  venue: z.object({
+    name: z.string(),
+    address: z.string().nullable(),
+    timezone: z.string().nullable(),
+  }).nullable(),
 });
 
 export const publicWorkshopCardSchema = z.object({
