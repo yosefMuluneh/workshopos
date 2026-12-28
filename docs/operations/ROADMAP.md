@@ -106,6 +106,24 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Full CI, production builds, and migration validation.
 - [ ] Manual browser verification of customer and organization journeys.
 
+## M12 — Multi-tenant frontend redesign
+
+- [x] Product information architecture and route inventory documented for customer, organization, and platform surfaces.
+- [x] Shared visual tokens and responsive public navigation foundation.
+- [x] Authenticated same-origin API proxy for tenant and platform APIs.
+- [x] Organization membership selector and role-aware workspace shell.
+- [x] Organization dashboard backed by persisted API aggregates.
+- [x] Initial organization workshop, session, venue, reservation, and team data views.
+- [x] Organization settings editor backed by the organization API.
+- [x] Separate platform administration shell and live metrics overview.
+- [x] Searchable platform organization/user directories with reason-required lifecycle actions.
+- [ ] Complete create/edit/publish/archive flows for workshops and sessions.
+- [ ] Invitation creation, revocation, acceptance, and member role management UI.
+- [ ] Reservation detail, cancellation, participant search, and attendance workflows.
+- [ ] Customer discovery, workshop detail, account, and reservation experience redesign.
+- [ ] Component tests, accessibility checks, responsive browser verification, and critical-path E2E coverage.
+- [ ] Full CI and production smoke verification for the completed redesign.
+
 ## Merge gates
 
 Before merge: format check, lint, typecheck, unit tests, relevant integration tests, production builds, migration validation, and manual browser verification where applicable. Never claim a check passed unless it was run and inspected.
