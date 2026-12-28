@@ -69,17 +69,19 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M8 — Organization workspace
 
-- [ ] Organization-scoped reservation and participant APIs with tenant-safe pagination and filtering.
-- [ ] Staff attendance operations with explicit reservation/session state transitions.
-- [ ] Organization dashboard aggregates based on persisted data, not placeholder metrics.
-- [ ] Role-aware authorization for viewing participants and managing attendance.
-- [ ] PostgreSQL integration tests for tenant isolation, role boundaries, and state transitions.
+- [x] Organization-scoped reservation and participant APIs with tenant-safe pagination and filtering.
+- [x] Staff attendance operations with explicit reservation/session state transitions.
+- [x] Organization dashboard aggregates based on persisted data, not placeholder metrics.
+- [x] Role-aware authorization for viewing participants and managing attendance.
+- [x] PostgreSQL integration tests for tenant isolation, role boundaries, and state transitions; formatting, lint, typecheck, and production build pass.
 
 ## M9 — Background processing
 
-- [ ] Transactional outbox dispatcher and BullMQ worker.
-- [ ] Invitation delivery, retry/dead-letter handling.
-- [ ] Notification foundations, including password-reset email delivery.
+- [ ] Transactional outbox writes for reservation, invitation, attendance, and password-reset events.
+- [ ] Safe outbox dispatcher with row locking, deterministic BullMQ job IDs, and crash recovery.
+- [ ] Worker delivery with bounded retries, exponential backoff, and dead-letter state.
+- [ ] Email provider abstraction and secure invitation/password-reset templates.
+- [ ] Integration tests for atomic event writes, duplicate delivery, retry behavior, and worker recovery.
 
 ## M10 — Platform administration
 
