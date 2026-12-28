@@ -37,15 +37,28 @@ describe('health endpoints', () => {
     }
   });
 
-  it('returns a safe 400 response for malformed JSON', async () => {
-    const app = createApp({ checkDatabase: vi.fn() });
-    const response = await request(app)
-      .post('/not-found')
-      .set('Content-Type', 'application/json')
-      .send('{invalid');
+  it('returns a safe 400 response with a request ID for malformed JSON', async () => {
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const app = createApp({ checkDatabase: vi.fn() });
+      const response = await request(app)
+        .post('/not-found')
+        .set('Content-Type', 'application/json')
+        .send('{invalid');
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('INVALID_JSON');
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('INVALID_JSON');
+      expect(response.headers['x-request-id']).toBeTruthy();
+      const entry = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+      expect(entry).toMatchObject({
+        event: 'http.request.completed',
+        method: 'POST',
+        path: '/not-found',
+        statusCode: 400,
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('recognizes duplicate emails from Prisma driver-adapter metadata', () => {
