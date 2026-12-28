@@ -218,6 +218,7 @@ export class PlatformAdminService {
 
   async suspendOrganization(actorUserId: string, organizationId: string, reason: string) {
     return this.db.$transaction(async (tx) => {
+      await this.assertActiveAdmin(tx, actorUserId);
       const current = await tx.organization.findUnique({ where: { id: organizationId } });
       if (!current) {
         throw new AuthError(404, 'ORGANIZATION_NOT_FOUND', 'The organization was not found.');
@@ -247,6 +248,7 @@ export class PlatformAdminService {
 
   async activateOrganization(actorUserId: string, organizationId: string, reason: string) {
     return this.db.$transaction(async (tx) => {
+      await this.assertActiveAdmin(tx, actorUserId);
       const current = await tx.organization.findUnique({ where: { id: organizationId } });
       if (!current) {
         throw new AuthError(404, 'ORGANIZATION_NOT_FOUND', 'The organization was not found.');
@@ -283,6 +285,8 @@ export class PlatformAdminService {
       throw new AuthError(409, 'CANNOT_SUSPEND_SELF', 'A platform administrator cannot suspend their own account.');
     }
     return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(20261228, 10)`;
+      await this.assertActiveAdmin(tx, actorUserId);
       const current = await tx.user.findUnique({
         where: { id: targetUserId },
         include: { platformAdminGrant: true },
@@ -295,7 +299,6 @@ export class PlatformAdminService {
       }
 
       if (current.platformAdminGrant?.status === 'ACTIVE') {
-        await tx.$queryRaw`SELECT id FROM platform_admin_grants WHERE status = 'ACTIVE' ORDER BY id FOR UPDATE`;
         const remainingAdmins = await tx.platformAdminGrant.count({
           where: {
             id: { not: current.platformAdminGrant.id },
@@ -351,6 +354,7 @@ export class PlatformAdminService {
 
   async activateUser(actorUserId: string, targetUserId: string, reason: string) {
     return this.db.$transaction(async (tx) => {
+      await this.assertActiveAdmin(tx, actorUserId);
       const current = await tx.user.findUnique({ where: { id: targetUserId } });
       if (!current) {
         throw new AuthError(404, 'USER_NOT_FOUND', 'The user was not found.');
