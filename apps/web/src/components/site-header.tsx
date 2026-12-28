@@ -12,7 +12,6 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
   const { user, isLoading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   function closeMenu() {
     setMenuOpen(false);
