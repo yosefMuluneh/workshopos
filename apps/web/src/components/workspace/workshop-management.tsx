@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   createWorkshopRequestSchema,
+  organizationCategoryListResponseSchema,
   organizationWorkshopListResponseSchema,
-  publicWorkshopCategoriesResponseSchema,
   workshopSchema,
   type Category,
   type Workshop,
@@ -39,7 +39,7 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
         categoryResponse.json().catch(() => null),
       ]);
       const parsedWorkshops = organizationWorkshopListResponseSchema.safeParse(workshopPayload);
-      const parsedCategories = publicWorkshopCategoriesResponseSchema.safeParse(categoryPayload);
+      const parsedCategories = organizationCategoryListResponseSchema.safeParse(categoryPayload);
       if (!workshopResponse.ok || !parsedWorkshops.success) throw new Error('Workshops could not be loaded.');
       setWorkshops(parsedWorkshops.data.workshops);
       setSessionCounts(Object.fromEntries(parsedWorkshops.data.workshops.map((item) => [item.id, item._count.sessions])));
