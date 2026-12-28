@@ -18,7 +18,7 @@ test.describe('public customer experience', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/');
 
-    const trigger = page.getByRole('button', { name: 'Open navigation menu' });
+    const trigger = page.locator('button[aria-controls="mobile-site-navigation"]');
     const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
     await expect(trigger).toBeVisible();
     await trigger.click();
@@ -35,7 +35,7 @@ test.describe('public customer experience', () => {
     await page.goto('/account');
     await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
     await expect(page.getByLabel('Email address')).toBeVisible();
-    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /continue with google/i })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -99,7 +99,7 @@ test.describe('public customer experience', () => {
     );
     await page.getByLabel('Your name').fill('WorkshopOS Browser Test');
     await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password').fill('WorkshopOS-E2E-2026!');
+    await page.getByLabel('Password', { exact: true }).fill('WorkshopOS-E2E-2026!');
     await page.getByRole('button', { name: 'Create your account' }).click();
     const registration = await registrationPromise;
     expect(registration.status()).toBe(201);
