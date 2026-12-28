@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import { AuthError } from '../auth/errors.js';
+import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
 const CREATE_OPERATION = 'CUSTOMER_RESERVATION_CREATE';
@@ -169,7 +170,7 @@ export class ReservationService {
         if (existing) {
           await tx.idempotencyRecord.update({
             where: { id: existing.id },
-            data: { requestHash: hash, response: null, expiresAt },
+            data: { requestHash: hash, response: Prisma.DbNull, expiresAt },
           });
         } else {
           await tx.idempotencyRecord.create({
