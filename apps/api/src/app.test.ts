@@ -14,6 +14,29 @@ describe('health endpoints', () => {
     expect(response.headers['x-request-id']).toBeTruthy();
   });
 
+  it('writes structured request logs without query-string secrets', async () => {
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const app = createApp({ checkDatabase: vi.fn() });
+      const response = await request(app).get('/missing?token=do-not-log');
+
+      expect(response.status).toBe(404);
+      const entry = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+      expect(entry).toMatchObject({
+        level: 'info',
+        event: 'http.request.completed',
+        method: 'GET',
+        path: '/missing',
+        statusCode: 404,
+      });
+      expect(entry.requestId).toBe(response.headers['x-request-id']);
+      expect(typeof entry.durationMs).toBe('number');
+      expect(JSON.stringify(entry)).not.toContain('do-not-log');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('returns a safe 400 response for malformed JSON', async () => {
     const app = createApp({ checkDatabase: vi.fn() });
     const response = await request(app)
