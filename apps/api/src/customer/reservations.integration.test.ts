@@ -286,4 +286,51 @@ describe.sequential('reservation engine API integration', () => {
     expect(reservation.status).toBe('CANCELLED');
     expect(reservation.cancelledAt).toBeInstanceOf(Date);
   });
+
+  it('requires authentication, an idempotency key, and a bounded quantity', async () => {
+    const unauthenticated = await request(app)
+      .post('/api/v1/me/reservations')
+      .send({ sessionId: randomUUID(), quantity: 1 });
+    expect(unauthenticated.status).toBe(401);
+
+    const customer = await register();
+    const { sessionId } = await createBookableSession(customer.token, 4);
+    const missingKey = await request(app)
+      .post('/api/v1/me/reservations')
+      .set(bearer(customer.token))
+      .send({ sessionId, quantity: 1 });
+    expect(missingKey.status).toBe(400);
+    expect(missingKey.body.error.code).toBe('INVALID_IDEMPOTENCY_KEY');
+
+    const excessiveQuantity = await request(app)
+      .post('/api/v1/me/reservations')
+      .set({ ...bearer(customer.token), 'Idempotency-Key': randomUUID() })
+      .send({ sessionId, quantity: 9 });
+    expect(excessiveQuantity.status).toBe(400);
+    expect(
+      (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount,
+    ).toBe(0);
+  });
+
+  it('rolls back capacity when concurrent requests try to reserve the same session for one customer', async () => {
+    const customer = await register();
+    const { sessionId } = await createBookableSession(customer.token, 5);
+
+    const results = await Promise.all([
+      request(app)
+        .post('/api/v1/me/reservations')
+        .set({ ...bearer(customer.token), 'Idempotency-Key': randomUUID() })
+        .send({ sessionId, quantity: 1 }),
+      request(app)
+        .post('/api/v1/me/reservations')
+        .set({ ...bearer(customer.token), 'Idempotency-Key': randomUUID() })
+        .send({ sessionId, quantity: 1 }),
+    ]);
+
+    expect(results.map(({ status }) => status).sort()).toEqual([201, 409]);
+    const session = await prisma.session.findUniqueOrThrow({ where: { id: sessionId } });
+    expect(session.reservedCount).toBe(1);
+    expect(await prisma.reservation.count({ where: { sessionId, status: 'CONFIRMED' } })).toBe(1);
+  });
+
 });
