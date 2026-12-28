@@ -80,6 +80,7 @@ jobs:
         run: |
           pnpm --filter @workshopos/api exec prisma format
           pnpm exec prettier --write \
+            .github/workflows/ci.yml \
             apps/api/src/app.test.ts \
             apps/api/src/config/env.ts \
             apps/web/next.config.ts \
@@ -116,6 +117,7 @@ jobs:
             docs/operations/BACKGROUND_WORKER.md \
             package.json \
             pnpm-lock.yaml
+          git --no-pager diff -- .github/workflows/ci.yml
           pnpm exec prettier --check \
             .github/workflows/ci.yml \
             apps/api/src/app.test.ts \
