@@ -122,6 +122,142 @@ try {
   assert.equal(await page.getByRole('button', { name: /Google/ }).isDisabled(), true);
   console.log('PASS account sign-in/registration keyboard flow, form labels, and disabled OAuth state');
 
+  const stamp = Date.now();
+  const testEmail = `browser-e2e-${stamp}@example.test`;
+  const registrationResponsePromise = page.waitForResponse(
+    (response) => response.url().endsWith('/api/auth/register') && response.request().method() === 'POST',
+  );
+  await page.getByLabel('Your name').fill('WorkshopOS Browser Test');
+  await page.getByLabel('Email address').fill(testEmail);
+  await page.getByLabel('Password').fill('WorkshopOS-E2E-2026!');
+  await page.getByRole('button', { name: 'Create your account' }).click();
+  const registrationResponse = await registrationResponsePromise;
+  assert.equal(registrationResponse.status(), 201, 'Test account registration must succeed.');
+  const registrationPayload = await registrationResponse.json();
+  assert.ok(registrationPayload.accessToken, 'Registration must return an access token.');
+  const accessToken = registrationPayload.accessToken;
+
+  const organizationResult = await page.evaluate(async (token) => {
+    const response = await fetch('/api/backend/organizations', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Browser E2E Studio',
+        slug: 'browser-e2e-studio',
+        timezone: 'Africa/Addis_Ababa',
+      }),
+    });
+    const payload = await response.json();
+    return { status: response.status, organization: payload.organization };
+  }, accessToken);
+  assert.equal(organizationResult.status, 201, 'The test account must be able to create an organization.');
+  const organization = organizationResult.organization;
+  assert.ok(organization?.id && organization?.slug, 'Organization response must include its ID and slug.');
+
+  await open('/workspace/' + organization.id);
+  await page.getByRole('heading', { name: 'Browser E2E Studio' }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByRole('navigation', { name: 'Organization workspace' }).count(), 1);
+  console.log('PASS authenticated organization workspace and owner navigation');
+
+  const workshopTitle = 'Browser E2E Workshop ' + stamp;
+  await open('/workspace/' + organization.id + '/workshops');
+  await page.getByLabel('Workshop title').fill(workshopTitle);
+  await page.getByRole('button', { name: 'Create draft' }).click();
+  const workshopArticle = page.locator('article').filter({ hasText: workshopTitle });
+  await workshopArticle.waitFor({ state: 'visible' });
+  await workshopArticle.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('status').filter({ hasText: 'Workshop published.' }).waitFor({ state: 'visible' });
+  const workshopList = await page.evaluate(async ({ token, organizationId }) => {
+    const response = await fetch('/api/backend/organizations/' + organizationId + '/workshops', {
+      headers: { authorization: 'Bearer ' + token },
+    });
+    const payload = await response.json();
+    return { status: response.status, workshops: payload.workshops };
+  }, { token: accessToken, organizationId: organization.id });
+  assert.equal(workshopList.status, 200);
+  const workshop = workshopList.workshops.find((item) => item.title === workshopTitle);
+  assert.ok(workshop?.id && workshop?.slug, 'Published workshop must be returned by the organization API.');
+  console.log('PASS workshop creation and publishing through the organization UI');
+
+  await open('/workspace/' + organization.id + '/venues');
+  await page.getByLabel('Venue name').fill('Browser E2E Venue');
+  await page.getByLabel('Timezone').fill('Africa/Addis_Ababa');
+  await page.getByLabel('Address').fill('Test address, Addis Ababa');
+  await page.getByRole('button', { name: 'Add venue' }).click();
+  await page.getByRole('status').filter({ hasText: 'Venue created.' }).waitFor({ state: 'visible' });
+  const venueList = await page.evaluate(async ({ token, organizationId }) => {
+    const response = await fetch('/api/backend/organizations/' + organizationId + '/venues', {
+      headers: { authorization: 'Bearer ' + token },
+    });
+    const payload = await response.json();
+    return { status: response.status, venues: payload.venues };
+  }, { token: accessToken, organizationId: organization.id });
+  assert.equal(venueList.status, 200);
+  const venue = venueList.venues.find((item) => item.name === 'Browser E2E Venue');
+  assert.ok(venue?.id, 'Created venue must be returned by the organization API.');
+  console.log('PASS venue creation through the organization UI');
+
+  await open('/workspace/' + organization.id + '/sessions');
+  const start = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const localDateTime = (date) => {
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  };
+  const sessionTitle = 'Browser E2E Session ' + stamp;
+  await page.getByLabel('Workshop').selectOption(workshop.id);
+  await page.getByLabel('Session title').fill(sessionTitle);
+  await page.getByLabel('Starts at').fill(localDateTime(start));
+  await page.getByLabel('Ends at').fill(localDateTime(end));
+  await page.getByLabel('Capacity').fill('3');
+  await page.getByLabel('Venue').selectOption(venue.id);
+  await page.getByRole('button', { name: 'Create session' }).click();
+  await page.getByText(sessionTitle, { exact: true }).waitFor({ state: 'visible' });
+  const sessionList = await page.evaluate(async ({ token, organizationId }) => {
+    const response = await fetch('/api/backend/organizations/' + organizationId + '/sessions', {
+      headers: { authorization: 'Bearer ' + token },
+    });
+    const payload = await response.json();
+    return { status: response.status, sessions: payload.sessions };
+  }, { token: accessToken, organizationId: organization.id });
+  assert.equal(sessionList.status, 200);
+  const session = sessionList.sessions.find((item) => item.title === sessionTitle);
+  assert.ok(session?.id, 'Created session must be returned by the organization API.');
+  console.log('PASS session scheduling and capacity setup through the organization UI');
+
+  await open('/workshops/' + organization.slug + '/' + workshop.slug);
+  await page.getByRole('heading', { name: workshopTitle }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Reserve place' }).click();
+  await page.getByLabel('Places').selectOption('2');
+  await page.getByRole('button', { name: 'Confirm reservation' }).click();
+  await page.getByText('Reserved', { exact: true }).waitFor({ state: 'visible', timeout: 15_000 });
+  await open('/account/reservations');
+  await page.getByText(workshopTitle, { exact: true }).waitFor({ state: 'visible' });
+  console.log('PASS customer workshop discovery, reservation creation, and reservation history');
+
+  await open('/workspace/' + organization.id + '/sessions/' + session.id + '/participants');
+  await page.getByRole('heading', { name: /Participants/ }).waitFor({ state: 'visible' });
+  await page.getByText(testEmail).waitFor({ state: 'visible' });
+  console.log('PASS organization participant view reflects the customer reservation');
+
+  await open('/workspace/' + organization.id + '/team');
+  const inviteEmail = `teammate-${stamp}@example.test`;
+  await page.getByLabel('Email address').fill(inviteEmail);
+  await page.getByLabel('Organization role').selectOption('STAFF');
+  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await page.getByRole('status').filter({ hasText: 'Invitation created.' }).waitFor({ state: 'visible' });
+  const invitationArticle = page.locator('article').filter({ hasText: inviteEmail });
+  await invitationArticle.waitFor({ state: 'visible' });
+  page.once('dialog', (dialog) => dialog.accept());
+  await invitationArticle.getByRole('button', { name: 'Revoke' }).click();
+  await page.getByRole('status').filter({ hasText: 'Invitation revoked.' }).waitFor({ state: 'visible' });
+  console.log('PASS organization invitation creation and revocation');
+
+  await open('/platform');
+  await page.getByRole('heading', { name: 'Platform access required.' }).waitFor({ state: 'visible', timeout: 15_000 });
+  assert.equal(await page.getByRole('navigation', { name: 'Platform administration' }).count(), 0);
+  console.log('PASS organization owner is denied platform administration controls');
+
   const menuButton = page.locator('button[aria-controls="mobile-site-navigation"]');
   await menuButton.focus();
   await page.keyboard.press('Enter');
