@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import axeModule from '@axe-core/playwright';
+
+const AxeBuilder = axeModule.default ?? axeModule;
 
 test.describe('public customer experience', () => {
   test('renders a usable discovery page and labelled workshop search', async ({ page }) => {
