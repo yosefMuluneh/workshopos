@@ -362,10 +362,13 @@ export class PlatformAdminService {
       if (current.status !== 'SUSPENDED') {
         throw new AuthError(409, 'USER_NOT_SUSPENDED', 'Only suspended users can be activated.');
       }
-      await tx.user.update({
-        where: { id: targetUserId },
+      const changed = await tx.user.updateMany({
+        where: { id: targetUserId, status: 'SUSPENDED' },
         data: { status: 'ACTIVE' },
       });
+      if (changed.count !== 1) {
+        throw new AuthError(409, 'USER_STATE_CHANGED', 'The user state changed. Refresh and retry.');
+      }
       await tx.auditLog.create({
         data: {
           actorUserId,
