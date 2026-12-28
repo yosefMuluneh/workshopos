@@ -106,6 +106,7 @@ services:
     environment:
       NODE_ENV: production
       API_BASE_URL: http://api:4000
+      CORS_ORIGIN: ${CORS_ORIGIN:?Set CORS_ORIGIN in .env.production}
       PORT: 3000
     depends_on:
       api:
