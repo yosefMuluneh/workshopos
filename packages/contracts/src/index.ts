@@ -123,7 +123,9 @@ export const acceptOrganizationInvitationRequestSchema = z.object({
 });
 
 export type OrganizationRole = z.infer<typeof organizationRoleSchema>;
-export type Organization = z.infer<typeof organizationSchema>;\n\nexport const organizationListResponseSchema = z.object({
+export type Organization = z.infer<typeof organizationSchema>;
+
+export const organizationListResponseSchema = z.object({
   organizations: z.array(
     organizationSchema.extend({
       joinedAt: z.string().datetime().optional(),
