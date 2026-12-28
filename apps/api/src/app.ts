@@ -20,6 +20,8 @@ import type { CustomerExperienceService } from './customer/service.js';
 import type { ReservationService } from './customer/reservations.service.js';
 import { createOrganizationWorkspaceRouter } from './workspace/routes.js';
 import type { OrganizationWorkspaceService } from './workspace/service.js';
+import { createPlatformAdminRouter } from './platform-admin/routes.js';
+import type { PlatformAdminService } from './platform-admin/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -33,6 +35,7 @@ type AppDependencies = {
   customerService?: CustomerExperienceService;
   reservationService?: ReservationService;
   workspaceService?: OrganizationWorkspaceService;
+  platformAdminService?: PlatformAdminService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -185,6 +188,13 @@ export function createApp({
         workspaceService,
         rateLimiters: authRateLimiters,
       }),
+    );
+  }
+
+  if (authService && platformAdminService) {
+    app.use(
+      '/api/v1/platform',
+      createPlatformAdminRouter({ authService, platformAdminService, rateLimiters: authRateLimiters }),
     );
   }
 
