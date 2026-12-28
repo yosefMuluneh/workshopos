@@ -26,6 +26,7 @@ import type { PlatformAdminService } from './platform-admin/service.js';
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
   checkRedis?: () => Promise<void>;
+  checkWorker?: () => Promise<void>;
   corsOrigin?: string;
   trustProxyHops?: number;
   authService?: AuthService;
@@ -76,6 +77,7 @@ export function isEmailUniqueConflict(error: unknown): boolean {
 export function createApp({
   checkDatabase,
   checkRedis = async () => undefined,
+  checkWorker = async () => undefined,
   corsOrigin = 'http://localhost:3000',
   trustProxyHops = 0,
   authService,
@@ -120,6 +122,7 @@ export function createApp({
     const checks = {
       database: 'ok' as 'ok' | 'unavailable',
       redis: 'ok' as 'ok' | 'unavailable',
+      worker: 'ok' as 'ok' | 'unavailable',
     };
 
     try {
@@ -134,7 +137,14 @@ export function createApp({
       checks.redis = 'unavailable';
     }
 
-    const ready = checks.database === 'ok' && checks.redis === 'ok';
+    try {
+      await checkWorker();
+    } catch {
+      checks.worker = 'unavailable';
+    }
+
+    const ready =
+      checks.database === 'ok' && checks.redis === 'ok' && checks.worker === 'ok';
     response.status(ready ? 200 : 503).json({
       status: ready ? 'ready' : 'not_ready',
       checks,
