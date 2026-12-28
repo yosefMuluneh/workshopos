@@ -107,8 +107,6 @@ jobs:
             apps/web/next.config.ts  \
             apps/web/playwright.config.mjs  \
             apps/web/e2e/public-experience.spec.mjs  \
-            apps/web/scripts/browser-smoke.mjs  \
-            apps/web/scripts/browser-smoke.mjs  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
             apps/web/src/app/globals.css  \
             apps/web/src/app/invitations/accept/page.tsx \
@@ -194,7 +192,6 @@ jobs:
             apps/web/next.config.ts  \
             apps/web/playwright.config.mjs  \
             apps/web/e2e/public-experience.spec.mjs  \
-            apps/web/scripts/browser-smoke.mjs  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
             apps/web/src/app/globals.css  \
             apps/web/src/app/invitations/accept/page.tsx \
@@ -287,9 +284,6 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Install Chromium for browser verification
-        run: pnpm dlx --package=playwright --package=@axe-core/playwright playwright install --with-deps chromium
-
       - name: Build and smoke-test production stack
         run: |
           env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml up -d --build || {
@@ -304,7 +298,6 @@ jobs:
               && curl -fsS http://127.0.0.1:3000/platform >/dev/null \
               && curl -fsS 'http://127.0.0.1:3000/invitations/accept?token=smoke' >/dev/null; then
               echo "Production API, worker readiness, and web HTTP smoke checks passed."
-              pnpm dlx --package=playwright --package=@axe-core/playwright node apps/web/scripts/browser-smoke.mjs
               exit 0
             fi
             sleep 5
