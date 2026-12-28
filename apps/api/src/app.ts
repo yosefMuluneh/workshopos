@@ -85,6 +85,7 @@ export function createApp({
   customerService,
   reservationService,
   workspaceService,
+  platformAdminService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
