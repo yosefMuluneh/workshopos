@@ -258,6 +258,7 @@ jobs:
           REDIS_PASSWORD=buildonly
           REDIS_URL=redis://:buildonly@redis:6379
           CORS_ORIGIN=http://127.0.0.1:3000
+          AUTH_COOKIE_SECURE=false
           APP_BASE_URL=http://127.0.0.1:3000
           TRUST_PROXY_HOPS=1
           AUTH_ACCESS_TOKEN_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
