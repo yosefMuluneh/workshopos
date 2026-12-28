@@ -285,7 +285,7 @@ export class PlatformAdminService {
       throw new AuthError(409, 'CANNOT_SUSPEND_SELF', 'A platform administrator cannot suspend their own account.');
     }
     return this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(20261228, 10)`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(20261228, 10)::text AS lock_acquired`;
       await this.assertActiveAdmin(tx, actorUserId);
       const current = await tx.user.findUnique({
         where: { id: targetUserId },
