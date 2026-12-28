@@ -1,12 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { z } from 'zod';
 
-import { createVenueRequestSchema, venueSchema, type Venue } from '@workshopos/contracts';
+import { createVenueRequestSchema, organizationVenueListResponseSchema, venueSchema, type Venue } from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
-
-const venuesResponseSchema = z.object({ venues: z.array(venueSchema) });
 
 export function VenueManagement({ organizationId }: { organizationId: string }) {
   const { apiFetch } = useAuth();
@@ -24,7 +21,7 @@ export function VenueManagement({ organizationId }: { organizationId: string }) 
     try {
       const response = await apiFetch('/api/backend/organizations/' + organizationId + '/venues');
       const payload: unknown = await response.json().catch(() => null);
-      const parsed = venuesResponseSchema.safeParse(payload);
+      const parsed = organizationVenueListResponseSchema.safeParse(payload);
       if (!response.ok || !parsed.success) throw new Error('Organization venues could not be loaded.');
       setVenues(parsed.data.venues);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Venues unavailable.'); }
