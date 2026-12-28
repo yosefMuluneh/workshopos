@@ -77,14 +77,14 @@ async function start(): Promise<void> {
   });
 
   const server = app.listen(env.API_PORT, '0.0.0.0', () => {
-    console.info('WorkshopOS API listening on port ' + env.API_PORT);
+    console.info(JSON.stringify({ level: 'info', event: 'api.server.started', port: env.API_PORT }));
   });
 
   async function shutdown(signal: string): Promise<void> {
-    console.info('Received ' + signal + '; shutting down.');
+    console.info(JSON.stringify({ level: 'info', event: 'api.server.shutdown_started', signal }));
     server.close(async (error) => {
       if (error) {
-        console.error('HTTP server shutdown failed', error);
+        console.error(JSON.stringify({ level: 'error', event: 'api.server.shutdown_failed', errorName: error.name }));
         process.exitCode = 1;
       }
       await Promise.all([prisma.$disconnect(), redis.quit()]);
@@ -96,9 +96,11 @@ async function start(): Promise<void> {
 }
 
 void start().catch(async (error: unknown) => {
-  console.error('WorkshopOS API failed to start', {
+  console.error(JSON.stringify({
+    level: 'error',
+    event: 'api.server.start_failed',
     errorName: error instanceof Error ? error.name : 'UnknownError',
-  });
+  }));
   await prisma.$disconnect();
   process.exitCode = 1;
 });
