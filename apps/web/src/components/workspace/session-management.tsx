@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import {
   createSessionRequestSchema,
+  updateSessionRequestSchema,
   organizationSessionListResponseSchema,
   organizationVenueListResponseSchema,
   organizationWorkshopListResponseSchema,
@@ -36,6 +37,12 @@ export function SessionManagement({ organizationId }: { organizationId: string }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editingSession, setEditingSession] = useState<SessionItem | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editStartsAt, setEditStartsAt] = useState('');
+  const [editEndsAt, setEditEndsAt] = useState('');
+  const [editCapacity, setEditCapacity] = useState('12');
+  const [editVenueId, setEditVenueId] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -99,6 +106,65 @@ export function SessionManagement({ organizationId }: { organizationId: string }
     finally { setSaving(false); }
   }
 
+  function toLocalInput(value: string) {
+    const date = new Date(value);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
+  }
+
+  function beginEdit(session: SessionItem) {
+    setEditingSession(session);
+    setEditTitle(session.title ?? '');
+    setEditStartsAt(toLocalInput(session.startsAt));
+    setEditEndsAt(toLocalInput(session.endsAt));
+    setEditCapacity(String(session.capacity));
+    setEditVenueId(session.venueId ?? '');
+    setError(null);
+  }
+
+  async function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingSession) return;
+    const start = new Date(editStartsAt);
+    const end = new Date(editEndsAt);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
+      setError('Enter valid start and end dates.');
+      return;
+    }
+    const parsed = updateSessionRequestSchema.safeParse({
+      title: editTitle || null,
+      startsAt: start.toISOString(),
+      endsAt: end.toISOString(),
+      capacity: Number(editCapacity),
+      venueId: editVenueId || null,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Check the session details.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await apiFetch('/api/backend/organizations/' + organizationId + '/sessions/' + editingSession.id, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      });
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'object' && payload.error !== null && 'message' in payload.error && typeof payload.error.message === 'string' ? payload.error.message : 'Session changes could not be saved.';
+        throw new Error(message);
+      }
+      setEditingSession(null);
+      setNotice('Session changes saved.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Session changes could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function transition(session: SessionItem, action: 'cancel' | 'complete') {
     if (!window.confirm((action === 'cancel' ? 'Cancel' : 'Complete') + ' this session?')) return;
     setError(null);
@@ -118,6 +184,7 @@ export function SessionManagement({ organizationId }: { organizationId: string }
   return <section><header><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">Schedule and capacity</p><h2 className="mt-2 text-3xl font-semibold tracking-[-0.055em]">Sessions</h2><p className="mt-2 text-sm text-[var(--muted)]">Schedule real sessions, assign venues, and manage their lifecycle.</p></header>
     {error ? <p role="alert" className="mt-5 rounded-lg bg-[var(--danger-surface)] p-3 text-sm text-[var(--danger)]">{error}</p> : null}{notice ? <p role="status" className="mt-5 rounded-lg bg-[var(--success-surface)] p-3 text-sm text-[var(--success)]">{notice}</p> : null}
     <form onSubmit={create} className="mt-7 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"><h3 className="font-semibold">Schedule a session</h3><div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-xs font-semibold sm:col-span-2">Workshop<select className={field} value={workshopId} onChange={(event) => setWorkshopId(event.target.value)} required><option value="">Choose a workshop</option>{workshops.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.status.toLowerCase()}</option>)}</select></label><label className="text-xs font-semibold sm:col-span-2">Session title<input className={field} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Optional session name" /></label><label className="text-xs font-semibold">Starts at<input className={field} type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} required /></label><label className="text-xs font-semibold">Ends at<input className={field} type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required /></label><label className="text-xs font-semibold">Capacity<input className={field} type="number" min={1} max={100000} value={capacity} onChange={(event) => setCapacity(event.target.value)} required /></label><label className="text-xs font-semibold">Venue<select className={field} value={venueId} onChange={(event) => setVenueId(event.target.value)}><option value="">No venue assigned</option>{venues.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div><div className="mt-5 flex justify-end"><button type="submit" disabled={saving || !workshopId || !startsAt || !endsAt} className="min-h-11 rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--primary-strong)] disabled:opacity-50">{saving ? 'Creating…' : 'Create session'}</button></div></form>
-    <div className="mt-9"><h3 className="text-lg font-semibold">All sessions</h3>{loading ? <div className="mt-4 h-40 animate-pulse rounded-xl bg-[var(--surface-muted)]" /> : sessions.length === 0 ? <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-12 text-center"><p className="font-semibold">No sessions scheduled.</p><p className="mt-2 text-sm text-[var(--muted)]">Choose a workshop and create its first session above.</p></div> : <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">{sessions.map((session) => <article key={session.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="min-w-0"><p className="text-sm font-semibold">{session.workshop.title}</p><p className="mt-1 text-xs text-[var(--muted)]">{session.title || 'Workshop session'} · {dateTime(session.startsAt, session.venue?.timezone ?? 'UTC')}</p><p className="mt-1 text-xs text-[var(--muted)]">{session.venue?.name ?? 'No venue'} · {session.reservedCount} / {session.capacity} reserved</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold uppercase text-[var(--muted)]">{session.status}</span><Link href={'/workspace/' + organizationId + '/sessions/' + session.id + '/participants'} className="min-h-9 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--primary)]">Participants ↗</Link>{session.status === 'SCHEDULED' ? <><button type="button" onClick={() => void transition(session, 'complete')} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--primary)]">Complete</button><button type="button" onClick={() => void transition(session, 'cancel')} className="min-h-9 rounded-lg border border-[var(--danger-border)] px-3 text-xs font-semibold text-[var(--danger)]">Cancel</button></> : null}</div></article>)}</div>}</div>
+    <div className="mt-9"><h3 className="text-lg font-semibold">All sessions</h3>{loading ? <div className="mt-4 h-40 animate-pulse rounded-xl bg-[var(--surface-muted)]" /> : sessions.length === 0 ? <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-12 text-center"><p className="font-semibold">No sessions scheduled.</p><p className="mt-2 text-sm text-[var(--muted)]">Choose a workshop and create its first session above.</p></div> : <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">{sessions.map((session) => <article key={session.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="min-w-0"><p className="text-sm font-semibold">{session.workshop.title}</p><p className="mt-1 text-xs text-[var(--muted)]">{session.title || 'Workshop session'} · {dateTime(session.startsAt, session.venue?.timezone ?? 'UTC')}</p><p className="mt-1 text-xs text-[var(--muted)]">{session.venue?.name ?? 'No venue'} · {session.reservedCount} / {session.capacity} reserved</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold uppercase text-[var(--muted)]">{session.status}</span><Link href={'/workspace/' + organizationId + '/sessions/' + session.id + '/participants'} className="min-h-9 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--primary)]">Participants ↗</Link><button type="button" onClick={() => beginEdit(session)} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--muted)]">Edit</button>{session.status === 'SCHEDULED' ? <><button type="button" onClick={() => void transition(session, 'complete')} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--primary)]">Complete</button><button type="button" onClick={() => void transition(session, 'cancel')} className="min-h-9 rounded-lg border border-[var(--danger-border)] px-3 text-xs font-semibold text-[var(--danger)]">Cancel</button></> : null}</div></article>)}</div>}</div>
+    {editingSession ? <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4"><form role="dialog" aria-modal="true" aria-labelledby="edit-session-title" onSubmit={saveEdit} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-[var(--surface)] p-6 shadow-2xl"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">Session details</p><h3 id="edit-session-title" className="mt-2 text-xl font-semibold">Edit session</h3></div><button type="button" disabled={saving} onClick={() => setEditingSession(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold">Close</button></div><div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-xs font-semibold sm:col-span-2">Session title<input className={field} value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={180} /></label><label className="text-xs font-semibold">Starts at<input className={field} type="datetime-local" value={editStartsAt} onChange={(event) => setEditStartsAt(event.target.value)} required /></label><label className="text-xs font-semibold">Ends at<input className={field} type="datetime-local" value={editEndsAt} onChange={(event) => setEditEndsAt(event.target.value)} required /></label><label className="text-xs font-semibold">Capacity<input className={field} type="number" min={editingSession.reservedCount || 1} max={100000} value={editCapacity} onChange={(event) => setEditCapacity(event.target.value)} required /></label><label className="text-xs font-semibold">Venue<select className={field} value={editVenueId} onChange={(event) => setEditVenueId(event.target.value)}><option value="">No venue assigned</option>{venues.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div><p className="mt-3 text-[11px] text-[var(--muted)]">Times are entered in your browser’s local timezone and converted to UTC for storage.</p><div className="mt-6 flex justify-end gap-2"><button type="button" disabled={saving} onClick={() => setEditingSession(null)} className="min-h-10 rounded-lg border border-[var(--border)] px-4 text-xs font-semibold">Cancel</button><button type="submit" disabled={saving} className="min-h-10 rounded-lg bg-[var(--primary)] px-4 text-xs font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save changes'}</button></div></form></div> : null}
   </section>;
 }
