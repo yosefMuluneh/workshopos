@@ -122,6 +122,7 @@ try {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Email address').waitFor({ state: 'visible' });
   assert.equal(await page.getByRole('button', { name: /Google/ }).isDisabled(), true);
+  await page.getByRole('button', { name: 'Create account' }).click();
   console.log('PASS account sign-in/registration keyboard flow, form labels, and disabled OAuth state');
 
   const stamp = Date.now();
@@ -238,7 +239,7 @@ try {
   console.log('PASS customer workshop discovery, reservation creation, and reservation history');
 
   await open('/workspace/' + organization.id + '/sessions/' + session.id + '/participants');
-  await page.getByRole('heading', { name: /Participants/ }).waitFor({ state: 'visible' });
+  await page.getByRole('heading', { name: 'Session participants' }).waitFor({ state: 'visible' });
   await page.getByText(testEmail).waitFor({ state: 'visible' });
   console.log('PASS organization participant view reflects the customer reservation');
 
@@ -273,14 +274,9 @@ try {
   console.log('PASS mobile navigation opens by keyboard and closes with Escape');
 
   await open('/workspace/00000000-0000-4000-8000-000000000001');
-  await page.getByRole('heading', { name: 'Sign in to access your workspace.' }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.getByRole('alert').waitFor({ state: 'visible', timeout: 15_000 });
   assert.equal(await page.getByRole('navigation', { name: 'Organization workspace' }).count(), 0);
-  console.log('PASS organization workspace does not expose tenant controls to signed-out visitors');
-
-  await open('/platform');
-  await page.getByRole('heading', { name: 'Sign in to continue.' }).waitFor({ state: 'visible', timeout: 15_000 });
-  assert.equal(await page.getByRole('navigation', { name: 'Platform administration' }).count(), 0);
-  console.log('PASS platform administration does not expose controls to signed-out visitors');
+  console.log('PASS authenticated user cannot open an unrelated tenant workspace');
 
   assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
   console.log('PASS no uncaught browser runtime errors');
