@@ -113,4 +113,4 @@ The organization workspace now includes workshop create/edit/publish/archive, se
 
 Public and organization navigation now have small-screen menu controls. Workshop directory artwork uses varied illustrations rather than repeating the same pottery graphic on every card.
 
-Still required before calling M12 fully complete: browser-level customer and organization journey tests, keyboard/screen-reader review, real narrow-viewport verification, and final CI/production smoke verification. No customer account-settings screen is exposed because the API does not currently support customer profile updates.
+Still required before calling M12 fully complete: browser-level customer and organization journey tests, keyboard/screen-reader review, and real narrow-viewport verification. The final CI run and production-stack smoke checks have passed. No customer account-settings screen is exposed because the API does not currently support customer profile updates.
