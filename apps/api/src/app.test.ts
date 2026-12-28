@@ -131,6 +131,21 @@ describe('health endpoints', () => {
     });
   });
 
+  it('returns 503 when a readiness dependency does not respond before the timeout', async () => {
+    const app = createApp({
+      checkDatabase: () => new Promise<void>(() => undefined),
+      healthCheckTimeoutMs: 10,
+    });
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({
+      status: 'not_ready',
+      checks: { database: 'unavailable', redis: 'ok', worker: 'ok' },
+    });
+  });
+
   it('returns 503 when Redis is unavailable', async () => {
     const app = createApp({
       checkDatabase: vi.fn().mockResolvedValue(undefined),
