@@ -9,6 +9,7 @@ import { PublicExperienceService } from './public/service.js';
 import { CustomerExperienceService } from './customer/service.js';
 import { ReservationService } from './customer/reservations.service.js';
 import { OrganizationWorkspaceService } from './workspace/service.js';
+import { PlatformAdminService } from './platform-admin/service.js';
 import { env } from './config/env.js';
 import { prisma } from './db/client.js';
 
@@ -38,6 +39,7 @@ async function start(): Promise<void> {
   const customerService = new CustomerExperienceService(prisma);
   const reservationService = new ReservationService(prisma);
   const workspaceService = new OrganizationWorkspaceService(prisma);
+  const platformAdminService = new PlatformAdminService(prisma);
 
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
