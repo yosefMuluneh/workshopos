@@ -492,6 +492,110 @@ export type OrganizationWorkspaceDashboardResponse = z.infer<
   typeof organizationWorkspaceDashboardResponseSchema
 >;
 
+export const organizationWorkshopListResponseSchema = z.object({
+  workshops: z.array(
+    workshopSchema.extend({
+      category: z
+        .object({
+          id: z.string().uuid(),
+          name: z.string(),
+          slug: z.string(),
+        })
+        .nullable(),
+      _count: z.object({ sessions: z.number().int().nonnegative() }),
+    }),
+  ),
+});
+
+export const organizationSessionSchema = z.object({
+  id: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  workshopId: z.string().uuid(),
+  venueId: z.string().uuid().nullable(),
+  title: z.string().nullable(),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+  bookingOpensAt: z.string().datetime().nullable(),
+  bookingClosesAt: z.string().datetime().nullable(),
+  capacity: z.number().int().positive(),
+  reservedCount: z.number().int().nonnegative(),
+  status: sessionStatusSchema,
+  workshop: z.object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    status: workshopStatusSchema,
+  }),
+  venue: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    timezone: z.string().nullable(),
+  }).nullable(),
+});
+
+export const organizationSessionListResponseSchema = z.object({
+  sessions: z.array(organizationSessionSchema),
+});
+
+export const organizationVenueListResponseSchema = z.object({
+  venues: z.array(venueSchema),
+});
+
+export const organizationMemberSchema = z.object({
+  id: z.string().uuid(),
+  role: organizationRoleSchema,
+  status: z.string(),
+  createdAt: z.string().datetime(),
+  user: z.object({
+    id: z.string().uuid(),
+    email: z.string().email(),
+    displayName: z.string(),
+  }),
+});
+
+export const organizationMemberListResponseSchema = z.object({
+  members: z.array(organizationMemberSchema),
+});
+
+export const organizationInvitationSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
+  status: z.enum(['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED']),
+  expiresAt: z.string().datetime(),
+  acceptedAt: z.string().datetime().nullable(),
+  createdAt: z.string().datetime(),
+  invitedBy: z.object({
+    id: z.string().uuid(),
+    displayName: z.string(),
+    email: z.string().email(),
+  }),
+});
+
+export const organizationInvitationListResponseSchema = z.object({
+  invitations: z.array(organizationInvitationSchema),
+});
+
+export type OrganizationWorkshopListResponse = z.infer<
+  typeof organizationWorkshopListResponseSchema
+>;
+export type OrganizationSession = z.infer<typeof organizationSessionSchema>;
+export type OrganizationSessionListResponse = z.infer<
+  typeof organizationSessionListResponseSchema
+>;
+export type OrganizationVenueListResponse = z.infer<
+  typeof organizationVenueListResponseSchema
+>;
+export type OrganizationMember = z.infer<typeof organizationMemberSchema>;
+export type OrganizationMemberListResponse = z.infer<
+  typeof organizationMemberListResponseSchema
+>;
+export type OrganizationInvitation = z.infer<typeof organizationInvitationSchema>;
+export type OrganizationInvitationListResponse = z.infer<
+  typeof organizationInvitationListResponseSchema
+>;
+
+
 
 export const platformAdminOrganizationStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']);
 export const platformAdminUserStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
