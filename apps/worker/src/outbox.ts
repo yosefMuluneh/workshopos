@@ -219,9 +219,7 @@ async function claimBatch(client: PoolClient): Promise<OutboxEvent[]> {
   }
 }
 
-export function retryDelaySeconds(attempt: number): number {
-  return Math.min(3_600, 15 * 2 ** Math.max(0, attempt - 1));
-}
+import { retryDelaySeconds } from './retry.js';
 
 async function markDelivered(eventId: string): Promise<void> {
   await pool.query(
