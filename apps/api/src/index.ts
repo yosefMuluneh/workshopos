@@ -44,7 +44,7 @@ async function start(): Promise<void> {
       : undefined,
   );
 
-  const organizationService = new OrganizationService(prisma);
+  const organizationService = new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'));
   const operationsService = new WorkshopOperationsService(prisma);
   const publicExperienceService = new PublicExperienceService(prisma);
   const customerService = new CustomerExperienceService(prisma);
