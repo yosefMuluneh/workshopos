@@ -159,6 +159,7 @@ jobs:
             apps/worker/src/outbox.integration.test.ts \
             apps/worker/src/retry.ts \
             apps/worker/src/retry.test.ts \
+            docs/architecture/SECURITY.md \
             docs/architecture/ORGANIZATION_WORKSPACE.md \
             docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md \
             docs/architecture/RESERVATION_ENGINE.md \
