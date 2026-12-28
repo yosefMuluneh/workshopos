@@ -257,8 +257,8 @@ jobs:
           DATABASE_URL=postgresql://workshopos:buildonly@postgres:5432/workshopos?schema=public
           REDIS_PASSWORD=buildonly
           REDIS_URL=redis://:buildonly@redis:6379
-          CORS_ORIGIN=https://workshopos.example.test
-          APP_BASE_URL=https://workshopos.example.test
+          CORS_ORIGIN=http://127.0.0.1:3000
+          APP_BASE_URL=http://127.0.0.1:3000
           TRUST_PROXY_HOPS=1
           AUTH_ACCESS_TOKEN_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
           AUTH_TOKEN_ENCRYPTION_KEY="ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
