@@ -98,8 +98,6 @@ export function createApp({
   app.set('trust proxy', trustProxyHops);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
-  app.use(express.json({ limit: '1mb' }));
-  app.use(cookieParser());
   app.use((request, response, next) => {
     const suppliedRequestId = request.header('x-request-id');
     const requestId =
@@ -126,6 +124,8 @@ export function createApp({
 
     next();
   });
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   app.get('/', (_request, response) => {
     response.status(200).json({ name: 'WorkshopOS API', status: 'ok' });
