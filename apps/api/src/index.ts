@@ -57,6 +57,7 @@ async function start(): Promise<void> {
     customerService,
     reservationService,
     workspaceService,
+    platformAdminService,
     authRateLimiters: createAuthRateLimiters(redis),
     secureCookies: env.NODE_ENV === 'production',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
