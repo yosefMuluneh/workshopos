@@ -7,6 +7,7 @@ import { OrganizationService } from './organizations/service.js';
 import { WorkshopOperationsService } from './operations/service.js';
 import { PublicExperienceService } from './public/service.js';
 import { CustomerExperienceService } from './customer/service.js';
+import { ReservationService } from './customer/reservations.service.js';
 import { env } from './config/env.js';
 import { prisma } from './db/client.js';
 
@@ -46,6 +47,7 @@ async function start(): Promise<void> {
   const operationsService = new WorkshopOperationsService(prisma);
   const publicExperienceService = new PublicExperienceService(prisma);
   const customerService = new CustomerExperienceService(prisma);
+  const reservationService = new ReservationService(prisma);
 
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
@@ -61,6 +63,7 @@ async function start(): Promise<void> {
     operationsService,
     publicExperienceService,
     customerService,
+    reservationService,
     authRateLimiters: createAuthRateLimiters(redis),
     secureCookies: env.NODE_ENV === 'production',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
