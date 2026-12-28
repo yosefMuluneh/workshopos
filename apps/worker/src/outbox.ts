@@ -1,10 +1,10 @@
 import { createDecipheriv } from 'node:crypto';
 
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
 import { env } from './config/env.js';
 
-type OutboxEvent = {
+type OutboxEvent = QueryResultRow & {
   id: string;
   event_type: string;
   aggregate_id: string;
