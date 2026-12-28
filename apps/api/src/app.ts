@@ -17,6 +17,7 @@ import { createPublicRouter } from './public/routes.js';
 import type { PublicExperienceService } from './public/service.js';
 import { createCustomerRouter } from './customer/routes.js';
 import type { CustomerExperienceService } from './customer/service.js';
+import type { ReservationService } from './customer/reservations.service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -28,6 +29,7 @@ type AppDependencies = {
   operationsService?: WorkshopOperationsService;
   publicExperienceService?: PublicExperienceService;
   customerService?: CustomerExperienceService;
+  reservationService?: ReservationService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -75,6 +77,7 @@ export function createApp({
   operationsService,
   publicExperienceService,
   customerService,
+  reservationService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
@@ -158,8 +161,11 @@ export function createApp({
     );
   }
 
-  if (authService && customerService) {
-    app.use('/api/v1', createCustomerRouter({ authService, customerService }));
+  if (authService && customerService && reservationService) {
+    app.use(
+      '/api/v1',
+      createCustomerRouter({ authService, customerService, reservationService }),
+    );
   }
 
   if (authService && operationsService) {
