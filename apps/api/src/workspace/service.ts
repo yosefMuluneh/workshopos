@@ -2,11 +2,7 @@ import { AuthError } from '../auth/errors.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
 export type WorkspaceReservationStatus =
-  | 'CONFIRMED'
-  | 'CANCELLED'
-  | 'ATTENDED'
-  | 'NO_SHOW'
-  | 'EXPIRED';
+  'CONFIRMED' | 'CANCELLED' | 'ATTENDED' | 'NO_SHOW' | 'EXPIRED';
 
 export type WorkspaceReservationListInput = {
   page: number;
@@ -22,12 +18,7 @@ export type AttendanceStatus = 'ATTENDED' | 'NO_SHOW';
 
 type OrganizationRole = 'OWNER' | 'ADMIN' | 'WORKSHOP_MANAGER' | 'STAFF';
 
-const canReadWorkspace = new Set<OrganizationRole>([
-  'OWNER',
-  'ADMIN',
-  'WORKSHOP_MANAGER',
-  'STAFF',
-]);
+const canReadWorkspace = new Set<OrganizationRole>(['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF']);
 const canManageReservations = new Set<OrganizationRole>(['OWNER', 'ADMIN', 'WORKSHOP_MANAGER']);
 const canManageAttendance = new Set<OrganizationRole>([
   'OWNER',
@@ -360,7 +351,9 @@ export class OrganizationWorkspaceService {
           AND reserved_count >= ${current.quantity}
       `;
       if (released !== 1) {
-        throw new Error('Reservation capacity invariant violated during organization cancellation.');
+        throw new Error(
+          'Reservation capacity invariant violated during organization cancellation.',
+        );
       }
 
       await tx.auditLog.create({
