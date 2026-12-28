@@ -34,7 +34,8 @@ export function ReservationAction({ sessionId }: { sessionId: string }) {
         const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'object' && payload.error !== null && 'message' in payload.error && typeof payload.error.message === 'string' ? payload.error.message : 'This reservation could not be completed. The session may no longer be available.';
         throw new Error(message);
       }
-      setReference(parsed.data.reservation.reference);\n      idempotencyKey.current = null;
+      setReference(parsed.data.reservation.reference);
+      idempotencyKey.current = null;
       setOpen(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Reservation could not be completed.');
