@@ -2,23 +2,15 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
-  categorySchema,
   createWorkshopRequestSchema,
+  organizationWorkshopListResponseSchema,
+  publicWorkshopCategoriesResponseSchema,
   workshopSchema,
   type Category,
   type Workshop,
 } from '@workshopos/contracts';
-import { z } from 'zod';
 
 import { useAuth } from '@/components/auth-provider';
-
-const workshopListSchema = z.object({
-  workshops: z.array(workshopSchema.extend({
-    category: categorySchema.nullable(),
-    _count: z.object({ sessions: z.number().int().nonnegative() }),
-  })),
-});
-const categoryListSchema = z.object({ categories: z.array(categorySchema) });
 
 export function WorkshopManagement({ organizationId }: { organizationId: string }) {
   const { apiFetch } = useAuth();
@@ -46,8 +38,8 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
         workshopResponse.json().catch(() => null),
         categoryResponse.json().catch(() => null),
       ]);
-      const parsedWorkshops = workshopListSchema.safeParse(workshopPayload);
-      const parsedCategories = categoryListSchema.safeParse(categoryPayload);
+      const parsedWorkshops = organizationWorkshopListResponseSchema.safeParse(workshopPayload);
+      const parsedCategories = publicWorkshopCategoriesResponseSchema.safeParse(categoryPayload);
       if (!workshopResponse.ok || !parsedWorkshops.success) throw new Error('Workshops could not be loaded.');
       setWorkshops(parsedWorkshops.data.workshops);
       setSessionCounts(Object.fromEntries(parsedWorkshops.data.workshops.map((item) => [item.id, item._count.sessions])));
