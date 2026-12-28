@@ -149,7 +149,9 @@ export class ReservationService {
       return await this.db.$transaction(async (tx) => {
         const now = new Date();
         const existing = await tx.idempotencyRecord.findUnique({
-          where: { userId_operation_key: { userId, operation: CREATE_OPERATION, key: idempotencyKey } },
+          where: {
+            userId_operation_key: { userId, operation: CREATE_OPERATION, key: idempotencyKey },
+          },
         });
 
         if (existing && existing.expiresAt > now) {
