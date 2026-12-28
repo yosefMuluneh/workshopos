@@ -75,6 +75,10 @@ export function SessionManagement({ organizationId }: { organizationId: string }
     setNotice(null);
     const start = new Date(startsAt);
     const end = new Date(endsAt);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
+      setError('Enter valid start and end dates.');
+      return;
+    }
     const parsed = createSessionRequestSchema.safeParse({
       workshopId,
       venueId: venueId || null,
@@ -83,8 +87,8 @@ export function SessionManagement({ organizationId }: { organizationId: string }
       endsAt: end.toISOString(),
       capacity: Number(capacity),
     });
-    if (!parsed.success || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
-      setError(parsed.success ? 'Enter valid start and end dates.' : parsed.error.issues[0]?.message ?? 'Check the session details.');
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Check the session details.');
       return;
     }
     setSaving(true);
