@@ -133,7 +133,8 @@ export const organizationListResponseSchema = z.object({
   ),
 });
 
-export type OrganizationListResponse = z.infer<typeof organizationListResponseSchema>;\n
+export type OrganizationListResponse = z.infer<typeof organizationListResponseSchema>;
+
 export const organizationWorkspaceDashboardResponseSchema = z.object({
   dashboard: z.object({
     generatedAt: z.string().datetime(),
