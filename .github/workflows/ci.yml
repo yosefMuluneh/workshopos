@@ -283,7 +283,7 @@ jobs:
         run: pnpm build
 
       - name: Install Chromium for browser verification
-        run: pnpm dlx --package=playwright playwright install --with-deps chromium
+        run: pnpm dlx --package=playwright --package=@axe-core/playwright playwright install --with-deps chromium
 
       - name: Build and smoke-test production stack
         run: |
@@ -299,7 +299,7 @@ jobs:
               && curl -fsS http://127.0.0.1:3000/platform >/dev/null \
               && curl -fsS 'http://127.0.0.1:3000/invitations/accept?token=smoke' >/dev/null; then
               echo "Production API, worker readiness, and web HTTP smoke checks passed."
-              pnpm dlx --package=playwright node apps/web/scripts/browser-smoke.mjs
+              pnpm dlx --package=playwright --package=@axe-core/playwright node apps/web/scripts/browser-smoke.mjs
               exit 0
             fi
             sleep 5
