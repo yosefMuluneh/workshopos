@@ -47,7 +47,14 @@ export function OrganizationSelector() {
   }
 
   if (!user) {
-    return <section className="mx-auto max-w-3xl px-5 py-20 text-center"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">Organization workspace</p><h1 className="mt-4 text-4xl font-semibold tracking-tight">Sign in to continue.</h1><p className="mt-3 text-sm text-[var(--muted)]">Your organization tools are available to active team members.</p><Link className="mt-7 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white" href="/account">Sign in</Link></section>;
+    return (
+      <main className="mx-auto max-w-3xl px-5 py-20 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">Organization workspace</p>
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight">Sign in to continue.</h1>
+        <p className="mt-3 text-sm text-[var(--muted)]">Your organization tools are available to active team members.</p>
+        <Link className="mt-7 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white" href="/account">Sign in</Link>
+      </main>
+    );
   }
 
   return (
