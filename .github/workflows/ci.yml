@@ -120,6 +120,38 @@ jobs:
             docs/operations/BACKGROUND_WORKER.md \
             package.json \
             pnpm-lock.yaml
+            apps/web/src/app/api/backend/[...path]/route.ts \
+            apps/web/src/app/platform/layout.tsx \
+            apps/web/src/app/platform/page.tsx \
+            apps/web/src/app/platform/organizations/page.tsx \
+            apps/web/src/app/platform/users/page.tsx \
+            apps/web/src/app/workspace/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/layout.tsx \
+            apps/web/src/app/workspace/[organizationId]/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/workshops/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/sessions/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/venues/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/reservations/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/team/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/settings/page.tsx \
+            apps/web/src/app/globals.css \
+            apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx \
+            apps/web/src/components/platform/platform-directory.tsx \
+            apps/web/src/components/platform/platform-overview.tsx \
+            apps/web/src/components/platform/platform-shell.tsx \
+            apps/web/src/components/reservation-action.tsx \
+            apps/web/src/components/site-header.tsx \
+            apps/web/src/components/workspace/organization-selector.tsx \
+            apps/web/src/components/workspace/organization-settings.tsx \
+            apps/web/src/components/workspace/reservation-management.tsx \
+            apps/web/src/components/workspace/session-management.tsx \
+            apps/web/src/components/workspace/team-management.tsx \
+            apps/web/src/components/workspace/venue-management.tsx \
+            apps/web/src/components/workspace/workshop-management.tsx \
+            apps/web/src/components/workspace/workspace-collection-page.tsx \
+            apps/web/src/components/workspace/workspace-dashboard.tsx \
+            apps/web/src/components/workspace/workspace-shell.tsx \
+            docs/product/M12_FRONTEND_REDESIGN.md \
           git --no-pager diff -- .github/workflows/ci.yml
           pnpm exec prettier --check \
             .github/dependabot.yml \
@@ -166,7 +198,39 @@ jobs:
             docs/operations/ROADMAP.md \
             docs/operations/BACKGROUND_WORKER.md \
             packages/contracts/src/index.ts \
-            package.json \
+            package.json \ \
+            apps/web/src/app/api/backend/[...path]/route.ts \
+            apps/web/src/app/platform/layout.tsx \
+            apps/web/src/app/platform/page.tsx \
+            apps/web/src/app/platform/organizations/page.tsx \
+            apps/web/src/app/platform/users/page.tsx \
+            apps/web/src/app/workspace/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/layout.tsx \
+            apps/web/src/app/workspace/[organizationId]/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/workshops/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/sessions/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/venues/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/reservations/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/team/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/settings/page.tsx \
+            apps/web/src/app/globals.css \
+            apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx \
+            apps/web/src/components/platform/platform-directory.tsx \
+            apps/web/src/components/platform/platform-overview.tsx \
+            apps/web/src/components/platform/platform-shell.tsx \
+            apps/web/src/components/reservation-action.tsx \
+            apps/web/src/components/site-header.tsx \
+            apps/web/src/components/workspace/organization-selector.tsx \
+            apps/web/src/components/workspace/organization-settings.tsx \
+            apps/web/src/components/workspace/reservation-management.tsx \
+            apps/web/src/components/workspace/session-management.tsx \
+            apps/web/src/components/workspace/team-management.tsx \
+            apps/web/src/components/workspace/venue-management.tsx \
+            apps/web/src/components/workspace/workshop-management.tsx \
+            apps/web/src/components/workspace/workspace-collection-page.tsx \
+            apps/web/src/components/workspace/workspace-dashboard.tsx \
+            apps/web/src/components/workspace/workspace-shell.tsx \
+            docs/product/M12_FRONTEND_REDESIGN.md
             pnpm-lock.yaml
       - name: Validate production Compose configuration
         run: |
