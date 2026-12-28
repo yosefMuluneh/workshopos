@@ -1,0 +1,105 @@
+'use client';
+
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { z } from 'zod';
+
+import { useAuth } from '@/components/auth-provider';
+
+const reservationSchema = z.object({
+  id: z.string().uuid(),
+  reference: z.string(),
+  quantity: z.number().int(),
+  status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']),
+  createdAt: z.string(),
+  cancelledAt: z.string().nullable(),
+  user: z.object({ id: z.string().uuid(), displayName: z.string(), email: z.string().email() }),
+  session: z.object({
+    id: z.string().uuid(),
+    title: z.string().nullable(),
+    startsAt: z.string(),
+    endsAt: z.string(),
+    status: z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']),
+    workshop: z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }),
+    venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
+  }),
+});
+const listSchema = z.object({
+  reservations: z.array(reservationSchema),
+  pagination: z.object({ page: z.number(), pageSize: z.number(), total: z.number(), totalPages: z.number() }),
+});
+type Reservation = z.infer<typeof reservationSchema>;
+type Status = 'ALL' | Reservation['status'];
+
+function dateLabel(value: string, timezone: string | null) {
+  try { return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone || 'UTC' }).format(new Date(value)); }
+  catch { return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value)) + ' UTC'; }
+}
+
+export function ReservationManagement({ organizationId }: { organizationId: string }) {
+  const { apiFetch } = useAuth();
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [status, setStatus] = useState<Status>('ALL');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({ page: String(page), pageSize: '25' });
+      if (status !== 'ALL') params.set('status', status);
+      if (query) params.set('search', query);
+      const response = await apiFetch('/api/backend/organizations/' + organizationId + '/workspace/reservations?' + params.toString());
+      const payload: unknown = await response.json().catch(() => null);
+      const parsed = listSchema.safeParse(payload);
+      if (!response.ok || !parsed.success) throw new Error(response.status === 403 ? 'Your role does not allow reservation access.' : 'Reservations could not be loaded.');
+      setReservations(parsed.data.reservations);
+      setTotal(parsed.data.pagination.total);
+      setTotalPages(parsed.data.pagination.totalPages);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Reservation data is unavailable.'); }
+    finally { setLoading(false); }
+  }, [apiFetch, organizationId, page, query, status]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPage(1);
+    setQuery(search.trim());
+  }
+
+  async function mutate(reservation: Reservation, action: 'cancel' | 'ATTENDED' | 'NO_SHOW') {
+    const prompt = action === 'cancel' ? 'Cancel reservation ' + reservation.reference + '?' : 'Record attendance as ' + action.replace('_', ' ').toLowerCase() + ' for ' + reservation.user.displayName + '?';
+    if (!window.confirm(prompt)) return;
+    setBusyId(reservation.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = action === 'cancel'
+        ? await apiFetch('/api/backend/organizations/' + organizationId + '/workspace/reservations/' + reservation.id + '/cancel', { method: 'POST' })
+        : await apiFetch('/api/backend/organizations/' + organizationId + '/workspace/reservations/' + reservation.id + '/attendance', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status: action }) });
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'object' && payload.error !== null && 'message' in payload.error && typeof payload.error.message === 'string' ? payload.error.message : 'Reservation could not be updated.';
+        throw new Error(message);
+      }
+      setNotice(action === 'cancel' ? 'Reservation cancelled and capacity released.' : 'Attendance recorded.');
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Reservation could not be updated.'); }
+    finally { setBusyId(null); }
+  }
+
+  return <section><header><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">Customer activity</p><h2 className="mt-2 text-3xl font-semibold tracking-[-0.055em]">Reservations</h2><p className="mt-2 text-sm text-[var(--muted)]">Search bookings, cancel eligible reservations, and record attendance.</p></header>
+    <form onSubmit={submitSearch} className="mt-7 flex flex-wrap gap-2"><label className="sr-only" htmlFor="reservation-search">Search participants</label><input id="reservation-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or email" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm outline-none focus:border-[var(--primary)] sm:max-w-sm" /><label className="sr-only" htmlFor="reservation-status">Filter by status</label><select id="reservation-status" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value as Status); }} className="min-h-11 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"><option value="ALL">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="CANCELLED">Cancelled</option><option value="ATTENDED">Attended</option><option value="NO_SHOW">No-show</option><option value="EXPIRED">Expired</option></select><button type="submit" className="min-h-11 rounded-lg bg-[var(--primary)] px-4 text-xs font-semibold text-white">Search</button></form>
+    {error ? <p role="alert" className="mt-4 rounded-lg bg-[var(--danger-surface)] p-3 text-sm text-[var(--danger)]">{error}</p> : null}{notice ? <p role="status" className="mt-4 rounded-lg bg-[var(--success-surface)] p-3 text-sm text-[var(--success)]">{notice}</p> : null}
+    {loading ? <div className="mt-6 h-56 animate-pulse rounded-xl bg-[var(--surface-muted)]" /> : reservations.length === 0 ? <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-14 text-center"><h3 className="font-semibold">No reservations found</h3><p className="mt-2 text-sm text-[var(--muted)]">Try another search or status filter.</p></div> : <div className="mt-6 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">{reservations.map((reservation) => <article key={reservation.id} className="px-5 py-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-semibold">{reservation.user.displayName}</h3><p className="mt-1 text-xs text-[var(--muted)]">{reservation.user.email} · Ref {reservation.reference} · {reservation.quantity} {reservation.quantity === 1 ? 'place' : 'places'}</p><p className="mt-3 text-sm font-semibold">{reservation.session.workshop.title}</p><p className="mt-1 text-xs text-[var(--muted)]">{reservation.session.title || 'Workshop session'} · {dateLabel(reservation.session.startsAt, reservation.session.venue?.timezone ?? null)}</p></div><span className="rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold uppercase text-[var(--muted)]">{reservation.status.replaceAll('_', ' ')}</span></div><div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[var(--border)] pt-3">{reservation.status === 'CONFIRMED' ? <button type="button" disabled={busyId === reservation.id} onClick={() => void mutate(reservation, 'cancel')} className="min-h-9 rounded-lg border border-[var(--danger-border)] px-3 text-xs font-semibold text-[var(--danger)] disabled:opacity-50">Cancel reservation</button> : null}{reservation.status === 'CONFIRMED' && reservation.session.status !== 'CANCELLED' ? <><button type="button" disabled={busyId === reservation.id} onClick={() => void mutate(reservation, 'ATTENDED')} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--primary)] disabled:opacity-50">Mark attended</button><button type="button" disabled={busyId === reservation.id} onClick={() => void mutate(reservation, 'NO_SHOW')} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--muted)] disabled:opacity-50">Mark no-show</button></> : null}</div></article>)}</div>}
+    <div className="mt-4 flex items-center justify-between"><span className="text-xs text-[var(--muted)]">{total.toLocaleString()} reservations · Page {page}{totalPages ? ' of ' + totalPages : ''}</span><div className="flex gap-2"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold disabled:opacity-40">Previous</button><button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((value) => value + 1)} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold disabled:opacity-40">Next</button></div></div>
+  </section>;
+}
