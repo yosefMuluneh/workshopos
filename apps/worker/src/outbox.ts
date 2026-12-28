@@ -1,0 +1,310 @@
+import { createDecipheriv } from 'node:crypto';
+
+import { Pool, type PoolClient } from 'pg';
+
+import { env } from './config/env.js';
+
+type OutboxEvent = {
+  id: string;
+  event_type: string;
+  aggregate_id: string;
+  payload: unknown;
+  attempts: number;
+};
+
+type EmailMessage = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+export class PermanentDeliveryError extends Error {}
+
+const pool = new Pool({
+  connectionString: env.DATABASE_URL,
+  max: 5,
+  application_name: 'workshopos-outbox-worker',
+});
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character]!;
+  });
+}
+
+function requiredString(payload: Record<string, unknown>, key: string): string {
+  const value = payload[key];
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new PermanentDeliveryError('Outbox event is missing required field: ' + key);
+  }
+  return value;
+}
+
+function decryptToken(payload: Record<string, unknown>): string {
+  const ciphertext = requiredString(payload, 'tokenCiphertext');
+  const nonce = requiredString(payload, 'tokenNonce');
+  const tag = requiredString(payload, 'tokenTag');
+  try {
+    const decipher = createDecipheriv(
+      'aes-256-gcm',
+      Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+      Buffer.from(nonce, 'base64url'),
+    );
+    decipher.setAuthTag(Buffer.from(tag, 'base64url'));
+    return Buffer.concat([
+      decipher.update(Buffer.from(ciphertext, 'base64url')),
+      decipher.final(),
+    ]).toString('utf8');
+  } catch {
+    throw new PermanentDeliveryError('Outbox token payload could not be decrypted.');
+  }
+}
+
+function emailTemplate(title: string, intro: string, actionLabel: string, url: string): EmailMessage {
+  const safeTitle = escapeHtml(title);
+  const safeIntro = escapeHtml(intro);
+  const safeLabel = escapeHtml(actionLabel);
+  const safeUrl = escapeHtml(url);
+  return {
+    to: '',
+    subject: title,
+    text: intro + '\n\n' + actionLabel + ': ' + url,
+    html:
+      '<div style="font-family:Arial,sans-serif;max-width:560px;margin:32px auto;color:#17211b">' +
+      '<h1 style="font-size:24px">' +
+      safeTitle +
+      '</h1><p style="line-height:1.6">' +
+      safeIntro +
+      '</p><p><a href="' +
+      safeUrl +
+      '" style="display:inline-block;padding:12px 18px;background:#18794e;color:#fff;text-decoration:none;border-radius:8px">' +
+      safeLabel +
+      '</a></p><p style="color:#66736b;font-size:12px">If you did not expect this message, you can ignore it.</p></div>',
+  };
+}
+
+function buildMessage(event: OutboxEvent): EmailMessage {
+  if (!event.payload || typeof event.payload !== 'object' || Array.isArray(event.payload)) {
+    throw new PermanentDeliveryError('Outbox event payload must be an object.');
+  }
+  const payload = event.payload as Record<string, unknown>;
+
+  if (event.event_type === 'auth.password_reset.requested') {
+    const token = decryptToken(payload);
+    const email = requiredString(payload, 'email');
+    const url = env.APP_BASE_URL + '/reset-password?token=' + encodeURIComponent(token);
+    return { ...emailTemplate('Reset your WorkshopOS password', 'A password reset was requested for your account. This link expires soon.', 'Reset password', url), to: email };
+  }
+
+  if (event.event_type === 'organization.invitation.created') {
+    const token = decryptToken(payload);
+    const email = requiredString(payload, 'email');
+    const organizationName = requiredString(payload, 'organizationName');
+    const role = requiredString(payload, 'role');
+    const url = env.APP_BASE_URL + '/invitations/accept?token=' + encodeURIComponent(token);
+    return {
+      ...emailTemplate(
+        'You are invited to ' + organizationName,
+        'You have been invited to join ' + organizationName + ' as ' + role + '. The invitation expires on ' + requiredString(payload, 'expiresAt') + '.',
+        'Review invitation',
+        url,
+      ),
+      to: email,
+    };
+  }
+
+  if (
+    event.event_type === 'reservation.created' ||
+    event.event_type === 'reservation.cancelled' ||
+    event.event_type === 'reservation.attendance_recorded'
+  ) {
+    const email = requiredString(payload, 'email');
+    const reference = requiredString(payload, 'reference');
+    const workshopTitle = requiredString(payload, 'workshopTitle');
+    const organizationName = requiredString(payload, 'organizationName');
+    const startsAt = requiredString(payload, 'startsAt');
+    const status = typeof payload.status === 'string' ? payload.status : '';
+    const isCreated = event.event_type === 'reservation.created';
+    const isAttendance = event.event_type === 'reservation.attendance_recorded';
+    const title = isCreated
+      ? 'Reservation confirmed'
+      : isAttendance
+        ? 'Workshop attendance updated'
+        : 'Reservation cancelled';
+    const intro = isCreated
+      ? 'Your reservation for ' + workshopTitle + ' with ' + organizationName + ' is confirmed. Reference: ' + reference + '. Session starts: ' + startsAt + '.'
+      : isAttendance
+        ? 'Your attendance for ' + workshopTitle + ' has been recorded as ' + status + '. Reference: ' + reference + '.'
+        : 'Your reservation for ' + workshopTitle + ' has been cancelled. Reference: ' + reference + '.';
+    const message = emailTemplate(title, intro, 'View my reservations', env.APP_BASE_URL + '/account/reservations');
+    return { ...message, to: email };
+  }
+
+  throw new PermanentDeliveryError('Unsupported outbox event type: ' + event.event_type);
+}
+
+async function sendEmail(event: OutboxEvent, message: EmailMessage): Promise<void> {
+  if (env.EMAIL_PROVIDER === 'console') {
+    console.info('[WORKSHOPOS EMAIL - DEVELOPMENT ONLY]', {
+      eventId: event.id,
+      to: message.to,
+      subject: message.subject,
+      text: message.text,
+    });
+    return;
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + env.EMAIL_API_KEY,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': 'workshopos-outbox-' + event.id,
+    },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: [message.to],
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    const responseBody = (await response.text()).slice(0, 500);
+    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+      throw new PermanentDeliveryError('Email provider rejected the message (' + response.status + '): ' + responseBody);
+    }
+    throw new Error('Email provider request failed (' + response.status + '): ' + responseBody);
+  }
+}
+
+async function claimBatch(client: PoolClient): Promise<OutboxEvent[]> {
+  await client.query('BEGIN');
+  try {
+    const result = await client.query<OutboxEvent>(
+      `WITH candidates AS (
+        SELECT id
+        FROM outbox_events
+        WHERE published_at IS NULL
+          AND failed_at IS NULL
+          AND available_at <= CURRENT_TIMESTAMP
+          AND (locked_at IS NULL OR locked_at < CURRENT_TIMESTAMP - INTERVAL '5 minutes')
+        ORDER BY occurred_at, id
+        FOR UPDATE SKIP LOCKED
+        LIMIT $1
+      )
+      UPDATE outbox_events AS event
+      SET locked_at = CURRENT_TIMESTAMP,
+          attempts = event.attempts + 1
+      FROM candidates
+      WHERE event.id = candidates.id
+      RETURNING event.id, event.event_type, event.aggregate_id, event.payload, event.attempts`,
+      [env.WORKER_BATCH_SIZE],
+    );
+    await client.query('COMMIT');
+    return result.rows;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  }
+}
+
+export function retryDelaySeconds(attempt: number): number {
+  return Math.min(3_600, 15 * 2 ** Math.max(0, attempt - 1));
+}
+
+async function markDelivered(eventId: string): Promise<void> {
+  await pool.query(
+    `UPDATE outbox_events
+     SET published_at = CURRENT_TIMESTAMP, locked_at = NULL, last_error = NULL
+     WHERE id = $1 AND published_at IS NULL`,
+    [eventId],
+  );
+}
+
+async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
+  const message = (error instanceof Error ? error.message : 'Unknown delivery error').slice(0, 4_000);
+  const permanent = error instanceof PermanentDeliveryError;
+  const exhausted = event.attempts >= env.WORKER_MAX_ATTEMPTS;
+  if (permanent || exhausted) {
+    await pool.query(
+      `UPDATE outbox_events
+       SET failed_at = CURRENT_TIMESTAMP, locked_at = NULL, last_error = $2
+       WHERE id = $1 AND published_at IS NULL`,
+      [event.id, message],
+    );
+    console.error('Outbox event moved to failed state.', { eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message });
+    return;
+  }
+  await pool.query(
+    `UPDATE outbox_events
+     SET available_at = CURRENT_TIMESTAMP + ($2 * INTERVAL '1 second'),
+         locked_at = NULL,
+         last_error = $3
+     WHERE id = $1 AND published_at IS NULL`,
+    [event.id, retryDelaySeconds(event.attempts), message],
+  );
+  console.warn('Outbox event delivery will be retried.', { eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message });
+}
+
+async function processEvent(event: OutboxEvent): Promise<void> {
+  const message = buildMessage(event);
+  await sendEmail(event, message);
+  await markDelivered(event.id);
+}
+
+export async function runWorker(): Promise<void> {
+  console.info('WorkshopOS outbox worker started.', {
+    provider: env.EMAIL_PROVIDER,
+    pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
+    batchSize: env.WORKER_BATCH_SIZE,
+  });
+
+  let stopping = false;
+  const stop = () => {
+    stopping = true;
+  };
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+
+  try {
+    while (!stopping) {
+      const client = await pool.connect();
+      let events: OutboxEvent[];
+      try {
+        events = await claimBatch(client);
+      } finally {
+        client.release();
+      }
+
+      if (events.length === 0) {
+        await new Promise((resolve) => setTimeout(resolve, env.WORKER_POLL_INTERVAL_MS));
+        continue;
+      }
+
+      for (const event of events) {
+        if (stopping) break;
+        try {
+          await processEvent(event);
+        } catch (error) {
+          await markFailed(event, error);
+        }
+      }
+    }
+  } finally {
+    process.removeListener('SIGINT', stop);
+    process.removeListener('SIGTERM', stop);
+    await pool.end();
+    console.info('WorkshopOS outbox worker stopped.');
+  }
+}
