@@ -10,7 +10,7 @@ import type { ReservationService } from './reservations.service.js';
 type Dependencies = {
   authService: AuthService;
   customerService: CustomerExperienceService;
-  reservationService: ReservationService;
+  reservationService?: ReservationService;
 };
 
 function asyncRoute(
@@ -79,7 +79,8 @@ export function createCustomerRouter({
     }),
   );
 
-  router.post(
+  if (reservationService) {
+    router.post(
     '/me/reservations',
     asyncRoute(async (request, response) => {
       const input = createReservationSchema.safeParse(request.body);
@@ -107,7 +108,7 @@ export function createCustomerRouter({
     }),
   );
 
-  router.post(
+    router.post(
     '/me/reservations/:reservationId/cancel',
     asyncRoute(async (request, response) => {
       const parsedId = reservationIdSchema.safeParse(request.params.reservationId);
@@ -121,6 +122,7 @@ export function createCustomerRouter({
       response.status(200).json({ reservation });
     }),
   );
+  }
 
   return router;
 }
