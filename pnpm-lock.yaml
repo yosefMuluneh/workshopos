@@ -288,6 +288,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@workshopos/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       next:
         specifier: ^16.5.3
         version: 16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

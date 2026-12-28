@@ -1,0 +1,106 @@
+import Link from 'next/link';
+
+import type { PublicWorkshopCard } from '@workshopos/contracts';
+
+import { cn } from '@/lib/cn';
+
+type WorkshopCardProps = {
+  workshop: PublicWorkshopCard;
+  className?: string;
+  index?: number;
+};
+
+const dateFormatter = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function WorkshopArtwork({ index = 0 }: { index?: number }) {
+  const variations = [
+    { background: '#e8e5d9', clay: '#b76f4d', accent: '#d9b58b' },
+    { background: '#dce6dc', clay: '#567a61', accent: '#b8cba9' },
+    { background: '#e9e0d6', clay: '#8b6654', accent: '#d5b89a' },
+  ];
+  const palette = variations[index % variations.length];
+
+  return (
+    <div
+      className="relative isolate flex h-[190px] items-center justify-center overflow-hidden rounded-[18px] sm:h-[210px]"
+      style={{ backgroundColor: palette.background }}
+      aria-hidden="true"
+    >
+      <span className="absolute -right-8 -top-14 size-48 rounded-full border border-black/10" />
+      <span className="absolute -bottom-24 -left-10 size-64 rounded-full border border-black/10" />
+      <span className="absolute left-6 top-6 font-mono text-[10px] tracking-[0.16em] text-black/45">
+        FIELD NOTE / {String(index + 1).padStart(2, '0')}
+      </span>
+      <svg viewBox="0 0 320 190" className="relative z-10 h-full w-full" fill="none">
+        <ellipse cx="160" cy="157" rx="88" ry="11" fill="#1f2923" opacity=".10" />
+        <path
+          d="M130 55 C130 75 111 88 112 119 C113 143 130 153 160 153 C190 153 207 143 208 119 C209 88 190 75 190 55 C176 62 144 62 130 55Z"
+          fill={palette.clay}
+        />
+        <path d="M130 55 C144 62 176 62 190 55 L186 68 C171 75 149 75 134 68Z" fill={palette.accent} />
+        <path d="M132 91 C147 99 173 99 188 91" stroke="#fff7e9" strokeWidth="3" strokeLinecap="round" opacity=".65" />
+        <path d="M126 119 C146 130 174 130 194 119" stroke="#fff7e9" strokeWidth="2" strokeLinecap="round" opacity=".45" />
+        <path d="M111 157 H209" stroke="#1f2923" strokeWidth="1.5" opacity=".35" />
+        <circle cx="225" cy="58" r="15" fill={palette.accent} />
+        <path d="M75 132 C83 118 91 110 101 104" stroke="#526e59" strokeWidth="3" strokeLinecap="round" />
+        <path d="M88 119 C79 110 78 101 82 94 C92 98 96 106 88 119Z" fill="#718b70" />
+        <path d="M95 111 C96 99 104 93 113 92 C113 103 107 110 95 111Z" fill="#8da087" />
+      </svg>
+      <span className="absolute bottom-5 right-5 rounded-full border border-black/10 bg-white/45 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#35463a] backdrop-blur-sm">
+        Learn by doing
+      </span>
+    </div>
+  );
+}
+
+export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardProps) {
+  const nextSession = workshop.upcomingSessions[0];
+  const dateLabel = nextSession
+    ? dateFormatter.format(new Date(nextSession.startsAt)) + ' · UTC'
+    : 'Dates to be announced';
+  const href =
+    '/workshops/' +
+    encodeURIComponent(workshop.organization.slug) +
+    '/' +
+    encodeURIComponent(workshop.slug);
+
+  return (
+    <Link
+      className={cn(
+        'group flex min-w-0 flex-col rounded-[22px] border border-[var(--line)] bg-[var(--white)] p-3 transition duration-300 hover:-translate-y-1 hover:border-[#b6c5b7] hover:shadow-[0_22px_55px_rgba(32,41,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)]',
+        className,
+      )}
+      href={href}
+      aria-label={'Explore ' + workshop.title}
+    >
+      <WorkshopArtwork index={index} />
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--muted)]">
+            {workshop.organization.name}
+          </span>
+          <span className="rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
+            {workshop.category?.name ?? 'Workshop'}
+          </span>
+        </div>
+        <h3 className="mt-4 text-[23px] font-semibold leading-[1.12] tracking-[-0.055em] text-[var(--ink)] transition-colors group-hover:text-[var(--green)] sm:text-[25px]">
+          {workshop.title}
+        </h3>
+        <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-[var(--muted)]">
+          {workshop.summary || 'Explore the workshop details and upcoming sessions.'}
+        </p>
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+          <span className="min-w-0 truncate text-[11px] text-[#70796f]">{dateLabel}</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--green)] text-base text-white transition group-hover:rotate-45 group-hover:bg-[var(--green-dark)]" aria-hidden="true">
+            ↗
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}

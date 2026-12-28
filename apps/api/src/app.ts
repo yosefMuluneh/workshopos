@@ -13,6 +13,10 @@ import { createOrganizationRouter } from './organizations/routes.js';
 import type { OrganizationService } from './organizations/service.js';
 import { createOperationsRouter } from './operations/routes.js';
 import type { WorkshopOperationsService } from './operations/service.js';
+import { createPublicRouter } from './public/routes.js';
+import type { PublicExperienceService } from './public/service.js';
+import { createCustomerRouter } from './customer/routes.js';
+import type { CustomerExperienceService } from './customer/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
@@ -22,6 +26,8 @@ type AppDependencies = {
   authService?: AuthService;
   organizationService?: OrganizationService;
   operationsService?: WorkshopOperationsService;
+  publicExperienceService?: PublicExperienceService;
+  customerService?: CustomerExperienceService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
@@ -67,6 +73,8 @@ export function createApp({
   authService,
   organizationService,
   operationsService,
+  publicExperienceService,
+  customerService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
@@ -122,6 +130,10 @@ export function createApp({
     });
   });
 
+  if (publicExperienceService) {
+    app.use('/api/v1', createPublicRouter(publicExperienceService));
+  }
+
   if (authService) {
     app.use(
       '/api/v1/auth',
@@ -144,6 +156,10 @@ export function createApp({
         rateLimiters: authRateLimiters,
       }),
     );
+  }
+
+  if (authService && customerService) {
+    app.use('/api/v1', createCustomerRouter({ authService, customerService }));
   }
 
   if (authService && operationsService) {
