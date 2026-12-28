@@ -612,10 +612,50 @@ export class WorkshopOperationsService {
           'Only scheduled sessions can be cancelled.',
         );
 
+      const reservationsToCancel = await tx.reservation.findMany({
+        where: { sessionId, organizationId, status: 'CONFIRMED' },
+        select: {
+          id: true,
+          reference: true,
+          user: { select: { email: true } },
+          session: {
+            select: {
+              startsAt: true,
+              workshop: {
+                select: {
+                  title: true,
+                  organization: { select: { name: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+      const cancelledAt = new Date();
       const cancelledReservations = await tx.reservation.updateMany({
         where: { sessionId, organizationId, status: 'CONFIRMED' },
-        data: { status: 'CANCELLED', cancelledAt: new Date() },
+        data: { status: 'CANCELLED', cancelledAt },
       });
+      if (cancelledReservations.count !== reservationsToCancel.length) {
+        throw new Error('Session reservation cancellation count changed while holding the session lock.');
+      }
+      if (reservationsToCancel.length > 0) {
+        await tx.outboxEvent.createMany({
+          data: reservationsToCancel.map((reservation) => ({
+            organizationId,
+            eventType: 'reservation.cancelled',
+            aggregateType: 'RESERVATION',
+            aggregateId: reservation.id,
+            payload: {
+              email: reservation.user.email,
+              reference: reservation.reference,
+              workshopTitle: reservation.session.workshop.title,
+              organizationName: reservation.session.workshop.organization.name,
+              startsAt: reservation.session.startsAt.toISOString(),
+            },
+          })),
+        });
+      }
 
       const changed = await tx.session.updateMany({
         where: {
