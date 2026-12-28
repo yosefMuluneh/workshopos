@@ -1,0 +1,84 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import { organizationSchema, type Organization } from '@workshopos/contracts';
+import { useAuth } from '@/components/auth-provider';
+
+type Props = { organizationId: string; children: ReactNode };
+type NavigationItem = { label: string; href: string; roles: string[] };
+
+const items: NavigationItem[] = [
+  { label: 'Overview', href: '', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF'] },
+  { label: 'Workshops', href: '/workshops', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER'] },
+  { label: 'Sessions', href: '/sessions', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF'] },
+  { label: 'Reservations', href: '/reservations', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF'] },
+  { label: 'Venues', href: '/venues', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER'] },
+  { label: 'Team', href: '/team', roles: ['OWNER', 'ADMIN'] },
+  { label: 'Settings', href: '/settings', roles: ['OWNER', 'ADMIN'] },
+];
+
+export function WorkspaceShell({ organizationId, children }: Props) {
+  const { apiFetch, user, isLoading: authLoading } = useAuth();
+  const pathname = usePathname();
+  const [organization, setOrganization] = useState<Organization | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const base = '/workspace/' + organizationId;
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    void apiFetch('/api/backend/organizations/' + organizationId)
+      .then(async (response) => {
+        const payload: unknown = await response.json().catch(() => null);
+        const candidate = typeof payload === 'object' && payload !== null && 'organization' in payload
+          ? payload.organization
+          : null;
+        const parsed = organizationSchema.safeParse(candidate);
+        if (!response.ok || !parsed.success) {
+          throw new Error(response.status === 403 ? 'You do not have permission to access this workspace.' : 'This organization workspace could not be loaded.');
+        }
+        if (active) setOrganization(parsed.data);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : 'Workspace unavailable.');
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [apiFetch, authLoading, organizationId, user]);
+
+  if (authLoading || loading) return <div className="mx-auto max-w-7xl px-5 py-12"><div className="h-7 w-64 animate-pulse rounded bg-[var(--surface-muted)]" /><div className="mt-8 h-96 animate-pulse rounded-2xl bg-[var(--surface)]" /></div>;
+  if (!user) return <main className="mx-auto max-w-3xl px-5 py-20 text-center"><h1 className="text-3xl font-semibold">Sign in to access your workspace.</h1><Link className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white" href="/account">Sign in</Link></main>;
+  if (error || !organization) return <main className="mx-auto max-w-3xl px-5 py-20"><div role="alert" className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-6 text-sm text-[var(--danger)]">{error ?? 'Organization not found.'}</div><Link href="/workspace" className="mt-5 inline-flex text-sm font-semibold text-[var(--primary)]">← Choose another workspace</Link></main>;
+
+  const visibleItems = items.filter((item) => item.roles.includes(organization.role ?? 'STAFF'));
+  return (
+    <div className="min-h-[calc(100vh-72px)] bg-[var(--canvas)]">
+      <div className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div className="min-w-0"><Link href="/workspace" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">All workspaces</Link><div className="mt-1 flex flex-wrap items-center gap-3"><h1 className="truncate text-lg font-semibold tracking-tight">{organization.name}</h1><span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">{organization.role?.replaceAll('_', ' ')}</span></div></div>
+          <Link href="/" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">Public site ↗</Link>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-[1480px] gap-0 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-3 lg:min-h-[calc(100vh-145px)] lg:border-b-0 lg:border-r lg:p-5">
+          <nav aria-label="Organization workspace" className="flex gap-1 overflow-x-auto lg:flex-col">
+            {visibleItems.map((item) => {
+              const href = base + item.href;
+              const active = item.href === '' ? pathname === base : pathname.startsWith(href);
+              return <Link key={item.label} href={href} aria-current={active ? 'page' : undefined} className={'shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (active ? 'bg-[var(--nav-active)] text-[var(--primary)]' : 'text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]')}>{item.label}</Link>;
+            })}
+          </nav>
+        </aside>
+        <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+      </div>
+    </div>
+  );
+}
