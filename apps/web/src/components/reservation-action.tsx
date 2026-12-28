@@ -12,7 +12,8 @@ export function ReservationAction({ sessionId }: { sessionId: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [reference, setReference] = useState<string | null>(null);\n  const idempotencyKey = useRef<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+  const idempotencyKey = useRef<string | null>(null);
 
   async function reserve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
