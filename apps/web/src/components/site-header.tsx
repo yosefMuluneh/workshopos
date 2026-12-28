@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { useAuth } from '@/components/auth-provider';
@@ -11,6 +11,7 @@ type SiteHeaderProps = { className?: string };
 export function SiteHeader({ className }: SiteHeaderProps = {}) {
   const { user, isLoading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   function closeMenu() {
     setMenuOpen(false);
@@ -32,7 +33,9 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
 
         <div className="flex shrink-0 items-center gap-2">
           <button
+            ref={menuButtonRef}
             type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--ink)] sm:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-site-navigation"
@@ -49,7 +52,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
         </div>
       </div>
 
-      <nav id="mobile-site-navigation" hidden={!menuOpen} onKeyDown={(event) => { if (event.key === 'Escape') closeMenu(); }} className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:hidden" aria-label="Mobile navigation">
+      <nav id="mobile-site-navigation" hidden={!menuOpen} onKeyDown={(event) => { if (event.key === 'Escape') { closeMenu(); menuButtonRef.current?.focus(); } }} className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:hidden" aria-label="Mobile navigation">
           <div className="mx-auto grid max-w-[1480px] gap-1">
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/#discover">Explore workshops</Link>
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account/reservations">My reservations</Link> : null}
