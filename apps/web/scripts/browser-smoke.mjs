@@ -1,3 +1,5 @@
+/* global process, URL, window, document, getComputedStyle, console */
+
 import assert from 'node:assert/strict';
 import { existsSync, realpathSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
