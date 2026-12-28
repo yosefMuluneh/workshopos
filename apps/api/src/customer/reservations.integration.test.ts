@@ -146,7 +146,7 @@ describe.sequential('reservation engine API integration', () => {
       },
     });
     expect(confirmationEvent.payload).toMatchObject({
-      email: owner.email,
+      email: (await prisma.user.findUniqueOrThrow({ where: { id: owner.userId }, select: { email: true } })).email,
       reference: first.body.reservation.reference,
       quantity: 2,
     });
