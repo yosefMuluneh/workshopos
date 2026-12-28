@@ -26,7 +26,12 @@ export function WorkspaceShell({ organizationId, children }: Props) {
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const base = '/workspace/' + organizationId;
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -69,7 +74,13 @@ export function WorkspaceShell({ organizationId, children }: Props) {
       </div>
       <div className="mx-auto grid max-w-[1480px] gap-0 lg:grid-cols-[230px_minmax(0,1fr)]">
         <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-3 lg:min-h-[calc(100vh-145px)] lg:border-b-0 lg:border-r lg:p-5">
-          <nav aria-label="Organization workspace" className="flex gap-1 overflow-x-auto lg:flex-col">
+          <div className="mb-2 flex items-center justify-between gap-3 lg:hidden">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Workspace navigation</span>
+            <button type="button" aria-expanded={mobileNavOpen} aria-controls="workspace-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="min-h-10 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--ink)]">
+              {mobileNavOpen ? 'Close menu' : 'Open menu'}
+            </button>
+          </div>
+          <nav id="workspace-navigation" aria-label="Organization workspace" className={(mobileNavOpen ? 'flex' : 'hidden') + ' flex-col gap-1 lg:flex'}>
             {visibleItems.map((item) => {
               const href = base + item.href;
               const active = item.href === '' ? pathname === base : pathname.startsWith(href);
