@@ -49,8 +49,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
         </div>
       </div>
 
-      {menuOpen ? (
-        <nav id="mobile-site-navigation" className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:hidden" aria-label="Mobile navigation">
+      <nav id="mobile-site-navigation" hidden={!menuOpen} onKeyDown={(event) => { if (event.key === 'Escape') closeMenu(); }} className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:hidden" aria-label="Mobile navigation">
           <div className="mx-auto grid max-w-[1480px] gap-1">
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/#discover">Explore workshops</Link>
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account/reservations">My reservations</Link> : null}
@@ -58,7 +57,6 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account">{user ? 'Account settings' : 'Sign in or create account'}</Link>
           </div>
         </nav>
-      ) : null}
     </header>
   );
 }
