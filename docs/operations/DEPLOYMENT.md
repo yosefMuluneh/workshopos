@@ -88,6 +88,8 @@ docker compose --env-file .env.production -f docker-compose.production.yml ps
 docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200 api worker migrate
 ```
 
+API and worker application logs are newline-delimited JSON. API request-completion entries include the request ID, method, path (without query string), status code, and duration. Worker entries include event IDs and delivery state, but intentionally omit recipient addresses, message content, tokens, and raw provider response bodies. Keep log access restricted and apply retention appropriate to operational metadata; do not add request headers, cookies, authorization values, or bodies to log pipelines.
+
 Configure the host reverse proxy to forward the public HTTPS origin to `127.0.0.1:3000`. Keep TLS termination and redirects at the trusted proxy. The API is available on loopback at `127.0.0.1:4000` for operational access; do not expose PostgreSQL or Redis.
 
 Verify:
