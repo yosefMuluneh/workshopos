@@ -22,8 +22,8 @@ function WorkshopArtwork({ index = 0 }: { index?: number }) {
     { background: '#e8e5d9', clay: '#b76f4d', accent: '#d9b58b' },
     { background: '#dce6dc', clay: '#567a61', accent: '#b8cba9' },
     { background: '#e9e0d6', clay: '#8b6654', accent: '#d5b89a' },
-  ];
-  const palette = variations[index % variations.length];
+  ] as const;
+  const palette = variations[index % variations.length] ?? variations[0];
 
   return (
     <div
