@@ -170,7 +170,9 @@ describe.sequential('organization workspace API integration', () => {
       .get('/api/v1/organizations/' + organizationId + '/workspace/dashboard')
       .set(bearer(owner.token));
     expect(dashboard.status).toBe(200);
-    expect(() => organizationWorkspaceDashboardResponseSchema.parse(dashboard.body.dashboard)).not.toThrow();
+    expect(() =>
+      organizationWorkspaceDashboardResponseSchema.parse(dashboard.body.dashboard),
+    ).not.toThrow();
     expect(dashboard.body.dashboard.summary.workshops.PUBLISHED).toBe(1);
     expect(dashboard.body.dashboard.summary.sessions.upcoming).toBe(1);
     expect(dashboard.body.dashboard.summary.reservations.CONFIRMED).toBe(1);
@@ -196,15 +198,12 @@ describe.sequential('organization workspace API integration', () => {
 
     const reservationId = created.body.reservation.id as string;
     const detail = await request(app)
-      .get(
-        '/api/v1/organizations/' +
-          organizationId +
-          '/workspace/reservations/' +
-          reservationId,
-      )
+      .get('/api/v1/organizations/' + organizationId + '/workspace/reservations/' + reservationId)
       .set(bearer(owner.token));
     expect(detail.status).toBe(200);
-    expect(() => organizationWorkspaceReservationSchema.parse(detail.body.reservation)).not.toThrow();
+    expect(() =>
+      organizationWorkspaceReservationSchema.parse(detail.body.reservation),
+    ).not.toThrow();
     expect(detail.body.reservation.id).toBe(reservationId);
 
     const participants = await request(app)
@@ -217,7 +216,9 @@ describe.sequential('organization workspace API integration', () => {
       )
       .set(bearer(owner.token));
     expect(participants.status).toBe(200);
-    expect(() => organizationWorkspaceReservationListResponseSchema.parse(participants.body)).not.toThrow();
+    expect(() =>
+      organizationWorkspaceReservationListResponseSchema.parse(participants.body),
+    ).not.toThrow();
     expect(participants.body.reservations).toHaveLength(1);
     expect(participants.body.reservations[0].quantity).toBe(2);
   });
@@ -279,7 +280,9 @@ describe.sequential('organization workspace API integration', () => {
       .set(bearer(manager.token));
     expect(managerCancel.status).toBe(200);
     expect(managerCancel.body.reservation.status).toBe('CANCELLED');
-    expect((await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount).toBe(0);
+    expect(
+      (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount,
+    ).toBe(0);
 
     const nextReservation = await createReservation(owner.token, sessionId, 1);
     expect(nextReservation.status).toBe(201);
@@ -319,7 +322,9 @@ describe.sequential('organization workspace API integration', () => {
       .send({ status: 'ATTENDED' });
     expect(attendance.status).toBe(200);
     expect(attendance.body.reservation.status).toBe('ATTENDED');
-    expect((await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount).toBe(1);
+    expect(
+      (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount,
+    ).toBe(1);
 
     const repeatedAttendance = await request(app)
       .patch(
