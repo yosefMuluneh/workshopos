@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
 import Link from 'next/link';
 
 import {
@@ -8,6 +9,8 @@ import {
   type OrganizationWorkspaceDashboardResponse,
 } from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
+
+const dashboardEnvelopeSchema = z.object({ dashboard: organizationWorkspaceDashboardResponseSchema });
 
 function formatDate(value: string, timezone: string) {
   try {
@@ -32,7 +35,7 @@ export function WorkspaceDashboard({ organizationId }: { organizationId: string 
     void apiFetch('/api/backend/organizations/' + organizationId + '/workspace/dashboard')
       .then(async (response) => {
         const payload: unknown = await response.json().catch(() => null);
-        const parsed = organizationWorkspaceDashboardResponseSchema.safeParse(payload);
+        const parsed = dashboardEnvelopeSchema.safeParse(payload);
         if (!response.ok || !parsed.success) {
           throw new Error(response.status === 403 ? 'Your role does not allow access to this dashboard.' : 'Dashboard data is temporarily unavailable.');
         }
