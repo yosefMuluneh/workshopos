@@ -10,12 +10,24 @@ type WorkshopCardProps = {
   index?: number;
 };
 
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+function formatCardSessionDate(value: string, timezone: string | null) {
+  const date = new Date(value);
+  try {
+    return new Intl.DateTimeFormat('en', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: timezone ?? 'UTC',
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date);
+  }
+}
 
 function WorkshopArtwork({ index = 0 }: { index?: number }) {
   const variations = [
@@ -81,7 +93,9 @@ function WorkshopArtwork({ index = 0 }: { index?: number }) {
 export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardProps) {
   const nextSession = workshop.upcomingSessions[0];
   const dateLabel = nextSession
-    ? dateFormatter.format(new Date(nextSession.startsAt)) + ' · UTC'
+    ? formatCardSessionDate(nextSession.startsAt, nextSession.venue?.timezone ?? null) +
+      ' · ' +
+      (nextSession.venue?.timezone ?? 'UTC')
     : 'Dates to be announced';
   const href =
     '/workshops/' +
@@ -115,7 +129,14 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
           {workshop.summary || 'Explore the workshop details and upcoming sessions.'}
         </p>
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
-          <span className="min-w-0 truncate text-[11px] text-[#70796f]">{dateLabel}</span>
+          <span className="min-w-0 truncate text-[11px] text-[#70796f]">
+            {nextSession?.venue ? nextSession.venue.name + ' · ' : ''}{dateLabel}
+          </span>
+          {nextSession ? (
+            <span className="shrink-0 text-[10px] font-semibold text-[var(--green)]">
+              {Math.max(0, nextSession.capacity - nextSession.reservedCount)} left
+            </span>
+          ) : null}
           <span
             className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--green)] text-base text-white transition group-hover:rotate-45 group-hover:bg-[var(--green-dark)]"
             aria-hidden="true"
