@@ -93,7 +93,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await open('/');
-  const menuButton = page.getByRole('button', { name: 'Menu' });
+  const menuButton = page.locator('button[aria-controls="mobile-site-navigation"]');
   await menuButton.focus();
   await page.keyboard.press('Enter');
   assert.equal(await menuButton.getAttribute('aria-expanded'), 'true');
