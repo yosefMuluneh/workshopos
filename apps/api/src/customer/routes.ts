@@ -23,7 +23,7 @@ function asyncRoute(
 
 function requireAuth(authService: AuthService): RequestHandler {
   return asyncRoute(async (request, response, next) => {
-    const match = request.header('authorization')?.match(/^Bearer\\s+(.+)$/i);
+    const match = request.header('authorization')?.match(/^Bearer\s+(.+)$/i);
     if (!match) {
       response
         .status(401)
@@ -49,7 +49,7 @@ const createReservationSchema = z.object({
   quantity: z.number().int().min(1).max(8),
 });
 const reservationIdSchema = z.string().uuid();
-const idempotencyKeySchema = z.string().regex(/^[\\x21-\\x7E]{1,128}$/);
+const idempotencyKeySchema = z.string().regex(/^[\x21-\x7E]{1,128}$/);
 
 export function createCustomerRouter({
   authService,
