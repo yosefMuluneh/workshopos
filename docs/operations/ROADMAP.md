@@ -122,7 +122,7 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Reservation detail, cancellation, participant search, and attendance workflows.
 - [x] Customer discovery, workshop detail, account, and reservation experience redesign.
 - [ ] Component tests, accessibility checks, responsive browser verification, and critical-path E2E coverage.
-- [ ] Full CI and production smoke verification for the completed redesign.
+- [x] Full CI and production smoke verification for the completed redesign.
 
 ## Merge gates
 
