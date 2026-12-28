@@ -93,6 +93,8 @@ jobs:
             apps/api/src/customer/routes.ts  \
             apps/api/src/index.ts  \
             apps/api/src/operations/service.ts  \
+            apps/api/src/public/public.integration.test.ts  \
+            apps/api/src/public/service.ts  \
             apps/api/src/organizations/organizations.integration.test.ts  \
             apps/api/src/organizations/service.ts  \
             apps/api/src/platform-admin/grant-cli.ts  \
@@ -138,6 +140,7 @@ jobs:
             apps/web/src/components/workspace/workspace-dashboard.tsx  \
             apps/web/src/components/workspace/workspace-shell.tsx  \
             apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
             apps/worker/package.json  \
             apps/worker/src/config/env.ts  \
             apps/worker/src/index.ts  \
@@ -173,6 +176,8 @@ jobs:
             apps/api/src/customer/routes.ts  \
             apps/api/src/index.ts  \
             apps/api/src/operations/service.ts  \
+            apps/api/src/public/public.integration.test.ts  \
+            apps/api/src/public/service.ts  \
             apps/api/src/organizations/organizations.integration.test.ts  \
             apps/api/src/organizations/service.ts  \
             apps/api/src/platform-admin/grant-cli.ts  \
@@ -217,6 +222,7 @@ jobs:
             apps/web/src/components/workspace/workspace-collection-page.tsx  \
             apps/web/src/components/workspace/workspace-dashboard.tsx  \
             apps/web/src/components/workspace/workspace-shell.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
             apps/web/src/components/workshop-card.tsx  \
             apps/worker/package.json  \
             apps/worker/src/config/env.ts  \
