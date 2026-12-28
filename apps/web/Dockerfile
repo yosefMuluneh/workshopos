@@ -23,4 +23,4 @@ ENV PORT=3000
 EXPOSE 3000
 USER node
 
-CMD ["pnpm", "--filter", "@workshopos/web", "start"]
+CMD ["node", "apps/web/scripts/next.mjs", "start", "--hostname", "0.0.0.0"]
