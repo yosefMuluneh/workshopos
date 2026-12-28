@@ -22,6 +22,7 @@ FROM build AS migrate
 CMD ["pnpm", "--filter", "@workshopos/api", "db:deploy"]
 
 FROM build AS runtime
+ENV DATABASE_URL=
 RUN pnpm install --prod --frozen-lockfile
 RUN chown -R node:node /app
 
