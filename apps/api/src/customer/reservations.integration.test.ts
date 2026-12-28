@@ -128,7 +128,7 @@ describe.sequential('reservation engine API integration', () => {
     await prisma.$disconnect();
   });
 
-  it('creates a reservation atomically and replays an idempotent request without double allocation', async () => {
+  it('creates a reservation and replays idempotently without double allocation', async () => {
     const owner = await register();
     const { sessionId } = await createBookableSession(owner.token, 5);
     const key = randomUUID();
@@ -312,7 +312,7 @@ describe.sequential('reservation engine API integration', () => {
     ).toBe(0);
   });
 
-  it('rolls back capacity when concurrent requests try to reserve the same session for one customer', async () => {
+  it('rolls back capacity for concurrent same-customer requests', async () => {
     const customer = await register();
     const { sessionId } = await createBookableSession(customer.token, 5);
 
