@@ -24,6 +24,7 @@ const envSchema = z
       z.string().min(1).optional(),
     ),
     EMAIL_FROM: z.string().min(3).default('WorkshopOS <notifications@example.test>'),
+    WORKER_INSTANCE_ID: z.string().trim().min(1).max(160).optional(),
     WORKER_POLL_INTERVAL_MS: z.coerce.number().int().min(250).max(60_000).default(2_000),
     WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(20),
     WORKER_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(8),
