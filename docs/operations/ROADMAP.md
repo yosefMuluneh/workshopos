@@ -117,10 +117,10 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 - [x] Organization settings editor backed by the organization API.
 - [x] Separate platform administration shell and live metrics overview.
 - [x] Searchable platform organization/user directories with reason-required lifecycle actions.
-- [ ] Complete create/edit/publish/archive flows for workshops and sessions.
-- [ ] Invitation creation, revocation, acceptance, and member role management UI.
-- [ ] Reservation detail, cancellation, participant search, and attendance workflows.
-- [ ] Customer discovery, workshop detail, account, and reservation experience redesign.
+- [x] Complete create/edit/publish/archive flows for workshops and sessions.
+- [x] Invitation creation, revocation, acceptance, and member role management UI.
+- [x] Reservation detail, cancellation, participant search, and attendance workflows.
+- [x] Customer discovery, workshop detail, account, and reservation experience redesign.
 - [ ] Component tests, accessibility checks, responsive browser verification, and critical-path E2E coverage.
 - [ ] Full CI and production smoke verification for the completed redesign.
 
