@@ -160,7 +160,19 @@ try {
   await open('/workspace/' + organization.id);
   await page.getByRole('heading', { name: 'Browser E2E Studio' }).waitFor({ state: 'visible' });
   assert.equal(await page.getByRole('navigation', { name: 'Organization workspace' }).count(), 1);
-  console.log('PASS authenticated organization workspace and owner navigation');
+  const workspaceMenuButton = page.locator('button[aria-controls="workspace-navigation"]');
+  await workspaceMenuButton.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await workspaceMenuButton.getAttribute('aria-expanded'), 'true');
+  const workspaceNavigation = page.getByRole('navigation', { name: 'Organization workspace' });
+  await workspaceNavigation.waitFor({ state: 'visible' });
+  await workspaceNavigation.getByRole('link', { name: 'Overview' }).focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await workspaceMenuButton.getAttribute('aria-expanded'), 'false');
+  await workspaceNavigation.waitFor({ state: 'hidden' });
+  const workspaceAccessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  assert.deepEqual(workspaceAccessibility.violations.map((violation) => violation.id), [], 'Workspace WCAG accessibility scan');
+  console.log('PASS authenticated organization workspace, keyboard navigation, and accessibility');
 
   const workshopTitle = 'Browser E2E Workshop ' + stamp;
   await open('/workspace/' + organization.id + '/workshops');
