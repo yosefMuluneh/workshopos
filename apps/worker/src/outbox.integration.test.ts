@@ -24,8 +24,8 @@ test(
       await pool.query(
         `INSERT INTO outbox_events (id, event_type, aggregate_type, aggregate_id, payload)
          VALUES
-           ($1, 'test.outbox.lease', 'TEST', $1, '{"case":"lease"}'::jsonb),
-           ($2, 'test.outbox.lease', 'TEST', $2, '{"case":"lease"}'::jsonb)`,
+           ($1::uuid, 'test.outbox.lease', 'TEST', $1::uuid::text, '{"case":"lease"}'::jsonb),
+           ($2::uuid, 'test.outbox.lease', 'TEST', $2::uuid::text, '{"case":"lease"}'::jsonb)`,
         eventIds,
       );
 
