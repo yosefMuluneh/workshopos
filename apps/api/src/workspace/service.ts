@@ -312,7 +312,20 @@ export class OrganizationWorkspaceService {
           quantity: true,
           sessionId: true,
           status: true,
-          session: { select: { startsAt: true, status: true } },
+          reference: true,
+          user: { select: { email: true } },
+          session: {
+            select: {
+              startsAt: true,
+              status: true,
+              workshop: {
+                select: {
+                  title: true,
+                  organization: { select: { name: true } },
+                },
+              },
+            },
+          },
         },
       });
       if (!current) {
@@ -356,6 +369,21 @@ export class OrganizationWorkspaceService {
         );
       }
 
+      await tx.outboxEvent.create({
+        data: {
+          organizationId,
+          eventType: 'reservation.cancelled',
+          aggregateType: 'RESERVATION',
+          aggregateId: reservationId,
+          payload: {
+            email: current.user.email,
+            reference: current.reference,
+            workshopTitle: current.session.workshop.title,
+            organizationName: current.session.workshop.organization.name,
+            startsAt: current.session.startsAt.toISOString(),
+          },
+        },
+      });
       await tx.auditLog.create({
         data: {
           organizationId,
@@ -397,8 +425,21 @@ export class OrganizationWorkspaceService {
         where: { id: reservationId, organizationId },
         select: {
           id: true,
+          reference: true,
           status: true,
-          session: { select: { startsAt: true, status: true } },
+          user: { select: { email: true } },
+          session: {
+            select: {
+              startsAt: true,
+              status: true,
+              workshop: {
+                select: {
+                  title: true,
+                  organization: { select: { name: true } },
+                },
+              },
+            },
+          },
         },
       });
       if (!current) {
@@ -428,6 +469,22 @@ export class OrganizationWorkspaceService {
         );
       }
 
+      await tx.outboxEvent.create({
+        data: {
+          organizationId,
+          eventType: 'reservation.attendance_recorded',
+          aggregateType: 'RESERVATION',
+          aggregateId: reservationId,
+          payload: {
+            email: current.user.email,
+            reference: current.reference,
+            workshopTitle: current.session.workshop.title,
+            organizationName: current.session.workshop.organization.name,
+            startsAt: current.session.startsAt.toISOString(),
+            status,
+          },
+        },
+      });
       await tx.auditLog.create({
         data: {
           organizationId,
