@@ -36,6 +36,7 @@ REDIS_PASSWORD=<URL-safe-random-secret>
 REDIS_URL=redis://:<URL-safe-random-secret>@redis:6379
 
 CORS_ORIGIN=https://workshops.example.com
+AUTH_COOKIE_SECURE=true
 APP_BASE_URL=https://workshops.example.com
 TRUST_PROXY_HOPS=1
 AUTH_ACCESS_TOKEN_SECRET=<32-byte-base64url-secret>
