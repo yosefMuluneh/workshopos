@@ -105,6 +105,8 @@ jobs:
             apps/api/src/workspace/service.ts  \
             apps/api/src/workspace/workspace.integration.test.ts  \
             apps/web/next.config.ts  \
+            apps/web/playwright.config.mjs  \
+            apps/web/e2e/public-experience.spec.mjs  \
             apps/web/scripts/browser-smoke.mjs  \
             apps/web/scripts/browser-smoke.mjs  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
@@ -306,6 +308,23 @@ jobs:
           done
           docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
           exit 1
+
+      - name: Browser, accessibility, and responsive verification
+        run: |
+          mkdir -p "$RUNNER_TEMP/workshopos-e2e"
+          npm install --prefix "$RUNNER_TEMP/workshopos-e2e" --no-save --package-lock=false \
+            @playwright/test@1.57.0 @axe-core/playwright@4.11.0
+          docker run --rm --network host \
+            --volume "$PWD:/work" \
+            --volume "$RUNNER_TEMP/workshopos-e2e:/e2e-deps:ro" \
+            --workdir /work \
+            mcr.microsoft.com/playwright:v1.57.0-noble \
+            bash -lc '
+              mkdir -p node_modules/@playwright node_modules/@axe-core
+              ln -sfn /e2e-deps/node_modules/@playwright/test node_modules/@playwright/test
+              ln -sfn /e2e-deps/node_modules/@axe-core/playwright node_modules/@axe-core/playwright
+              /e2e-deps/node_modules/.bin/playwright test --config=apps/web/playwright.config.mjs
+            '
 
       - name: Tear down production smoke stack
         if: always()
