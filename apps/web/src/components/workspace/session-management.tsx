@@ -1,27 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { z } from 'zod';
 
-import { createSessionRequestSchema, type Workshop, type Venue } from '@workshopos/contracts';
+import {
+  createSessionRequestSchema,
+  organizationSessionListResponseSchema,
+  organizationVenueListResponseSchema,
+  organizationWorkshopListResponseSchema,
+  type OrganizationSession,
+  type Workshop,
+  type Venue,
+} from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
 
-const sessionItemSchema = z.object({
-  id: z.string().uuid(),
-  title: z.string().nullable(),
-  startsAt: z.string(),
-  endsAt: z.string(),
-  status: z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']),
-  capacity: z.number().int(),
-  reservedCount: z.number().int(),
-  workshop: z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), status: z.string() }),
-  venue: z.object({ id: z.string().uuid(), name: z.string(), timezone: z.string().nullable() }).nullable(),
-});
-const sessionsSchema = z.object({ sessions: z.array(sessionItemSchema) });
-const workshopsSchema = z.object({ workshops: z.array(z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), organizationId: z.string().uuid(), categoryId: z.string().nullable(), summary: z.string().nullable(), description: z.string().nullable(), status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']), visibility: z.enum(['PUBLIC', 'UNLISTED']), publishedAt: z.string().nullable() })) });
-const venuesSchema = z.object({ venues: z.array(z.object({ id: z.string().uuid(), organizationId: z.string().uuid(), name: z.string(), address: z.string().nullable(), timezone: z.string().nullable(), isActive: z.boolean() })) });
-
-type SessionItem = z.infer<typeof sessionItemSchema>;
+type SessionItem = OrganizationSession;
 
 function dateTime(value: string, timezone: string | null) {
   try { return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone || 'UTC' }).format(new Date(value)); }
@@ -55,9 +47,9 @@ export function SessionManagement({ organizationId }: { organizationId: string }
       const [sessionPayload, workshopPayload, venuePayload] = await Promise.all([
         sessionResponse.json().catch(() => null), workshopResponse.json().catch(() => null), venueResponse.json().catch(() => null),
       ]);
-      const sessionData = sessionsSchema.safeParse(sessionPayload);
-      const workshopData = workshopsSchema.safeParse(workshopPayload);
-      const venueData = venuesSchema.safeParse(venuePayload);
+      const sessionData = organizationSessionListResponseSchema.safeParse(sessionPayload);
+      const workshopData = organizationWorkshopListResponseSchema.safeParse(workshopPayload);
+      const venueData = organizationVenueListResponseSchema.safeParse(venuePayload);
       if (!sessionResponse.ok || !sessionData.success) throw new Error('Sessions could not be loaded.');
       setSessions(sessionData.data.sessions);
       if (workshopResponse.ok && workshopData.success) setWorkshops(workshopData.data.workshops.filter((item) => item.status !== 'ARCHIVED'));
