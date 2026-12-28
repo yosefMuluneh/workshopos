@@ -323,6 +323,16 @@ describe.sequential('organization workspace API integration', () => {
       .send({ status: 'ATTENDED' });
     expect(attendance.status).toBe(200);
     expect(attendance.body.reservation.status).toBe('ATTENDED');
+    const attendanceEvent = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        aggregateId: nextReservationId,
+        eventType: 'reservation.attendance_recorded',
+      },
+    });
+    expect(attendanceEvent.payload).toMatchObject({
+      reference: attendance.body.reservation.reference,
+      status: 'ATTENDED',
+    });
     expect(
       (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount,
     ).toBe(1);
