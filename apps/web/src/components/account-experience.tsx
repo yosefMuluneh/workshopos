@@ -41,7 +41,15 @@ function statusLabel(status: CustomerReservation['status']) {
   return status.toLowerCase().replaceAll('_', ' ');
 }
 
-function ReservationCard({ reservation }: { reservation: CustomerReservation }) {
+function ReservationCard({
+  reservation,
+  onCancel,
+  isCancelling,
+}: {
+  reservation: CustomerReservation;
+  onCancel: (reservation: CustomerReservation) => void;
+  isCancelling: boolean;
+}) {
   const href =
     '/workshops/' +
     encodeURIComponent(reservation.organization.slug) +
@@ -80,13 +88,25 @@ function ReservationCard({ reservation }: { reservation: CustomerReservation }) 
           </span>
         </div>
       </div>
-      <Link
-        className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--line)] text-sm text-[var(--green)] transition hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-white"
-        href={href}
-        aria-label={'View ' + reservation.workshop.title}
-      >
-        <span aria-hidden="true">↗</span>
-      </Link>
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <Link
+          className="grid size-9 place-items-center rounded-full border border-[var(--line)] text-sm text-[var(--green)] transition hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-white"
+          href={href}
+          aria-label={'View ' + reservation.workshop.title}
+        >
+          <span aria-hidden="true">↗</span>
+        </Link>
+        {reservation.status === 'CONFIRMED' ? (
+          <button
+            type="button"
+            disabled={isCancelling}
+            onClick={() => onCancel(reservation)}
+            className="min-h-9 rounded-lg border border-[var(--danger-border)] px-3 text-[10px] font-semibold text-[var(--danger)] transition hover:bg-[var(--danger-surface)] disabled:opacity-50"
+          >
+            {isCancelling ? 'Cancelling…' : 'Cancel'}
+          </button>
+        ) : null}
+      </div>
     </article>
   );
 }
@@ -476,6 +496,8 @@ function ReservationsPanel() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyReservationId, setBusyReservationId] = useState<string | null>(null);
 
   const loadReservations = useCallback(async () => {
     setIsLoading(true);
@@ -510,6 +532,34 @@ function ReservationsPanel() {
     void loadReservations();
   }, [loadReservations]);
 
+  async function cancelReservation(reservation: CustomerReservation) {
+    if (!window.confirm('Cancel reservation ' + reservation.reference + '?')) return;
+    setBusyReservationId(reservation.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await apiFetch('/api/backend/me/reservations/' + reservation.id + '/cancel', {
+        method: 'POST',
+      });
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          typeof payload === 'object' && payload !== null && 'error' in payload &&
+          typeof payload.error === 'object' && payload.error !== null &&
+          'message' in payload.error && typeof payload.error.message === 'string'
+            ? payload.error.message
+            : 'This reservation can no longer be cancelled.';
+        throw new Error(message);
+      }
+      setNotice('Reservation cancelled. The released place is available again.');
+      await loadReservations();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Reservation could not be cancelled.');
+    } finally {
+      setBusyReservationId(null);
+    }
+  }
+
   const firstName = user?.displayName.trim().split(/\s+/)[0] || 'there';
   const filterClass =
     'min-h-10 rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]';
@@ -543,6 +593,7 @@ function ReservationsPanel() {
         </Link>
       </div>
 
+      {notice ? <p role="status" className="mt-5 rounded-xl bg-[var(--success-surface)] px-4 py-3 text-xs text-[var(--success)]">{notice}</p> : null}
       <div className="mt-7 flex flex-col gap-3 border-b border-[var(--line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter reservations">
           {([
@@ -600,7 +651,12 @@ function ReservationsPanel() {
         <>
           <div className="mt-5 grid gap-3">
             {reservations.map((reservation) => (
-              <ReservationCard reservation={reservation} key={reservation.id} />
+              <ReservationCard
+                reservation={reservation}
+                key={reservation.id}
+                onCancel={cancelReservation}
+                isCancelling={busyReservationId === reservation.id}
+              />
             ))}
           </div>
           {totalPages > 1 ? (
