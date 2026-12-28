@@ -107,7 +107,7 @@ try {
   const createAccount = page.getByRole('button', { name: 'Create account' });
   await createAccount.focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Display name').waitFor({ state: 'visible' });
+  await page.getByLabel('Your name').waitFor({ state: 'visible' });
   await page.getByRole('heading', { name: 'Start something good.' }).waitFor({ state: 'visible' });
   const accountAccessibility = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
