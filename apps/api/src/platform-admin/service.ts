@@ -20,11 +20,13 @@ function pagination(page: number, pageSize: number, total: number) {
   };
 }
 
+type PlatformAdminGrantReader = Pick<PrismaClient, 'platformAdminGrant'>;
+
 export class PlatformAdminService {
   constructor(private readonly db: PrismaClient) {}
 
-  async assertPlatformAdmin(userId: string): Promise<void> {
-    const grant = await this.db.platformAdminGrant.findFirst({
+  private async assertActiveAdmin(reader: PlatformAdminGrantReader, userId: string): Promise<void> {
+    const grant = await reader.platformAdminGrant.findFirst({
       where: {
         userId,
         status: 'ACTIVE',
@@ -39,6 +41,10 @@ export class PlatformAdminService {
         'An active platform administrator grant is required.',
       );
     }
+  }
+
+  async assertPlatformAdmin(userId: string): Promise<void> {
+    await this.assertActiveAdmin(this.db, userId);
   }
 
   async listOrganizations(input: ListInput<OrganizationStatus>) {
