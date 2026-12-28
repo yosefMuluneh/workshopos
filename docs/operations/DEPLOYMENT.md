@@ -95,7 +95,7 @@ Configure the host reverse proxy to forward the public HTTPS origin to `127.0.0.
 Verify:
 
 - `GET /health/live` returns 200 when the API process is running.
-- `GET /health/ready` returns 200 only when PostgreSQL, Redis, and a fresh worker heartbeat are available.
+- `GET /health/ready` returns 200 only when PostgreSQL, Redis, and a fresh worker heartbeat are available. Dependency checks run concurrently and are individually bounded by a two-second timeout; a hung dependency returns 503 instead of leaving readiness requests open indefinitely.
 - The web root returns 200 through the public HTTPS origin.
 - The worker logs show the configured Resend provider and a running instance ID.
 - A test invitation or password-reset event is delivered to a controlled test account before opening registrations.
