@@ -333,4 +333,29 @@ describe.sequential('reservation engine API integration', () => {
     expect(await prisma.reservation.count({ where: { sessionId, status: 'CONFIRMED' } })).toBe(1);
   });
 
+
+  it('replays concurrent requests that share the same idempotency key', async () => {
+    const customer = await register();
+    const { sessionId } = await createBookableSession(customer.token, 4);
+    const key = randomUUID();
+
+    const results = await Promise.all([
+      request(app)
+        .post('/api/v1/me/reservations')
+        .set({ ...bearer(customer.token), 'Idempotency-Key': key })
+        .send({ sessionId, quantity: 2 }),
+      request(app)
+        .post('/api/v1/me/reservations')
+        .set({ ...bearer(customer.token), 'Idempotency-Key': key })
+        .send({ sessionId, quantity: 2 }),
+    ]);
+
+    expect(results.map(({ status }) => status)).toEqual([201, 201]);
+    expect(results[0]!.body).toEqual(results[1]!.body);
+    expect(
+      (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).reservedCount,
+    ).toBe(2);
+    expect(await prisma.reservation.count({ where: { sessionId, status: 'CONFIRMED' } })).toBe(1);
+  });
+
 });
