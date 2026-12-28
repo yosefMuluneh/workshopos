@@ -166,7 +166,7 @@ function SignInPanel() {
         </div>
 
         <div className="relative mt-12 flex items-end justify-between border-t border-white/15 pt-5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
             Discover · Learn · Make
           </span>
           <span className="font-serif text-5xl italic leading-none text-[#d5e3a2]" aria-hidden="true">
@@ -240,7 +240,7 @@ function SignInPanel() {
 
         <div className="my-6 flex items-center gap-4">
           <span className="h-px flex-1 bg-[var(--line)]" />
-          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#9aa197]">
+          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--muted)]">
             or with email
           </span>
           <span className="h-px flex-1 bg-[var(--line)]" />
