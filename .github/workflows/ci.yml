@@ -80,7 +80,16 @@ jobs:
         run: |
           pnpm --filter @workshopos/api exec prisma format
           pnpm exec prettier --write \
+            apps/api/package.json \
+            apps/api/src/app.ts \
             apps/api/src/customer/customer.integration.test.ts \
+            apps/api/src/index.ts \
+            apps/api/src/platform-admin/grant-cli.ts \
+            apps/api/src/platform-admin/platform-admin.integration.test.ts \
+            apps/api/src/platform-admin/routes.ts \
+            apps/api/src/platform-admin/service.ts \
+            packages/contracts/src/index.ts \
+            docs/operations/PLATFORM_ADMINISTRATION.md \
             apps/api/src/customer/reservations.integration.test.ts \
             apps/api/src/customer/reservations.service.ts \
             apps/api/src/index.ts \
@@ -104,6 +113,15 @@ jobs:
             pnpm-lock.yaml
           pnpm exec prettier --check \
             .github/workflows/ci.yml \
+            apps/api/package.json \
+            apps/api/src/app.ts \
+            apps/api/src/index.ts \
+            apps/api/src/platform-admin/grant-cli.ts \
+            apps/api/src/platform-admin/platform-admin.integration.test.ts \
+            apps/api/src/platform-admin/routes.ts \
+            apps/api/src/platform-admin/service.ts \
+            packages/contracts/src/index.ts \
+            docs/operations/PLATFORM_ADMINISTRATION.md \
             apps/api/src/customer/customer.integration.test.ts \
             apps/api/src/app.ts \
             apps/api/src/customer/reservations.integration.test.ts \
