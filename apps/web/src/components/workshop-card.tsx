@@ -42,12 +42,32 @@ function WorkshopArtwork({ index = 0 }: { index?: number }) {
           d="M130 55 C130 75 111 88 112 119 C113 143 130 153 160 153 C190 153 207 143 208 119 C209 88 190 75 190 55 C176 62 144 62 130 55Z"
           fill={palette.clay}
         />
-        <path d="M130 55 C144 62 176 62 190 55 L186 68 C171 75 149 75 134 68Z" fill={palette.accent} />
-        <path d="M132 91 C147 99 173 99 188 91" stroke="#fff7e9" strokeWidth="3" strokeLinecap="round" opacity=".65" />
-        <path d="M126 119 C146 130 174 130 194 119" stroke="#fff7e9" strokeWidth="2" strokeLinecap="round" opacity=".45" />
+        <path
+          d="M130 55 C144 62 176 62 190 55 L186 68 C171 75 149 75 134 68Z"
+          fill={palette.accent}
+        />
+        <path
+          d="M132 91 C147 99 173 99 188 91"
+          stroke="#fff7e9"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity=".65"
+        />
+        <path
+          d="M126 119 C146 130 174 130 194 119"
+          stroke="#fff7e9"
+          strokeWidth="2"
+          strokeLinecap="round"
+          opacity=".45"
+        />
         <path d="M111 157 H209" stroke="#1f2923" strokeWidth="1.5" opacity=".35" />
         <circle cx="225" cy="58" r="15" fill={palette.accent} />
-        <path d="M75 132 C83 118 91 110 101 104" stroke="#526e59" strokeWidth="3" strokeLinecap="round" />
+        <path
+          d="M75 132 C83 118 91 110 101 104"
+          stroke="#526e59"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
         <path d="M88 119 C79 110 78 101 82 94 C92 98 96 106 88 119Z" fill="#718b70" />
         <path d="M95 111 C96 99 104 93 113 92 C113 103 107 110 95 111Z" fill="#8da087" />
       </svg>
@@ -96,7 +116,10 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
         </p>
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
           <span className="min-w-0 truncate text-[11px] text-[#70796f]">{dateLabel}</span>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--green)] text-base text-white transition group-hover:rotate-45 group-hover:bg-[var(--green-dark)]" aria-hidden="true">
+          <span
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--green)] text-base text-white transition group-hover:rotate-45 group-hover:bg-[var(--green-dark)]"
+            aria-hidden="true"
+          >
             ↗
           </span>
         </div>
