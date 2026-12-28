@@ -85,17 +85,22 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M10 — Platform administration
 
-- [ ] Separate platform-admin grant authorization; organization membership must never imply platform access.
-- [ ] Paginated organization and user lookup with bounded search/filter contracts.
-- [ ] Organization activation/suspension with reason capture and audit trail.
-- [ ] User activation/suspension with session revocation and audit trail.
-- [ ] Persisted platform metrics and operational overview.
-- [ ] Integration tests for non-admin denial, admin authorization, lifecycle transitions, audit records, and tenant-boundary separation.
+- [x] Separate platform-admin grant authorization; organization membership never implies platform access.
+- [x] Paginated organization and user lookup with bounded search/filter contracts.
+- [x] Organization activation/suspension with reason capture and global audit trail.
+- [x] User activation/suspension with refresh-session revocation, password-reset invalidation, and audit trail.
+- [x] Persisted platform metrics and operational overview.
+- [x] Integration tests for non-admin denial, admin authorization without organization membership, lifecycle transitions, audit records, session revocation, and concurrent administrator suspension; CI passes.
 
 ## M11 — Release hardening
 
-- [ ] Playwright critical paths, security review, dependency audit, observability.
-- [ ] Deployment runbook, production environment, migration procedure.
+- [ ] Security review of authentication, tenant boundaries, platform administration, outbox delivery, and production configuration.
+- [ ] Dependency and secret/configuration audit with actionable remediation.
+- [ ] Critical-path end-to-end tests for customer discovery/reservation, organization operations, invitations, and platform administration.
+- [ ] API and worker health/readiness signals, structured logs, and operational metrics.
+- [ ] Production Docker/runtime configuration and deployment runbook.
+- [ ] Migration, backup/restore, rollback, and incident-response procedures.
+- [ ] Full CI, production builds, and manual browser verification.
 
 ## Merge gates
 
