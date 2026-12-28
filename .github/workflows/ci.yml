@@ -277,7 +277,10 @@ jobs:
           for attempt in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:4000/health/live >/dev/null \
               && curl -fsS http://127.0.0.1:4000/health/ready >/dev/null \
-              && curl -fsS http://127.0.0.1:3000 >/dev/null; then
+              && curl -fsS http://127.0.0.1:3000 >/dev/null \
+              && curl -fsS http://127.0.0.1:3000/workspace >/dev/null \
+              && curl -fsS http://127.0.0.1:3000/platform >/dev/null \
+              && curl -fsS 'http://127.0.0.1:3000/invitations/accept?token=smoke' >/dev/null; then
               echo "Production API, worker readiness, and web smoke checks passed."
               exit 0
             fi
