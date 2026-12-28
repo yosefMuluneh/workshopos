@@ -18,7 +18,8 @@ function loadPackage(name) {
 }
 
 const { chromium } = loadPackage('playwright');
-const AxeBuilder = loadPackage('@axe-core/playwright').default;
+const axeModule = loadPackage('@axe-core/playwright');
+const AxeBuilder = axeModule.default ?? axeModule;
 const baseUrl = process.env.WEB_BASE_URL ?? 'http://127.0.0.1:3000';
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const failures = [];
