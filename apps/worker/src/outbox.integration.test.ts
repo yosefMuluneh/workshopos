@@ -22,14 +22,14 @@ test(
 
     try {
       await pool.query(
-        \`INSERT INTO outbox_events (id, event_type, aggregate_type, aggregate_id, payload)
+        `INSERT INTO outbox_events (id, event_type, aggregate_type, aggregate_id, payload)
          VALUES
            ($1, 'test.outbox.lease', 'TEST', $1, '{"case":"lease"}'::jsonb),
-           ($2, 'test.outbox.lease', 'TEST', $2, '{"case":"lease"}'::jsonb)\`,
+           ($2, 'test.outbox.lease', 'TEST', $2, '{"case":"lease"}'::jsonb)`,
         eventIds,
       );
 
-      const claimSql = \`WITH candidates AS (
+      const claimSql = `WITH candidates AS (
         SELECT id
         FROM outbox_events
         WHERE id = ANY($1::uuid[])
@@ -46,7 +46,7 @@ test(
           attempts = event.attempts + 1
       FROM candidates
       WHERE event.id = candidates.id
-      RETURNING event.id\`;
+      RETURNING event.id`;
 
       await first.query('BEGIN');
       const firstClaim = await first.query<QueryResultRow & { id: string }>(claimSql, [eventIds]);
@@ -61,14 +61,14 @@ test(
       await second.query('COMMIT');
 
       await pool.query(
-        \`UPDATE outbox_events
+        `UPDATE outbox_events
          SET locked_at = CURRENT_TIMESTAMP - INTERVAL '6 minutes'
-         WHERE id = $1\`,
+         WHERE id = $1`,
         [firstClaim.rows[0]!.id],
       );
 
       const reclaimed = await pool.query<QueryResultRow & { id: string }>(
-        \`WITH candidates AS (
+        `WITH candidates AS (
           SELECT id
           FROM outbox_events
           WHERE id = $1::uuid
@@ -83,7 +83,7 @@ test(
             attempts = event.attempts + 1
         FROM candidates
         WHERE event.id = candidates.id
-        RETURNING event.id\`,
+        RETURNING event.id`,
         [firstClaim.rows[0]!.id],
       );
       assert.equal(reclaimed.rowCount, 1);
