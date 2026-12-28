@@ -1,7 +1,9 @@
-import { env } from './config/env.js';
+import { runWorker } from './outbox.js';
 
-console.info('WorkshopOS worker scaffold initialized.', {
-  environment: env.NODE_ENV,
-  redisConfigured: true,
-  note: 'Queue processors are introduced in the background-processing milestone.',
+void runWorker().catch((error: unknown) => {
+  console.error('WorkshopOS worker stopped unexpectedly.', {
+    errorName: error instanceof Error ? error.name : 'UnknownError',
+    message: error instanceof Error ? error.message : 'Unknown worker error',
+  });
+  process.exitCode = 1;
 });
