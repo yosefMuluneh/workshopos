@@ -291,6 +291,8 @@ describe.sequential('organization workspace API integration', () => {
     await prisma.session.update({
       where: { id: sessionId },
       data: {
+        bookingOpensAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
+        bookingClosesAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
         startsAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
         endsAt: new Date(Date.now() - 60 * 60 * 1000),
       },
