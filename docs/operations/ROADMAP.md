@@ -77,16 +77,20 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M9 — Background processing
 
-- [ ] Transactional outbox writes for reservation creation/cancellation, session cancellation, invitations, attendance, and password-reset events.
-- [ ] PostgreSQL outbox worker using `FOR UPDATE SKIP LOCKED`, expiring delivery leases, and crash recovery.
-- [ ] Bounded exponential retries, permanent-failure/dead-letter state, and provider idempotency keys.
-- [ ] Development console provider and production Resend adapter with secure invitation/password-reset templates.
-- [ ] Integration tests for atomic event writes, encrypted tokens, retry behavior, and worker recovery.
+- [x] Transactional outbox writes for reservation creation/cancellation, session cancellation, invitations, attendance, and password-reset events.
+- [x] PostgreSQL outbox worker using `FOR UPDATE SKIP LOCKED`, expiring delivery leases, and crash recovery.
+- [x] Bounded exponential retries, permanent-failure/dead-letter state, and provider idempotency keys.
+- [x] Development console provider and production Resend adapter with secure invitation/password-reset templates.
+- [x] Integration coverage for reservation/session events, encrypted invitation tokens, retry scheduling, concurrent claims, and expired-lease recovery; CI migration, lint, typecheck, tests, and build pass.
 
 ## M10 — Platform administration
 
-- [ ] Organization/user lookup, activation/suspension, basic metrics.
-- [ ] Separate platform-admin authorization and audit coverage.
+- [ ] Separate platform-admin grant authorization; organization membership must never imply platform access.
+- [ ] Paginated organization and user lookup with bounded search/filter contracts.
+- [ ] Organization activation/suspension with reason capture and audit trail.
+- [ ] User activation/suspension with session revocation and audit trail.
+- [ ] Persisted platform metrics and operational overview.
+- [ ] Integration tests for non-admin denial, admin authorization, lifecycle transitions, audit records, and tenant-boundary separation.
 
 ## M11 — Release hardening
 
