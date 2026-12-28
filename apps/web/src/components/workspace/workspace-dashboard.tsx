@@ -23,7 +23,7 @@ function Metric({ label, value, detail }: { label: string; value: number; detail
 
 export function WorkspaceDashboard({ organizationId }: { organizationId: string }) {
   const { apiFetch } = useAuth();
-  const [data, setData] = useState<OrganizationWorkspaceDashboardResponse['dashboard'] | null>(null);
+  const [data, setData] = useState<OrganizationWorkspaceDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
