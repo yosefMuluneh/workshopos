@@ -480,3 +480,83 @@ export type OrganizationWorkspaceReservationListResponse = z.infer<
 export type OrganizationWorkspaceDashboardResponse = z.infer<
   typeof organizationWorkspaceDashboardResponseSchema
 >;
+
+
+export const platformAdminOrganizationStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']);
+export const platformAdminUserStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
+export const platformAdminGrantStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
+
+export const platformAdminListQuerySchema = z.object({
+  page: z.coerce.number().int().positive().max(1_000_000).default(1),
+  pageSize: z.coerce.number().int().positive().max(50).default(20),
+  q: z.string().trim().min(1).max(120).optional(),
+  status: z.string().trim().min(1).max(32).optional(),
+});
+
+export const platformAdminReasonRequestSchema = z.object({
+  reason: z.string().trim().min(10).max(500),
+});
+
+export const platformAdminOrganizationSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  slug: z.string(),
+  status: platformAdminOrganizationStatusSchema,
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  membershipsCount: z.number().int().nonnegative(),
+  workshopsCount: z.number().int().nonnegative(),
+  venuesCount: z.number().int().nonnegative(),
+});
+
+export const platformAdminUserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  displayName: z.string(),
+  status: platformAdminUserStatusSchema,
+  emailVerifiedAt: z.string().datetime().nullable(),
+  createdAt: z.string().datetime(),
+  platformAdminStatus: platformAdminGrantStatusSchema.nullable(),
+  membershipsCount: z.number().int().nonnegative(),
+  reservationsCount: z.number().int().nonnegative(),
+});
+
+export const platformAdminPaginationSchema = z.object({
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+  totalPages: z.number().int().nonnegative(),
+});
+
+export const platformAdminOrganizationListResponseSchema = z.object({
+  organizations: z.array(platformAdminOrganizationSchema),
+  pagination: platformAdminPaginationSchema,
+});
+
+export const platformAdminUserListResponseSchema = z.object({
+  users: z.array(platformAdminUserSchema),
+  pagination: platformAdminPaginationSchema,
+});
+
+export const platformAdminMetricsResponseSchema = z.object({
+  organizations: z.object({
+    total: z.number().int().nonnegative(),
+    active: z.number().int().nonnegative(),
+    suspended: z.number().int().nonnegative(),
+    archived: z.number().int().nonnegative(),
+  }),
+  users: z.object({
+    total: z.number().int().nonnegative(),
+    active: z.number().int().nonnegative(),
+    suspended: z.number().int().nonnegative(),
+  }),
+  platformAdmins: z.number().int().nonnegative(),
+  workshops: z.number().int().nonnegative(),
+  reservations: z.number().int().nonnegative(),
+});
+
+export type PlatformAdminListQuery = z.infer<typeof platformAdminListQuerySchema>;
+export type PlatformAdminReasonRequest = z.infer<typeof platformAdminReasonRequestSchema>;
+export type PlatformAdminOrganization = z.infer<typeof platformAdminOrganizationSchema>;
+export type PlatformAdminUser = z.infer<typeof platformAdminUserSchema>;
+export type PlatformAdminMetricsResponse = z.infer<typeof platformAdminMetricsResponseSchema>;
