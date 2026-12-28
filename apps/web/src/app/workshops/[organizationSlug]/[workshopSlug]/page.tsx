@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { SiteHeader } from '@/components/site-header';
+import { ReservationAction } from '@/components/reservation-action';
 import { getPublicWorkshopDetail } from '@/lib/public-api';
 
 type WorkshopPageProps = {
@@ -188,9 +189,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                             {formatUtcTime(session.startsAt)} – {formatUtcTime(session.endsAt)} UTC
                           </p>
                         </div>
-                        <span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
-                          Scheduled
-                        </span>
+                        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+                          <span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
+                            Scheduled
+                          </span>
+                          <ReservationAction sessionId={session.id} />
+                        </div>
                       </li>
                     ))}
                   </ol>
