@@ -67,7 +67,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -76,27 +76,19 @@ jobs:
       - name: Apply database migrations
         run: pnpm --filter @workshopos/api db:deploy
 
-      - name: Format and verify M7 changes
-        run: |
-          pnpm exec prettier --write \
-            apps/api/src/customer/reservations.integration.test.ts \
-            apps/api/src/customer/reservations.service.ts \
-            apps/web/src/components/workshop-card.tsx
-          git --no-pager diff -- \
-            apps/api/src/customer/reservations.integration.test.ts \
-            apps/api/src/customer/reservations.service.ts \
-            apps/web/src/components/workshop-card.tsx
-          pnpm exec prettier --check \
-            .github/workflows/ci.yml \
-            apps/api/src/app.ts \
-            apps/api/src/customer/reservations.integration.test.ts \
-            apps/api/src/customer/reservations.service.ts \
-            apps/api/src/customer/routes.ts \
-            apps/api/src/index.ts \
-            apps/api/src/operations/service.ts \
-            apps/web/src/components/workshop-card.tsx \
-            docs/architecture/RESERVATION_ENGINE.md \
-            packages/contracts/src/index.ts
+      - name: Check formatting for M7 changes
+        run: >-
+          pnpm exec prettier --check
+          .github/workflows/ci.yml
+          apps/api/src/app.ts
+          apps/api/src/customer/reservations.integration.test.ts
+          apps/api/src/customer/reservations.service.ts
+          apps/api/src/customer/routes.ts
+          apps/api/src/index.ts
+          apps/api/src/operations/service.ts
+          apps/web/src/components/workshop-card.tsx
+          docs/architecture/RESERVATION_ENGINE.md
+          packages/contracts/src/index.ts
       - name: Lint
         run: pnpm lint
 
