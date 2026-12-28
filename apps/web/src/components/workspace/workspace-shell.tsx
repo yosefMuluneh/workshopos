@@ -29,6 +29,7 @@ export function WorkspaceShell({ organizationId, children }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
   const base = '/workspace/' + organizationId;
 
