@@ -167,7 +167,7 @@ export function createApp({
       createCustomerRouter({
         authService,
         customerService,
-        reservationService,
+        ...(reservationService ? { reservationService } : {}),
         reservationRateLimiter: authRateLimiters.standard,
       }),
     );
