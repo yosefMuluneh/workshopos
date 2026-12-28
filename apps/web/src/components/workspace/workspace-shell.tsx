@@ -66,6 +66,10 @@ export function WorkspaceShell({ organizationId, children }: Props) {
   if (error || !organization) return <main className="mx-auto max-w-3xl px-5 py-20"><div role="alert" className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-surface)] p-6 text-sm text-[var(--danger)]">{error ?? 'Organization not found.'}</div><Link href="/workspace" className="mt-5 inline-flex text-sm font-semibold text-[var(--primary)]">← Choose another workspace</Link></main>;
 
   const visibleItems = items.filter((item) => item.roles.includes(organization.role ?? 'STAFF'));
+  const routeAllowed = visibleItems.some((item) => {
+    const href = base + item.href;
+    return item.href === '' ? pathname === base : pathname === href || pathname.startsWith(href + '/');
+  });
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[var(--canvas)]">
       <div className="border-b border-[var(--border)] bg-[var(--surface)]">
@@ -91,7 +95,16 @@ export function WorkspaceShell({ organizationId, children }: Props) {
           </nav>
         </aside>
         <WorkspaceRoleContext.Provider value={organization.role ?? 'STAFF'}>
-          <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+          <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+            {routeAllowed ? children : (
+              <section className="mx-auto max-w-2xl rounded-2xl border border-[var(--danger-border)] bg-[var(--surface)] p-7" aria-labelledby="workspace-forbidden-title">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--danger)]">Restricted workspace area</p>
+                <h2 id="workspace-forbidden-title" className="mt-3 text-2xl font-semibold tracking-tight">Your role does not include this section.</h2>
+                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Ask an organization owner or administrator if you need access.</p>
+                <Link href={base} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-[var(--primary)] px-4 text-xs font-semibold text-white">Back to overview</Link>
+              </section>
+            )}
+          </main>
         </WorkspaceRoleContext.Provider>
       </div>
     </div>
