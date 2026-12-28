@@ -81,47 +81,49 @@ export function createCustomerRouter({
 
   if (reservationService) {
     router.post(
-    '/me/reservations',
-    asyncRoute(async (request, response) => {
-      const input = createReservationSchema.safeParse(request.body);
-      if (!input.success) {
-        throw new AuthError(
-          400,
-          'VALIDATION_ERROR',
-          input.error.issues[0]?.message ?? 'The request body is invalid.',
+      '/me/reservations',
+      asyncRoute(async (request, response) => {
+        const input = createReservationSchema.safeParse(request.body);
+        if (!input.success) {
+          throw new AuthError(
+            400,
+            'VALIDATION_ERROR',
+            input.error.issues[0]?.message ?? 'The request body is invalid.',
+          );
+        }
+        const idempotencyKey = idempotencyKeySchema.safeParse(
+          request.header('idempotency-key'),
         );
-      }
-      const idempotencyKey = idempotencyKeySchema.safeParse(request.header('idempotency-key'));
-      if (!idempotencyKey.success) {
-        throw new AuthError(
-          400,
-          'INVALID_IDEMPOTENCY_KEY',
-          'A valid Idempotency-Key header is required.',
+        if (!idempotencyKey.success) {
+          throw new AuthError(
+            400,
+            'INVALID_IDEMPOTENCY_KEY',
+            'A valid Idempotency-Key header is required.',
+          );
+        }
+        const result = await reservationService.createReservation(
+          request.auth!.userId,
+          input.data,
+          idempotencyKey.data,
         );
-      }
-      const result = await reservationService.createReservation(
-        request.auth!.userId,
-        input.data,
-        idempotencyKey.data,
-      );
-      response.status(201).json(result);
-    }),
-  );
+        response.status(201).json(result);
+      }),
+    );
 
     router.post(
-    '/me/reservations/:reservationId/cancel',
-    asyncRoute(async (request, response) => {
-      const parsedId = reservationIdSchema.safeParse(request.params.reservationId);
-      if (!parsedId.success) {
-        throw new AuthError(400, 'VALIDATION_ERROR', 'The reservation ID must be a UUID.');
-      }
-      const reservation = await reservationService.cancelReservation(
-        request.auth!.userId,
-        parsedId.data,
-      );
-      response.status(200).json({ reservation });
-    }),
-  );
+      '/me/reservations/:reservationId/cancel',
+      asyncRoute(async (request, response) => {
+        const parsedId = reservationIdSchema.safeParse(request.params.reservationId);
+        if (!parsedId.success) {
+          throw new AuthError(400, 'VALIDATION_ERROR', 'The reservation ID must be a UUID.');
+        }
+        const reservation = await reservationService.cancelReservation(
+          request.auth!.userId,
+          parsedId.data,
+        );
+        response.status(200).json({ reservation });
+      }),
+    );
   }
 
   return router;
