@@ -175,7 +175,7 @@ jobs:
           APP_BASE_URL=https://workshopos.example.test
           TRUST_PROXY_HOPS=1
           AUTH_ACCESS_TOKEN_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-          AUTH_TOKEN_ENCRYPTION_KEY=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          AUTH_TOKEN_ENCRYPTION_KEY="MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
           EMAIL_PROVIDER=resend
           EMAIL_API_KEY=ci-placeholder
           EMAIL_FROM=WorkshopOS <notifications@example.test>
