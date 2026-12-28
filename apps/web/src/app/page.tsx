@@ -169,7 +169,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </div>
               <div className="relative flex items-end justify-between gap-4 pt-5">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#647668]">Your next chapter</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#46574a]">Your next chapter</p>
                   <p className="mt-1 font-serif text-2xl italic text-[#263b2e] sm:text-3xl">Starts with a little curiosity.</p>
                 </div>
                 <span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#8b9b89] text-lg text-[#365642]" aria-hidden="true">↗</span>
