@@ -3,6 +3,7 @@ import { createDecipheriv } from 'node:crypto';
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
 import { env } from './config/env.js';
+import { retryDelaySeconds } from './retry.js';
 
 type OutboxEvent = QueryResultRow & {
   id: string;
@@ -218,8 +219,6 @@ async function claimBatch(client: PoolClient): Promise<OutboxEvent[]> {
     throw error;
   }
 }
-
-import { retryDelaySeconds } from './retry.js';
 
 async function markDelivered(eventId: string): Promise<void> {
   await pool.query(
