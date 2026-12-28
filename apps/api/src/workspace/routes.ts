@@ -53,14 +53,22 @@ function parse<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
 
 const idSchema = z.string().uuid();
 const reservationListBase = z.object({
-    page: z.coerce.number().int().positive().max(1_000_000).default(1),
-    pageSize: z.coerce.number().int().positive().max(100).default(25),
-    status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']).optional(),
-    sessionId: idSchema.optional(),
-    search: z.string().trim().min(1).max(100).optional(),
-    from: z.string().datetime({ offset: true }).transform((value) => new Date(value)).optional(),
-    to: z.string().datetime({ offset: true }).transform((value) => new Date(value)).optional(),
-  });
+  page: z.coerce.number().int().positive().max(1_000_000).default(1),
+  pageSize: z.coerce.number().int().positive().max(100).default(25),
+  status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']).optional(),
+  sessionId: idSchema.optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+  from: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .optional(),
+  to: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .optional(),
+});
 const reservationListQuery = reservationListBase.refine(
   (value) => !value.from || !value.to || value.from <= value.to,
   {
@@ -68,13 +76,12 @@ const reservationListQuery = reservationListBase.refine(
     path: ['from'],
   },
 );
-const participantsQuery = reservationListBase.omit({ sessionId: true }).refine(
-  (value) => !value.from || !value.to || value.from <= value.to,
-  {
+const participantsQuery = reservationListBase
+  .omit({ sessionId: true })
+  .refine((value) => !value.from || !value.to || value.from <= value.to, {
     message: 'The from date must not be later than the to date.',
     path: ['from'],
-  },
-);
+  });
 const attendanceBody = z.object({
   status: z.enum(['ATTENDED', 'NO_SHOW']),
 });
