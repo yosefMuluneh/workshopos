@@ -61,14 +61,19 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M7 — Reservation engine
 
-- [ ] Atomic capacity allocation and cancellation.
-- [ ] Idempotency service and PostgreSQL concurrency tests.
-- [ ] Oversell prevention under concurrent requests.
+- [x] Atomic capacity allocation and cancellation, including organization-driven session cancellation.
+- [x] User-scoped idempotency with request-hash mismatch protection and safe replay.
+- [x] PostgreSQL concurrency tests for final-seat contention, duplicate customer reservations, and concurrent idempotency replay.
+- [x] Customer-owned reservation creation/cancellation endpoints, shared contracts, and audit records.
+- [x] CI verification against PostgreSQL and Redis; formatting, lint, typecheck, tests, and production build pass.
 
 ## M8 — Organization workspace
 
-- [ ] Dashboard, workshop/session management, participant list, reservation operations.
-- [ ] Role-aware navigation and actions.
+- [ ] Organization-scoped reservation and participant APIs with tenant-safe pagination and filtering.
+- [ ] Staff attendance operations with explicit reservation/session state transitions.
+- [ ] Organization dashboard aggregates based on persisted data, not placeholder metrics.
+- [ ] Role-aware authorization for viewing participants and managing attendance.
+- [ ] PostgreSQL integration tests for tenant isolation, role boundaries, and state transitions.
 
 ## M9 — Background processing
 
