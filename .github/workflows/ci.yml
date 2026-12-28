@@ -192,6 +192,9 @@ jobs:
             apps/api/src/workspace/service.ts  \
             apps/api/src/workspace/workspace.integration.test.ts  \
             apps/web/next.config.ts  \
+            apps/web/playwright.config.mjs  \
+            apps/web/e2e/public-experience.spec.mjs  \
+            apps/web/scripts/browser-smoke.mjs  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
             apps/web/src/app/globals.css  \
             apps/web/src/app/invitations/accept/page.tsx \
