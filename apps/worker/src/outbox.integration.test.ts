@@ -103,3 +103,49 @@ test(
     }
   },
 );
+
+
+test(
+  'worker heartbeats are visible while running and excluded after graceful shutdown',
+  { skip: !pool, timeout: 10_000 },
+  async () => {
+    if (!pool) return;
+    const workerId = 'test-' + randomUUID();
+    try {
+      await pool.query(
+        `INSERT INTO worker_heartbeats (worker_id, status, last_seen_at, updated_at)
+         VALUES ($1, 'RUNNING', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT (worker_id) DO UPDATE
+         SET status = 'RUNNING',
+             last_seen_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP`,
+        [workerId],
+      );
+      const running = await pool.query(
+        `SELECT worker_id
+         FROM worker_heartbeats
+         WHERE worker_id = $1
+           AND status = 'RUNNING'
+           AND last_seen_at > CURRENT_TIMESTAMP - INTERVAL '120 seconds'`,
+        [workerId],
+      );
+      assert.equal(running.rowCount, 1);
+
+      await pool.query(
+        `UPDATE worker_heartbeats
+         SET status = 'STOPPED', updated_at = CURRENT_TIMESTAMP
+         WHERE worker_id = $1`,
+        [workerId],
+      );
+      const stopped = await pool.query(
+        `SELECT worker_id
+         FROM worker_heartbeats
+         WHERE worker_id = $1 AND status = 'RUNNING'`,
+        [workerId],
+      );
+      assert.equal(stopped.rowCount, 0);
+    } finally {
+      await pool.query('DELETE FROM worker_heartbeats WHERE worker_id = $1', [workerId]);
+    }
+  },
+);
