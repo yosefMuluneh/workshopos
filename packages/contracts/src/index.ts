@@ -388,3 +388,96 @@ export type CustomerReservationCreateResponse = z.infer<
 export type CustomerReservationCancelResponse = z.infer<
   typeof customerReservationCancelResponseSchema
 >;
+
+
+export const organizationWorkspaceReservationSchema = z.object({
+  id: z.string().uuid(),
+  reference: z.string().min(1).max(24),
+  quantity: z.number().int().positive(),
+  status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']),
+  createdAt: z.string().datetime(),
+  cancelledAt: z.string().datetime().nullable(),
+  updatedAt: z.string().datetime(),
+  user: z.object({
+    id: z.string().uuid(),
+    displayName: z.string(),
+    email: z.string().email(),
+  }),
+  session: z.object({
+    id: z.string().uuid(),
+    title: z.string().nullable(),
+    startsAt: z.string().datetime(),
+    endsAt: z.string().datetime(),
+    status: z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']),
+    workshop: z.object({
+      id: z.string().uuid(),
+      title: z.string(),
+      slug: z.string(),
+    }),
+    venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
+  }),
+});
+
+export const organizationWorkspaceReservationListResponseSchema = z.object({
+  reservations: z.array(organizationWorkspaceReservationSchema),
+  pagination: z.object({
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive().max(100),
+    total: z.number().int().nonnegative(),
+    totalPages: z.number().int().nonnegative(),
+  }),
+});
+
+export const organizationWorkspaceDashboardResponseSchema = z.object({
+  generatedAt: z.string().datetime(),
+  summary: z.object({
+    workshops: z.object({
+      total: z.number().int().nonnegative(),
+      DRAFT: z.number().int().nonnegative(),
+      PUBLISHED: z.number().int().nonnegative(),
+      ARCHIVED: z.number().int().nonnegative(),
+    }),
+    sessions: z.object({
+      total: z.number().int().nonnegative(),
+      SCHEDULED: z.number().int().nonnegative(),
+      CANCELLED: z.number().int().nonnegative(),
+      COMPLETED: z.number().int().nonnegative(),
+      upcoming: z.number().int().nonnegative(),
+    }),
+    reservations: z.object({
+      total: z.number().int().nonnegative(),
+      CONFIRMED: z.number().int().nonnegative(),
+      CANCELLED: z.number().int().nonnegative(),
+      ATTENDED: z.number().int().nonnegative(),
+      NO_SHOW: z.number().int().nonnegative(),
+      EXPIRED: z.number().int().nonnegative(),
+    }),
+    capacity: z.object({
+      upcomingTotal: z.number().int().nonnegative(),
+      upcomingReserved: z.number().int().nonnegative(),
+      upcomingRemaining: z.number().int().nonnegative(),
+    }),
+  }),
+  upcomingSessions: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().nullable(),
+      startsAt: z.string().datetime(),
+      endsAt: z.string().datetime(),
+      capacity: z.number().int().positive(),
+      reservedCount: z.number().int().nonnegative(),
+      workshop: z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }),
+      venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
+    }),
+  ),
+});
+
+export type OrganizationWorkspaceReservation = z.infer<
+  typeof organizationWorkspaceReservationSchema
+>;
+export type OrganizationWorkspaceReservationListResponse = z.infer<
+  typeof organizationWorkspaceReservationListResponseSchema
+>;
+export type OrganizationWorkspaceDashboardResponse = z.infer<
+  typeof organizationWorkspaceDashboardResponseSchema
+>;
