@@ -54,7 +54,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/#discover">Explore workshops</Link>
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account/reservations">My reservations</Link> : null}
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/workspace">Organization workspace</Link> : null}
-            <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account">{user ? 'Account settings' : 'Sign in or create account'}</Link>
+            <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account">{user ? 'My account' : 'Sign in or create account'}</Link>
           </div>
         </nav>
     </header>
