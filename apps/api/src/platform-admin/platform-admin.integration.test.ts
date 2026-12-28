@@ -265,7 +265,7 @@ describe.sequential('platform administration API integration', () => {
     const rejected = outcomes.find((outcome) => outcome.status === 'rejected');
     expect(rejected?.status).toBe('rejected');
     if (rejected?.status === 'rejected') {
-      expect(rejected.reason).toMatchObject({ code: 'LAST_PLATFORM_ADMIN' });
+      expect(rejected.reason).toMatchObject({ code: 'PLATFORM_ADMIN_REQUIRED' });
     }
 
     const activeAdmins = await prisma.platformAdminGrant.count({
