@@ -135,61 +135,6 @@ export const organizationListResponseSchema = z.object({
 
 export type OrganizationListResponse = z.infer<typeof organizationListResponseSchema>;
 
-export const organizationWorkspaceDashboardResponseSchema = z.object({
-  dashboard: z.object({
-    generatedAt: z.string().datetime(),
-    summary: z.object({
-      workshops: z.object({
-        total: z.number().int().nonnegative(),
-        DRAFT: z.number().int().nonnegative(),
-        PUBLISHED: z.number().int().nonnegative(),
-        ARCHIVED: z.number().int().nonnegative(),
-      }),
-      sessions: z.object({
-        total: z.number().int().nonnegative(),
-        SCHEDULED: z.number().int().nonnegative(),
-        CANCELLED: z.number().int().nonnegative(),
-        COMPLETED: z.number().int().nonnegative(),
-        upcoming: z.number().int().nonnegative(),
-      }),
-      reservations: z.object({
-        total: z.number().int().nonnegative(),
-        CONFIRMED: z.number().int().nonnegative(),
-        CANCELLED: z.number().int().nonnegative(),
-        ATTENDED: z.number().int().nonnegative(),
-        NO_SHOW: z.number().int().nonnegative(),
-        EXPIRED: z.number().int().nonnegative(),
-      }),
-      capacity: z.object({
-        upcomingTotal: z.number().int().nonnegative(),
-        upcomingReserved: z.number().int().nonnegative(),
-        upcomingRemaining: z.number().int().nonnegative(),
-      }),
-    }),
-    upcomingSessions: z.array(
-      z.object({
-        id: z.string().uuid(),
-        title: z.string().nullable(),
-        startsAt: z.string().datetime(),
-        endsAt: z.string().datetime(),
-        capacity: z.number().int().nonnegative(),
-        reservedCount: z.number().int().nonnegative(),
-        workshop: z.object({
-          id: z.string().uuid(),
-          title: z.string(),
-          slug: z.string(),
-        }),
-        venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
-      }),
-    ),
-  }),
-});
-
-export type OrganizationWorkspaceDashboardResponse = z.infer<
-  typeof organizationWorkspaceDashboardResponseSchema
->;
-
-
 export type CreateOrganizationRequest = z.infer<typeof createOrganizationRequestSchema>;
 export type UpdateOrganizationRequest = z.infer<typeof updateOrganizationRequestSchema>;
 export type CreateOrganizationInvitationRequest = z.infer<
