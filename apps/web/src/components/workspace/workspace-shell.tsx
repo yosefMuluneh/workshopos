@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -9,6 +9,8 @@ import { useAuth } from '@/components/auth-provider';
 
 type Props = { organizationId: string; children: ReactNode };
 type NavigationItem = { label: string; href: string; roles: string[] };
+
+export const WorkspaceRoleContext = createContext<string>('STAFF');
 
 const items: NavigationItem[] = [
   { label: 'Overview', href: '', roles: ['OWNER', 'ADMIN', 'WORKSHOP_MANAGER', 'STAFF'] },
@@ -88,7 +90,9 @@ export function WorkspaceShell({ organizationId, children }: Props) {
             })}
           </nav>
         </aside>
-        <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+        <WorkspaceRoleContext.Provider value={organization.role ?? 'STAFF'}>
+          <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+        </WorkspaceRoleContext.Provider>
       </div>
     </div>
   );
