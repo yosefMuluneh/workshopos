@@ -1,10 +1,10 @@
-import { WorkspaceCollectionPage } from '@/components/workspace/workspace-collection-page';
+import { VenueManagement } from '@/components/workspace/venue-management';
 
-export default async function Page({
+export default async function VenuesPage({
   params,
 }: {
   params: Promise<{ organizationId: string }>;
 }) {
   const { organizationId } = await params;
-  return <WorkspaceCollectionPage organizationId={organizationId} kind="venues" />;
+  return <VenueManagement organizationId={organizationId} />;
 }
