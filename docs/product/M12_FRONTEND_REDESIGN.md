@@ -20,7 +20,7 @@ The redesign must preserve existing API behavior and use persisted API data only
 | /workshops/[organizationSlug]/[workshopSlug] | Workshop detail | Published workshop description and real upcoming sessions |
 | /account | Customer account overview or sign-in | Authenticated user and reservation summary |
 | /account/reservations | Customer reservation history | Authenticated reservation list and status filters |
-| /account/settings | Customer profile and session settings | Only add editable fields when matching APIs exist |
+| /account/settings | Not exposed | The current API has no customer profile-update or account-settings contract; do not present an editable settings route until one exists |
 
 ### Organization workspace routes
 
@@ -63,7 +63,7 @@ A refined, contemporary workshop brand: warm neutral canvas, deep forest-green p
 
 - Design tokens for canvas, surface, elevated surface, ink, muted text, border, primary, success, warning, danger, focus, spacing, radius, shadow, and typography.
 - Shared primitives: Button, IconButton, Input, Select, Textarea, Badge, Card/Panel, PageHeader, EmptyState, ErrorState, Skeleton, Dialog, Dropdown, Tabs, DataTable, Pagination, and Toast.
-- Shared authenticated shell with responsive sidebar, top bar, account menu, organization switcher, breadcrumbs, and clear active-route state.
+- Shared authenticated shell with responsive mobile navigation, top bar, account menu, organization switcher, breadcrumbs, and clear active-route state.
 - Separate customer navigation, organization workspace navigation, and platform administration navigation.
 
 ## Role-aware navigation and permissions
@@ -104,3 +104,13 @@ Navigation visibility is a usability feature, not an authorization boundary. Han
 - Loading, empty, error, forbidden, and mutation feedback are consistent.
 - Existing auth, reservation, and API contracts remain compatible.
 - Formatting, lint, typecheck, tests, build, and production smoke checks pass.
+
+## Implementation checkpoint — M12 feature branch
+
+The customer directory and workshop detail pages use public API data. Public session summaries now include persisted capacity, booking-window timestamps, and venue name/address/timezone so the interface can show remaining places, booking state, and venue-local times without inventing availability. Reservation quantity choices are capped by the latest published remaining capacity; the reservation API remains authoritative.
+
+The organization workspace now includes workshop create/edit/publish/archive, session create/edit/complete/cancel, venue create/edit/deactivate, member role and invitation management, reservation detail summaries, manager-only reservation cancellation, and session participant/attendance views. The workspace shell supplies the selected membership role to its screens and blocks routes outside that role's navigation permissions. Staff can record attendance but do not see manager-only cancellation or session mutation controls.
+
+Public and organization navigation now have small-screen menu controls. Workshop directory artwork uses varied illustrations rather than repeating the same pottery graphic on every card.
+
+Still required before calling M12 fully complete: browser-level customer and organization journey tests, keyboard/screen-reader review, real narrow-viewport verification, and final CI/production smoke verification. No customer account-settings screen is exposed because the API does not currently support customer profile updates.
