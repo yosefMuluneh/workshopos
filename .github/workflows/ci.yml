@@ -94,13 +94,11 @@ jobs:
             apps/worker/src/index.ts \
             apps/worker/src/outbox.ts \
             apps/worker/src/outbox.integration.test.ts \
-            apps/worker/src/outbox.integration.test.ts \
             apps/worker/src/retry.ts \
             apps/worker/src/retry.test.ts \
             docs/architecture/ORGANIZATION_WORKSPACE.md \
             docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md \
             docs/operations/ROADMAP.md \
-            docs/operations/BACKGROUND_WORKER.md \
             docs/operations/BACKGROUND_WORKER.md \
             package.json \
             pnpm-lock.yaml
@@ -123,12 +121,14 @@ jobs:
             apps/worker/src/config/env.ts \
             apps/worker/src/index.ts \
             apps/worker/src/outbox.ts \
+            apps/worker/src/outbox.integration.test.ts \
             apps/worker/src/retry.ts \
             apps/worker/src/retry.test.ts \
             docs/architecture/ORGANIZATION_WORKSPACE.md \
             docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md \
             docs/architecture/RESERVATION_ENGINE.md \
             docs/operations/ROADMAP.md \
+            docs/operations/BACKGROUND_WORKER.md \
             packages/contracts/src/index.ts \
             package.json \
             pnpm-lock.yaml
