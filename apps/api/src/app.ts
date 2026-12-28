@@ -107,6 +107,23 @@ export function createApp({
         ? suppliedRequestId
         : randomUUID();
     response.setHeader('x-request-id', requestId);
+
+    const startedAt = process.hrtime.bigint();
+    response.once('finish', () => {
+      const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+      console.info(
+        JSON.stringify({
+          level: 'info',
+          event: 'http.request.completed',
+          requestId,
+          method: request.method,
+          path: request.path,
+          statusCode: response.statusCode,
+          durationMs: Math.round(durationMs * 100) / 100,
+        }),
+      );
+    });
+
     next();
   });
 
@@ -271,11 +288,16 @@ export function createApp({
       return;
     }
 
-    console.error('Unhandled request error', {
-      errorName: error instanceof Error ? error.name : 'UnknownError',
-      requestId: response.getHeader('x-request-id'),
-      path: request.path,
-    });
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'http.request.failed',
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        requestId: response.getHeader('x-request-id'),
+        method: request.method,
+        path: request.path,
+      }),
+    );
     response.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',
