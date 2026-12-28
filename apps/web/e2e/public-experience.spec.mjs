@@ -85,4 +85,151 @@ test.describe('public customer experience', () => {
       }
     }
   });
+  test('customer booking and organization operations work end to end', async ({ page }) => {
+    test.setTimeout(120_000);
+    const stamp = Date.now();
+    const email = `browser-e2e-${stamp}@example.test`;
+    const organizationSlug = `browser-e2e-${stamp}`;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    const registrationPromise = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/auth/register',
+    );
+    await page.getByLabel('Your name').fill('WorkshopOS Browser Test');
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password').fill('WorkshopOS-E2E-2026!');
+    await page.getByRole('button', { name: 'Create your account' }).click();
+    const registration = await registrationPromise;
+    expect(registration.status()).toBe(201);
+    const { accessToken } = await registration.json();
+    expect(accessToken).toBeTruthy();
+
+    const createdOrganization = await page.evaluate(async ({ token, slug }) => {
+      const response = await fetch('/api/backend/organizations', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Browser E2E Studio',
+          slug,
+          timezone: 'Africa/Addis_Ababa',
+        }),
+      });
+      const payload = await response.json();
+      return { status: response.status, organization: payload.organization };
+    }, { token: accessToken, slug: organizationSlug });
+    expect(createdOrganization.status).toBe(201);
+    const organization = createdOrganization.organization;
+    expect(organization.id).toBeTruthy();
+
+    await page.goto('/workspace/' + organization.id);
+    await expect(page.getByRole('heading', { name: 'Browser E2E Studio' })).toBeVisible();
+    const workspaceMenu = page.locator('button[aria-controls="workspace-navigation"]');
+    await workspaceMenu.focus();
+    await page.keyboard.press('Enter');
+    await expect(workspaceMenu).toHaveAttribute('aria-expanded', 'true');
+    const workspaceNavigation = page.getByRole('navigation', { name: 'Organization workspace' });
+    await expect(workspaceNavigation).toBeVisible();
+    await workspaceNavigation.getByRole('link', { name: 'Overview' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(workspaceNavigation).toBeHidden();
+    await expect(workspaceMenu).toBeFocused();
+
+    const workshopTitle = 'Browser E2E Workshop ' + stamp;
+    await page.goto('/workspace/' + organization.id + '/workshops');
+    await page.getByLabel('Workshop title').fill(workshopTitle);
+    await page.getByRole('button', { name: 'Create draft' }).click();
+    const workshopRow = page.locator('article').filter({ hasText: workshopTitle });
+    await expect(workshopRow).toBeVisible();
+    await workshopRow.getByRole('button', { name: 'Publish' }).click();
+    await expect(page.getByRole('status')).toContainText('Workshop published.');
+
+    const workshopResult = await page.evaluate(async ({ token, organizationId }) => {
+      const response = await fetch('/api/backend/organizations/' + organizationId + '/workshops', {
+        headers: { authorization: 'Bearer ' + token },
+      });
+      const payload = await response.json();
+      return { status: response.status, workshops: payload.workshops };
+    }, { token: accessToken, organizationId: organization.id });
+    expect(workshopResult.status).toBe(200);
+    const workshop = workshopResult.workshops.find((item) => item.title === workshopTitle);
+    expect(workshop?.slug).toBeTruthy();
+
+    await page.goto('/workspace/' + organization.id + '/venues');
+    await page.getByLabel('Venue name').fill('Browser E2E Venue');
+    await page.getByLabel('Timezone').fill('Africa/Addis_Ababa');
+    await page.getByLabel('Address').fill('Test address, Addis Ababa');
+    await page.getByRole('button', { name: 'Add venue' }).click();
+    await expect(page.getByRole('status')).toContainText('Venue created.');
+    const venueResult = await page.evaluate(async ({ token, organizationId }) => {
+      const response = await fetch('/api/backend/organizations/' + organizationId + '/venues', {
+        headers: { authorization: 'Bearer ' + token },
+      });
+      const payload = await response.json();
+      return { status: response.status, venues: payload.venues };
+    }, { token: accessToken, organizationId: organization.id });
+    expect(venueResult.status).toBe(200);
+    const venue = venueResult.venues.find((item) => item.name === 'Browser E2E Venue');
+    expect(venue?.id).toBeTruthy();
+
+    await page.goto('/workspace/' + organization.id + '/sessions');
+    const start = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const localDateTime = (date) => {
+      const pad = (value) => String(value).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+    const sessionTitle = 'Browser E2E Session ' + stamp;
+    await page.getByLabel('Workshop').selectOption(workshop.id);
+    await page.getByLabel('Session title').fill(sessionTitle);
+    await page.getByLabel('Starts at').fill(localDateTime(start));
+    await page.getByLabel('Ends at').fill(localDateTime(end));
+    await page.getByLabel('Capacity').fill('3');
+    await page.getByLabel('Venue').selectOption(venue.id);
+    await page.getByRole('button', { name: 'Create session' }).click();
+    await expect(page.getByText(sessionTitle, { exact: true })).toBeVisible();
+    const sessionResult = await page.evaluate(async ({ token, organizationId }) => {
+      const response = await fetch('/api/backend/organizations/' + organizationId + '/sessions', {
+        headers: { authorization: 'Bearer ' + token },
+      });
+      const payload = await response.json();
+      return { status: response.status, sessions: payload.sessions };
+    }, { token: accessToken, organizationId: organization.id });
+    expect(sessionResult.status).toBe(200);
+    const session = sessionResult.sessions.find((item) => item.title === sessionTitle);
+    expect(session?.id).toBeTruthy();
+
+    await page.goto('/workshops/' + organization.slug + '/' + workshop.slug);
+    await expect(page.getByRole('heading', { name: workshopTitle })).toBeVisible();
+    await page.getByRole('button', { name: 'Reserve place' }).click();
+    await page.getByLabel('Places').selectOption('2');
+    await page.getByRole('button', { name: 'Confirm reservation' }).click();
+    await expect(page.getByText('Reserved', { exact: true })).toBeVisible();
+    await page.goto('/account/reservations');
+    await expect(page.getByText(workshopTitle, { exact: true })).toBeVisible();
+
+    await page.goto('/workspace/' + organization.id + '/sessions/' + session.id + '/participants');
+    await expect(page.getByRole('heading', { name: 'Session participants' })).toBeVisible();
+    await expect(page.getByText(email)).toBeVisible();
+
+    await page.goto('/workspace/' + organization.id + '/team');
+    const inviteEmail = `teammate-${stamp}@example.test`;
+    await page.getByLabel('Email address').fill(inviteEmail);
+    await page.getByLabel('Organization role').selectOption('STAFF');
+    await page.getByRole('button', { name: 'Send invitation' }).click();
+    await expect(page.getByRole('status')).toContainText('Invitation created.');
+    const invitation = page.locator('article').filter({ hasText: inviteEmail });
+    await expect(invitation).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
+    await invitation.getByRole('button', { name: 'Revoke' }).click();
+    await expect(page.getByRole('status')).toContainText('Invitation revoked.');
+
+    await page.goto('/platform');
+    await expect(page.getByRole('heading', { name: 'Platform access required.' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Platform administration' })).toHaveCount(0);
+    await page.goto('/workspace/00000000-0000-4000-8000-000000000001');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Organization workspace' })).toHaveCount(0);
+  });
 });
