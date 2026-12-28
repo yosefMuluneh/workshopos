@@ -1,4 +1,4 @@
-/* global window, document */
+/* global window, document, URL, fetch */
 
 import { expect, test } from '@playwright/test';
 import axeModule from '@axe-core/playwright';
