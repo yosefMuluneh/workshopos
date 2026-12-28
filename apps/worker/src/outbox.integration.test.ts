@@ -89,7 +89,7 @@ test(
       assert.equal(reclaimed.rowCount, 1);
       assert.equal(reclaimed.rows[0]!.id, firstClaim.rows[0]!.id);
 
-      const attempts = await pool.query<{ attempts: number }>(
+      const attempts = await pool.query<QueryResultRow & { attempts: number }>(
         'SELECT attempts FROM outbox_events WHERE id = $1',
         [firstClaim.rows[0]!.id],
       );
