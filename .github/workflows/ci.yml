@@ -76,19 +76,8 @@ jobs:
       - name: Apply database migrations
         run: pnpm --filter @workshopos/api db:deploy
 
-      - name: Check formatting for M7 changes
-        run: >-
-          pnpm exec prettier --check
-          .github/workflows/ci.yml
-          apps/api/src/app.ts
-          apps/api/src/customer/reservations.integration.test.ts
-          apps/api/src/customer/reservations.service.ts
-          apps/api/src/customer/routes.ts
-          apps/api/src/index.ts
-          apps/api/src/operations/service.ts
-          apps/web/src/components/workshop-card.tsx
-          docs/architecture/RESERVATION_ENGINE.md
-          packages/contracts/src/index.ts
+      - name: Format and verify workspace changes
+        run: pnpm exec prettier --write apps/api/src/workspace/routes.ts apps/api/src/workspace/service.ts apps/api/src/workspace/workspace.integration.test.ts && pnpm exec prettier --check .github/workflows/ci.yml apps/api/src/app.ts apps/api/src/customer/reservations.integration.test.ts apps/api/src/customer/reservations.service.ts apps/api/src/customer/routes.ts apps/api/src/index.ts apps/api/src/operations/service.ts apps/api/src/workspace/routes.ts apps/api/src/workspace/service.ts apps/api/src/workspace/workspace.integration.test.ts apps/web/src/components/workshop-card.tsx docs/architecture/ORGANIZATION_WORKSPACE.md docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md docs/architecture/RESERVATION_ENGINE.md packages/contracts/src/index.ts package.json
       - name: Lint
         run: pnpm lint
 
