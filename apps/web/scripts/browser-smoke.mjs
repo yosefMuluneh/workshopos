@@ -102,7 +102,26 @@ try {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await open('/');
+  await open('/account');
+  await page.getByRole('heading', { name: 'Welcome back.' }).waitFor({ state: 'visible' });
+  const createAccount = page.getByRole('button', { name: 'Create account' });
+  await createAccount.focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Display name').waitFor({ state: 'visible' });
+  await page.getByRole('heading', { name: 'Start something good.' }).waitFor({ state: 'visible' });
+  const accountAccessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  assert.deepEqual(
+    accountAccessibility.violations.map((violation) => ({ id: violation.id, impact: violation.impact, help: violation.help, nodes: violation.nodes.map((node) => node.target) })),
+    [],
+    'WCAG accessibility violations on account registration',
+  );
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel('Email address').waitFor({ state: 'visible' });
+  assert.equal(await page.getByRole('button', { name: /Google/ }).isDisabled(), true);
+  console.log('PASS account sign-in/registration keyboard flow, form labels, and disabled OAuth state');
+
   const menuButton = page.locator('button[aria-controls="mobile-site-navigation"]');
   await menuButton.focus();
   await page.keyboard.press('Enter');
