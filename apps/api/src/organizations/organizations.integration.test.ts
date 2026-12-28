@@ -70,6 +70,9 @@ describe.sequential('organization API integration', () => {
       await prisma.organizationMembership.deleteMany({
         where: { organizationId: { in: organizationIds } },
       });
+      await prisma.outboxEvent.deleteMany({
+        where: { organizationId: { in: organizationIds } },
+      });
       await prisma.auditLog.deleteMany({
         where: { organizationId: { in: organizationIds } },
       });
