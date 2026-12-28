@@ -78,8 +78,8 @@ jobs:
 
       - name: Format and verify workspace changes
         run: |
+          pnpm --filter @workshopos/api exec prisma format
           pnpm exec prettier --write \
-            apps/api/prisma/schema.prisma \
             apps/api/src/customer/reservations.integration.test.ts \
             apps/api/src/customer/reservations.service.ts \
             apps/api/src/index.ts \
@@ -97,11 +97,11 @@ jobs:
             docs/architecture/ORGANIZATION_WORKSPACE.md \
             docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md \
             docs/operations/ROADMAP.md \
+            docs/operations/BACKGROUND_WORKER.md \
             package.json \
             pnpm-lock.yaml
           pnpm exec prettier --check \
             .github/workflows/ci.yml \
-            apps/api/prisma/schema.prisma \
             apps/api/src/app.ts \
             apps/api/src/customer/reservations.integration.test.ts \
             apps/api/src/customer/reservations.service.ts \
