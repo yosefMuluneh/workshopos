@@ -330,3 +330,62 @@ export type ReservationStatus = z.infer<typeof reservationStatusSchema>;
 export type CustomerReservation = z.infer<typeof customerReservationSchema>;
 export type CustomerReservationQuery = z.infer<typeof customerReservationQuerySchema>;
 export type CustomerReservationListResponse = z.infer<typeof customerReservationListResponseSchema>;
+
+
+export const createCustomerReservationRequestSchema = z.object({
+  sessionId: z.string().uuid(),
+  quantity: z.number().int().min(1).max(8),
+});
+
+export const customerReservationCreateResponseSchema = z.object({
+  reservation: z.object({
+    id: z.string().uuid(),
+    reference: z.string().min(1).max(24),
+    quantity: z.number().int().positive().max(8),
+    status: z.literal('CONFIRMED'),
+    createdAt: z.string().datetime(),
+    session: z.object({
+      id: z.string().uuid(),
+      title: z.string().nullable(),
+      startsAt: z.string().datetime(),
+      endsAt: z.string().datetime(),
+      workshop: z.object({
+        id: z.string().uuid(),
+        slug: z.string(),
+        title: z.string(),
+      }),
+      organization: z.object({
+        name: z.string(),
+        slug: z.string(),
+      }),
+      venue: z
+        .object({
+          name: z.string(),
+          address: z.string().nullable(),
+          timezone: z.string().nullable(),
+        })
+        .nullable(),
+    }),
+  }),
+});
+
+export const customerReservationCancelResponseSchema = z.object({
+  reservation: z.object({
+    id: z.string().uuid(),
+    reference: z.string(),
+    quantity: z.number().int().positive(),
+    status: z.literal('CANCELLED'),
+    cancelledAt: z.string().datetime().nullable(),
+    updatedAt: z.string().datetime(),
+  }),
+});
+
+export type CreateCustomerReservationRequest = z.infer<
+  typeof createCustomerReservationRequestSchema
+>;
+export type CustomerReservationCreateResponse = z.infer<
+  typeof customerReservationCreateResponseSchema
+>;
+export type CustomerReservationCancelResponse = z.infer<
+  typeof customerReservationCancelResponseSchema
+>;
