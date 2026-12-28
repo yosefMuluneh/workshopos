@@ -308,6 +308,27 @@ export class ReservationService {
         });
 
         const response = mapReservation(created as Parameters<typeof mapReservation>[0]);
+        const recipient = await tx.user.findUnique({
+          where: { id: userId },
+          select: { email: true },
+        });
+        if (!recipient) throw new Error('Reservation customer disappeared during creation.');
+        await tx.outboxEvent.create({
+          data: {
+            organizationId: allocated[0]!.organizationId,
+            eventType: 'reservation.created',
+            aggregateType: 'RESERVATION',
+            aggregateId: created.id,
+            payload: {
+              email: recipient.email,
+              reference: created.reference,
+              quantity: created.quantity,
+              workshopTitle: created.session.workshop.title,
+              organizationName: created.session.workshop.organization.name,
+              startsAt: created.session.startsAt.toISOString(),
+            },
+          },
+        });
         await tx.auditLog.create({
           data: {
             organizationId: allocated[0]!.organizationId,
@@ -368,7 +389,18 @@ export class ReservationService {
           sessionId: true,
           quantity: true,
           status: true,
-          session: { select: { startsAt: true } },
+          user: { select: { email: true } },
+          session: {
+            select: {
+              startsAt: true,
+              workshop: {
+                select: {
+                  title: true,
+                  organization: { select: { name: true } },
+                },
+              },
+            },
+          },
         },
       });
       if (!current) {
@@ -410,6 +442,24 @@ export class ReservationService {
         throw new Error('Reservation capacity invariant violated during cancellation.');
       }
 
+      await tx.outboxEvent.create({
+        data: {
+          organizationId: current.organizationId,
+          eventType: 'reservation.cancelled',
+          aggregateType: 'RESERVATION',
+          aggregateId: current.id,
+          payload: {
+            email: current.user.email,
+            reference: (await tx.reservation.findUniqueOrThrow({
+              where: { id: current.id },
+              select: { reference: true },
+            })).reference,
+            workshopTitle: current.session.workshop.title,
+            organizationName: current.session.workshop.organization.name,
+            startsAt: current.session.startsAt.toISOString(),
+          },
+        },
+      });
       await tx.auditLog.create({
         data: {
           organizationId: current.organizationId,
