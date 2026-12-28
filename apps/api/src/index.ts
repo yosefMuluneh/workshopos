@@ -72,7 +72,7 @@ async function start(): Promise<void> {
     workspaceService,
     platformAdminService,
     authRateLimiters: createAuthRateLimiters(redis),
-    secureCookies: env.NODE_ENV === 'production',
+    secureCookies: env.AUTH_COOKIE_SECURE === undefined ? env.NODE_ENV === 'production' : env.AUTH_COOKIE_SECURE === 'true',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
   });
 
