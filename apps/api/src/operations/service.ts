@@ -600,6 +600,8 @@ export class WorkshopOperationsService {
   async cancelSession(userId: string, organizationId: string, sessionId: string) {
     await this.authorize(userId, organizationId, true);
     return this.db.$transaction(async (tx) => {
+      // Session-first locking is shared with customer reservation cancellation.
+      // It serializes all capacity and reservation lifecycle changes for this session.
       await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${sessionId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
       const session = await tx.session.findFirst({ where: { id: sessionId, organizationId } });
       if (!session) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
@@ -609,9 +611,19 @@ export class WorkshopOperationsService {
           'SESSION_NOT_SCHEDULED',
           'Only scheduled sessions can be cancelled.',
         );
+
+      const cancelledReservations = await tx.reservation.updateMany({
+        where: { sessionId, organizationId, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED', cancelledAt: new Date() },
+      });
+
       const changed = await tx.session.updateMany({
-        where: { id: sessionId, organizationId, status: 'SCHEDULED' },
-        data: { status: 'CANCELLED' },
+        where: {
+          id: sessionId,
+          organizationId,
+          status: 'SCHEDULED',
+        },
+        data: { status: 'CANCELLED', reservedCount: 0 },
       });
       if (changed.count !== 1)
         throw new AuthError(
@@ -619,6 +631,7 @@ export class WorkshopOperationsService {
           'SESSION_NOT_SCHEDULED',
           'Only scheduled sessions can be cancelled.',
         );
+
       const updated = await tx.session.findFirstOrThrow({
         where: { id: sessionId, organizationId },
       });
@@ -629,6 +642,7 @@ export class WorkshopOperationsService {
           action: 'SESSION_CANCELLED',
           targetType: 'SESSION',
           targetId: sessionId,
+          metadata: { reservationsCancelled: cancelledReservations.count },
         },
       });
       return updated;
