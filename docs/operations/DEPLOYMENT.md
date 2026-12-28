@@ -79,7 +79,7 @@ Set `TRUST_PROXY_HOPS` to the exact number of trusted reverse proxies in front o
 docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
 ```
 
-Compose waits for PostgreSQL and Redis health, runs the one-shot migration service, starts the worker, then starts the API and web application. The API readiness check requires PostgreSQL, Redis, and a fresh running-worker heartbeat. The web service waits for API readiness.
+Compose waits for PostgreSQL and Redis health, runs the one-shot migration service, starts the worker, then starts the API and web application. The API readiness check requires PostgreSQL, Redis, and a fresh running-worker heartbeat. The web process may start once the API container has started; the deployment smoke check and reverse-proxy health monitoring must verify API readiness separately.
 
 Inspect service state and logs:
 
