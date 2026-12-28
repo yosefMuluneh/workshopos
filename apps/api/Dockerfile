@@ -6,6 +6,7 @@ WORKDIR /app
 
 ENV DATABASE_URL="postgresql://workshopos:build-only@localhost:5432/workshopos?schema=public"
 
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN npm install --global pnpm@12.30.1
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
