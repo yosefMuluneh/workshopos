@@ -10,6 +10,7 @@ import { PublicExperienceService } from './service.js';
 const suffix = randomUUID().slice(0, 8);
 const organizationSlug = 'public-test-' + suffix;
 const organizationIds: string[] = [];
+const venueIds: string[] = [];
 const categorySlug = 'public-category-' + suffix;
 const app = createApp({
   checkDatabase: async () => undefined,
@@ -26,6 +27,16 @@ describe.sequential('public workshop discovery API integration', () => {
     const category = await prisma.category.create({
       data: { name: 'Public Category ' + suffix, slug: categorySlug, isActive: true },
     });
+
+    const venue = await prisma.venue.create({
+      data: {
+        organizationId: organization.id,
+        name: 'Public Test Studio',
+        address: '1 Workshop Lane',
+        timezone: 'Africa/Addis_Ababa',
+      },
+    });
+    venueIds.push(venue.id);
 
     const publicWorkshop = await prisma.workshop.create({
       data: {
@@ -45,9 +56,13 @@ describe.sequential('public workshop discovery API integration', () => {
         organizationId: organization.id,
         workshopId: publicWorkshop.id,
         title: 'Saturday Session',
+        venueId: venue.id,
         startsAt: new Date(Date.now() + 7 * 86_400_000),
         endsAt: new Date(Date.now() + 7 * 86_400_000 + 3_600_000),
+        bookingOpensAt: new Date(Date.now() - 86_400_000),
+        bookingClosesAt: new Date(Date.now() + 6 * 86_400_000),
         capacity: 20,
+        reservedCount: 4,
       },
     });
 
@@ -77,6 +92,7 @@ describe.sequential('public workshop discovery API integration', () => {
     if (organizationIds.length) {
       await prisma.session.deleteMany({ where: { organizationId: { in: organizationIds } } });
       await prisma.workshop.deleteMany({ where: { organizationId: { in: organizationIds } } });
+      if (venueIds.length) await prisma.venue.deleteMany({ where: { id: { in: venueIds } } });
       await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } });
     }
     await prisma.category.deleteMany({ where: { slug: categorySlug } });
@@ -131,7 +147,18 @@ describe.sequential('public workshop discovery API integration', () => {
       description: 'A detailed public workshop description.',
     });
     expect(response.body.workshop.upcomingSessions).toHaveLength(1);
-    expect(response.body.workshop.upcomingSessions[0].title).toBe('Saturday Session');
+    expect(response.body.workshop.upcomingSessions[0]).toMatchObject({
+      title: 'Saturday Session',
+      capacity: 20,
+      reservedCount: 4,
+      venue: {
+        name: 'Public Test Studio',
+        address: '1 Workshop Lane',
+        timezone: 'Africa/Addis_Ababa',
+      },
+    });
+    expect(response.body.workshop.upcomingSessions[0].bookingOpensAt).toBeTruthy();
+    expect(response.body.workshop.upcomingSessions[0].bookingClosesAt).toBeTruthy();
     expect(response.body.workshop).not.toHaveProperty('organizationId');
   });
 
