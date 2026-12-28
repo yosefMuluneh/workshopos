@@ -165,19 +165,23 @@ export class ReservationService {
           return existing.response as unknown as ReservationResponse;
         }
 
+        const expiresAt = new Date(now.getTime() + IDEMPOTENCY_TTL_MS);
         if (existing) {
-          await tx.idempotencyRecord.delete({ where: { id: existing.id } });
+          await tx.idempotencyRecord.update({
+            where: { id: existing.id },
+            data: { requestHash: hash, response: null, expiresAt },
+          });
+        } else {
+          await tx.idempotencyRecord.create({
+            data: {
+              userId,
+              operation: CREATE_OPERATION,
+              key: idempotencyKey,
+              requestHash: hash,
+              expiresAt,
+            },
+          });
         }
-
-        await tx.idempotencyRecord.create({
-          data: {
-            userId,
-            operation: CREATE_OPERATION,
-            key: idempotencyKey,
-            requestHash: hash,
-            expiresAt: new Date(now.getTime() + IDEMPOTENCY_TTL_MS),
-          },
-        });
 
         const existingReservation = await tx.reservation.findFirst({
           where: { userId, sessionId: input.sessionId, status: 'CONFIRMED' },
