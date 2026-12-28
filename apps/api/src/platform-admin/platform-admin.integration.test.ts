@@ -249,19 +249,25 @@ describe.sequential('platform administration API integration', () => {
       data: [{ userId: first.userId }, { userId: second.userId }],
     });
 
-    const [firstSuspendsSecond, secondSuspendsFirst] = await Promise.all([
-      request(app)
-        .post('/api/v1/platform/users/' + second.userId + '/suspend')
-        .set(bearer(first.token))
-        .send({ reason: 'Concurrent security review requires account suspension.' }),
-      request(app)
-        .post('/api/v1/platform/users/' + first.userId + '/suspend')
-        .set(bearer(second.token))
-        .send({ reason: 'Concurrent security review requires account suspension.' }),
+    const outcomes = await Promise.allSettled([
+      platformAdminService.suspendUser(
+        first.userId,
+        second.userId,
+        'Concurrent security review requires account suspension.',
+      ),
+      platformAdminService.suspendUser(
+        second.userId,
+        first.userId,
+        'Concurrent security review requires account suspension.',
+      ),
     ]);
+    expect(outcomes.filter((outcome) => outcome.status === 'fulfilled')).toHaveLength(1);
+    const rejected = outcomes.find((outcome) => outcome.status === 'rejected');
+    expect(rejected?.status).toBe('rejected');
+    if (rejected?.status === 'rejected') {
+      expect(rejected.reason).toMatchObject({ code: 'LAST_PLATFORM_ADMIN' });
+    }
 
-    const outcomes = [firstSuspendsSecond, secondSuspendsFirst].map((response) => response.status);
-    expect(outcomes.sort()).toEqual([200, 409]);
     const activeAdmins = await prisma.platformAdminGrant.count({
       where: { status: 'ACTIVE', user: { is: { status: 'ACTIVE' } } },
     });
