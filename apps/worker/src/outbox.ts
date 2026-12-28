@@ -165,12 +165,15 @@ function buildMessage(event: OutboxEvent): EmailMessage {
 
 async function sendEmail(event: OutboxEvent, message: EmailMessage): Promise<void> {
   if (env.EMAIL_PROVIDER === 'console') {
-    console.info('[WORKSHOPOS EMAIL - DEVELOPMENT ONLY]', {
-      eventId: event.id,
-      to: message.to,
-      subject: message.subject,
-      text: message.text,
-    });
+    console.info(
+      JSON.stringify({
+        level: 'info',
+        event: 'outbox.email.development_skipped',
+        eventId: event.id,
+        eventType: event.event_type,
+        subject: message.subject,
+      }),
+    );
     return;
   }
 
@@ -192,11 +195,12 @@ async function sendEmail(event: OutboxEvent, message: EmailMessage): Promise<voi
   });
 
   if (!response.ok) {
-    const responseBody = (await response.text()).slice(0, 500);
+    // Provider response bodies can contain recipient data or request metadata.
+    // Keep only the status code so retries and persisted errors remain safe to log.
     if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-      throw new PermanentDeliveryError('Email provider rejected the message (' + response.status + '): ' + responseBody);
+      throw new PermanentDeliveryError('Email provider rejected the message (HTTP ' + response.status + ').');
     }
-    throw new Error('Email provider request failed (' + response.status + '): ' + responseBody);
+    throw new Error('Email provider request failed (HTTP ' + response.status + ').');
   }
 }
 
@@ -263,7 +267,7 @@ async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
        WHERE id = $1 AND published_at IS NULL`,
       [event.id, message],
     );
-    console.error('Outbox event moved to failed state.', { eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message });
+    console.error(JSON.stringify({ level: 'error', event: 'outbox.delivery.failed', eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message }));
     return;
   }
   await pool.query(
@@ -274,7 +278,7 @@ async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
      WHERE id = $1 AND published_at IS NULL`,
     [event.id, retryDelaySeconds(event.attempts), message],
   );
-  console.warn('Outbox event delivery will be retried.', { eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message });
+  console.warn(JSON.stringify({ level: 'warn', event: 'outbox.delivery.retry_scheduled', eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message }));
 }
 
 async function processEvent(event: OutboxEvent): Promise<void> {
@@ -286,12 +290,14 @@ async function processEvent(event: OutboxEvent): Promise<void> {
 export async function runWorker(): Promise<void> {
   const workerId = env.WORKER_INSTANCE_ID ?? 'outbox-' + hostname() + '-' + process.pid;
   await writeHeartbeat(workerId, 'RUNNING');
-  console.info('WorkshopOS outbox worker started.', {
+  console.info(JSON.stringify({
+    level: 'info',
+    event: 'outbox.worker.started',
     workerId,
     provider: env.EMAIL_PROVIDER,
     pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
     batchSize: env.WORKER_BATCH_SIZE,
-  });
+  }));
 
   let stopping = false;
   const stop = () => {
@@ -332,12 +338,14 @@ export async function runWorker(): Promise<void> {
     process.removeListener('SIGINT', stop);
     process.removeListener('SIGTERM', stop);
     await writeHeartbeat(workerId, 'STOPPED').catch((error: unknown) => {
-      console.error('Could not mark worker heartbeat as stopped.', {
+      console.error(JSON.stringify({
+        level: 'error',
+        event: 'outbox.worker.heartbeat_stop_failed',
         workerId,
         errorName: error instanceof Error ? error.name : 'UnknownError',
-      });
+      }));
     });
     await pool.end();
-    console.info('WorkshopOS outbox worker stopped.', { workerId });
+    console.info(JSON.stringify({ level: 'info', event: 'outbox.worker.stopped', workerId }));
   }
 }
