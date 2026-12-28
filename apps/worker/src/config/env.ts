@@ -43,6 +43,20 @@ const envSchema = z
         message: 'Production must use the Resend email provider.',
       });
     }
+    if (value.NODE_ENV === 'production' && new URL(value.APP_BASE_URL).protocol !== 'https:') {
+      context.addIssue({
+        code: 'custom',
+        path: ['APP_BASE_URL'],
+        message: 'Production APP_BASE_URL must use HTTPS.',
+      });
+    }
+    if (value.NODE_ENV === 'production' && !process.env.EMAIL_FROM) {
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'EMAIL_FROM must be explicitly configured in production.',
+      });
+    }
   });
 
 export const env = envSchema.parse(process.env);
