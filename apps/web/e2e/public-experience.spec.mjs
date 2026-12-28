@@ -28,7 +28,7 @@ test.describe('public customer experience', () => {
     await navigation.getByRole('link', { name: 'Explore workshops' }).focus();
     await page.keyboard.press('Escape');
     await expect(navigation).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+    await expect(trigger).toBeFocused();
   });
 
   test('account access controls expose labels and disabled future providers clearly', async ({ page }) => {
