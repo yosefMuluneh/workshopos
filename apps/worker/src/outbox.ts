@@ -1,4 +1,5 @@
 import { createDecipheriv } from 'node:crypto';
+import { hostname } from 'node:os';
 
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
@@ -199,6 +200,18 @@ async function sendEmail(event: OutboxEvent, message: EmailMessage): Promise<voi
   }
 }
 
+async function writeHeartbeat(workerId: string, status: 'RUNNING' | 'STOPPED'): Promise<void> {
+  await pool.query(
+    `INSERT INTO worker_heartbeats (worker_id, status, last_seen_at, updated_at)
+     VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     ON CONFLICT (worker_id) DO UPDATE
+     SET status = EXCLUDED.status,
+         last_seen_at = EXCLUDED.last_seen_at,
+         updated_at = CURRENT_TIMESTAMP`,
+    [workerId, status],
+  );
+}
+
 async function claimBatch(client: PoolClient): Promise<OutboxEvent[]> {
   await client.query('BEGIN');
   try {
@@ -271,7 +284,10 @@ async function processEvent(event: OutboxEvent): Promise<void> {
 }
 
 export async function runWorker(): Promise<void> {
+  const workerId = env.WORKER_INSTANCE_ID ?? 'outbox-' + hostname() + '-' + process.pid;
+  await writeHeartbeat(workerId, 'RUNNING');
   console.info('WorkshopOS outbox worker started.', {
+    workerId,
     provider: env.EMAIL_PROVIDER,
     pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
     batchSize: env.WORKER_BATCH_SIZE,
@@ -295,6 +311,7 @@ export async function runWorker(): Promise<void> {
       }
 
       if (events.length === 0) {
+        await writeHeartbeat(workerId, 'RUNNING');
         await new Promise((resolve) => setTimeout(resolve, env.WORKER_POLL_INTERVAL_MS));
         continue;
       }
@@ -309,11 +326,18 @@ export async function runWorker(): Promise<void> {
           }
         }),
       );
+      await writeHeartbeat(workerId, 'RUNNING');
     }
   } finally {
     process.removeListener('SIGINT', stop);
     process.removeListener('SIGTERM', stop);
+    await writeHeartbeat(workerId, 'STOPPED').catch((error: unknown) => {
+      console.error('Could not mark worker heartbeat as stopped.', {
+        workerId,
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+      });
+    });
     await pool.end();
-    console.info('WorkshopOS outbox worker stopped.');
+    console.info('WorkshopOS outbox worker stopped.', { workerId });
   }
 }
