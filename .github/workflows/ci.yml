@@ -115,6 +115,7 @@ jobs:
             apps/web/src/app/workspace/[organizationId]/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/workshops/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/sessions/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/[sessionId]/participants/page.tsx \
             apps/web/src/app/workspace/[organizationId]/venues/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/reservations/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/team/page.tsx  \
@@ -194,6 +195,7 @@ jobs:
             apps/web/src/app/workspace/[organizationId]/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/workshops/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/sessions/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/[sessionId]/participants/page.tsx \
             apps/web/src/app/workspace/[organizationId]/venues/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/reservations/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/team/page.tsx  \
