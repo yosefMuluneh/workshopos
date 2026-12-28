@@ -104,7 +104,7 @@ Create a compressed logical backup before each production migration:
 
 ```bash
 docker compose --env-file .env.production -f docker-compose.production.yml exec -T postgres \
-  pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom > "workshopos-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > "workshopos-$(date -u +%Y%m%dT%H%M%SZ).dump"
 ```
 
 Store backups encrypted and off-host. Define and test retention and restore objectives before production launch.
@@ -113,7 +113,7 @@ Restore into a separate or deliberately selected database after verifying the ba
 
 ```bash
 cat workshopos-backup.dump | docker compose --env-file .env.production -f docker-compose.production.yml exec -T postgres \
-  pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner'
 ```
 
 A restore is destructive to the target database. Confirm the target and obtain the required operational approval before running it.
