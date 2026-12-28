@@ -6,14 +6,14 @@ M8 provides the organization-side operational view of reservations and participa
 
 ## Role policy
 
-| Capability | Owner | Admin | Workshop Manager | Staff |
-|---|---:|---:|---:|---:|
-| Read organization dashboard | Yes | Yes | Yes | Yes |
-| Read reservations and participant details | Yes | Yes | Yes | Yes |
-| Cancel a confirmed reservation before session start | Yes | Yes | Yes | No |
-| Mark a started session's confirmed reservation ATTENDED or NO_SHOW | Yes | Yes | Yes | Yes |
-| Change workshop/session configuration | Yes | Yes | Yes | No |
-| Manage members and invitations | Yes | No | No | No |
+| Capability                                                         | Owner | Admin | Workshop Manager | Staff |
+| ------------------------------------------------------------------ | ----: | ----: | ---------------: | ----: |
+| Read organization dashboard                                        |   Yes |   Yes |              Yes |   Yes |
+| Read reservations and participant details                          |   Yes |   Yes |              Yes |   Yes |
+| Cancel a confirmed reservation before session start                |   Yes |   Yes |              Yes |    No |
+| Mark a started session's confirmed reservation ATTENDED or NO_SHOW |   Yes |   Yes |              Yes |   Yes |
+| Change workshop/session configuration                              |   Yes |   Yes |              Yes |    No |
+| Manage members and invitations                                     |   Yes |    No |               No |    No |
 
 Platform-admin grants do not substitute for organization membership. A user who is not an active member receives a not-found response for workspace resources. A suspended organization is unavailable to all member workspace routes.
 
@@ -21,14 +21,14 @@ Platform-admin grants do not substitute for organization membership. A user who 
 
 All routes require a bearer access token.
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /api/v1/organizations/:organizationId/workspace/dashboard | Persisted organization metrics and upcoming sessions |
-| GET | /api/v1/organizations/:organizationId/workspace/reservations | Paginated, filterable reservation list |
-| GET | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId | Reservation and participant detail |
-| POST | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/cancel | Manager cancellation with one capacity release |
-| GET | /api/v1/organizations/:organizationId/workspace/sessions/:sessionId/participants | Session participant list |
-| PATCH | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/attendance | Mark a confirmed reservation ATTENDED or NO_SHOW |
+| Method | Path                                                                                   | Purpose                                              |
+| ------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| GET    | /api/v1/organizations/:organizationId/workspace/dashboard                              | Persisted organization metrics and upcoming sessions |
+| GET    | /api/v1/organizations/:organizationId/workspace/reservations                           | Paginated, filterable reservation list               |
+| GET    | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId            | Reservation and participant detail                   |
+| POST   | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/cancel     | Manager cancellation with one capacity release       |
+| GET    | /api/v1/organizations/:organizationId/workspace/sessions/:sessionId/participants       | Session participant list                             |
+| PATCH  | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/attendance | Mark a confirmed reservation ATTENDED or NO_SHOW     |
 
 ### Reservation list filters
 
