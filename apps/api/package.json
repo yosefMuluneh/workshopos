@@ -14,7 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "platform-admin:grant": "tsx src/platform-admin/grant-cli.ts"
+    "platform-admin:grant": "node --env-file-if-exists=../../.env --import tsx src/platform-admin/grant-cli.ts"
   },
   "dependencies": {
     "@workshopos/contracts": "workspace:*",
