@@ -7,11 +7,11 @@ export type WorkspaceReservationStatus =
 export type WorkspaceReservationListInput = {
   page: number;
   pageSize: number;
-  status?: WorkspaceReservationStatus;
-  sessionId?: string;
-  search?: string;
-  from?: Date;
-  to?: Date;
+  status?: WorkspaceReservationStatus | undefined;
+  sessionId?: string | undefined;
+  search?: string | undefined;
+  from?: Date | undefined;
+  to?: Date | undefined;
 };
 
 export type AttendanceStatus = 'ATTENDED' | 'NO_SHOW';
