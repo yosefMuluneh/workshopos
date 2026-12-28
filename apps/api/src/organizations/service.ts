@@ -1,4 +1,4 @@
-import { createOpaqueToken, hashOpaqueToken } from '../auth/crypto.js';
+import { createOpaqueToken, encryptToken, hashOpaqueToken } from '../auth/crypto.js';
 import { AuthError } from '../auth/errors.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
@@ -60,7 +60,10 @@ function isUniqueConflict(error: unknown): boolean {
 }
 
 export class OrganizationService {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly tokenEncryptionKey: Buffer,
+  ) {}
 
   private async membership(userId: string, organizationId: string) {
     const membership = await this.db.organizationMembership.findFirst({
@@ -271,7 +274,7 @@ export class OrganizationService {
     emailInput: string,
     role: Exclude<OrganizationRole, 'OWNER'>,
   ) {
-    await this.authorize(actorUserId, organizationId, 'invitations:manage');
+    const membership = await this.authorize(actorUserId, organizationId, 'invitations:manage');
     const email = emailInput.trim().toLowerCase();
     const existingUser = await this.db.user.findUnique({
       where: { email },
@@ -293,6 +296,7 @@ export class OrganizationService {
     const token = createOpaqueToken();
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const encryptedToken = encryptToken(token, this.tokenEncryptionKey);
     const invitation = await this.db.$transaction(async (tx) => {
       await tx.organizationInvitation.updateMany({
         where: { organizationId, email, status: 'PENDING' },
@@ -315,6 +319,23 @@ export class OrganizationService {
           status: true,
           expiresAt: true,
           createdAt: true,
+        },
+      });
+      await tx.outboxEvent.create({
+        data: {
+          organizationId,
+          eventType: 'organization.invitation.created',
+          aggregateType: 'ORGANIZATION_INVITATION',
+          aggregateId: created.id,
+          payload: {
+            email,
+            role,
+            organizationName: membership.organization.name,
+            expiresAt: expiresAt.toISOString(),
+            tokenCiphertext: encryptedToken.ciphertext,
+            tokenNonce: encryptedToken.nonce,
+            tokenTag: encryptedToken.tag,
+          },
         },
       });
       await tx.auditLog.create({
