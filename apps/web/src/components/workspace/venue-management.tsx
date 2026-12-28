@@ -10,7 +10,7 @@ export function VenueManagement({ organizationId }: { organizationId: string }) 
   const [venues, setVenues] = useState<Venue[]>([]);
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
-  const [timezone, setTimezone] = useState('Africa/Addis_Ababa');
+  const [timezone, setTimezone] = useState('UTC');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
