@@ -51,8 +51,7 @@ function reservationReference(): string {
   return randomBytes(12).toString('hex').toUpperCase();
 }
 
-function mapReservation(
-  row: {
+function mapReservation(row: {
     id: string;
     reference: string;
     quantity: number;
@@ -71,8 +70,7 @@ function mapReservation(
       };
       venue: { name: string; address: string | null; timezone: string | null } | null;
     };
-  },
-): ReservationResponse {
+}): ReservationResponse {
   return {
     reservation: {
       id: row.id,
