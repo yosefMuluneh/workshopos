@@ -21,7 +21,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
         <nav className="flex min-w-0 items-center gap-3 text-xs font-medium sm:gap-6" aria-label="Main navigation">
           <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/#discover">Explore</Link>
           {user ? <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/account/reservations">Reservations</Link> : null}
-          {user ? <Link className="hidden text-[var(--muted)] transition-colors hover:text-[var(--primary)] sm:inline" href="/workspace">Workspace</Link> : null}
+          {user ? <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/workspace"><span className="hidden sm:inline">Workspace</span><span className="sm:hidden">Manage</span></Link> : null}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
