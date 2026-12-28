@@ -13,7 +13,7 @@ pnpm dev:api
 pnpm dev:worker
 ```
 
-The default `EMAIL_PROVIDER=console` provider writes the recipient, subject, and message to the worker log. It is intended only for local development and automated tests.
+The default `EMAIL_PROVIDER=console` provider does not send mail. It writes only the outbox event ID, event type, and subject to the worker log; recipient addresses, message bodies, and token-bearing links are deliberately excluded. Use a local email-capture service if you need to inspect rendered messages during development.
 
 ## Production configuration
 
