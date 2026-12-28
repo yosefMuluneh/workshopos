@@ -492,6 +492,10 @@ export type OrganizationWorkspaceDashboardResponse = z.infer<
   typeof organizationWorkspaceDashboardResponseSchema
 >;
 
+export const organizationCategoryListResponseSchema = z.object({
+  categories: z.array(categorySchema),
+});
+
 export const organizationWorkshopListResponseSchema = z.object({
   workshops: z.array(
     workshopSchema.extend({
