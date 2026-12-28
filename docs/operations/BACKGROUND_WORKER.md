@@ -17,7 +17,7 @@ The default `EMAIL_PROVIDER=console` provider writes the recipient, subject, and
 
 ## Production configuration
 
-The worker requires the same `DATABASE_URL` and `AUTH_TOKEN_ENCRYPTION_KEY` as the API. It also requires:
+The worker requires the same `DATABASE_URL` and `AUTH_TOKEN_ENCRYPTION_KEY` as the API. It publishes a per-instance heartbeat to `worker_heartbeats`; API readiness fails if no running worker has reported within `WORKER_HEARTBEAT_MAX_AGE_SECONDS`. Set `WORKER_INSTANCE_ID` only when you need a stable operator-visible instance label; otherwise the worker uses its hostname and process ID. It also requires:
 
 - `APP_BASE_URL`: public HTTPS origin used to construct customer links.
 - `EMAIL_PROVIDER=resend`.
@@ -35,6 +35,7 @@ Use the same token-encryption key across API instances and workers. Rotate it on
 4. Transient failures clear the lease and set `available_at` using bounded exponential backoff (15 seconds through one hour).
 5. Invalid payloads and non-retryable provider 4xx responses move directly to `failed_at`; exhausted retries do the same.
 6. A worker crash leaves a lease that another worker can reclaim after five minutes.
+7. Each worker instance updates its heartbeat while polling and marks itself `STOPPED` during graceful shutdown. Abrupt termination is detected when its heartbeat becomes stale.
 
 This is an at-least-once delivery pipeline. Provider idempotency reduces duplicate sends when a worker crashes after the provider accepts a message but before PostgreSQL records success. Do not assume arbitrary email providers offer the same idempotency guarantees.
 
