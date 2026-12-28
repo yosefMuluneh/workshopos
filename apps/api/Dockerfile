@@ -1,4 +1,4 @@
-FROM node:26-bookworm-slim
+FROM node:26-bookworm-slim AS build
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -15,6 +15,11 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 RUN pnpm --filter @workshopos/api build
+
+FROM build AS migrate
+CMD ["pnpm", "--filter", "@workshopos/api", "db:deploy"]
+
+FROM build AS runtime
 RUN pnpm install --prod --frozen-lockfile
 RUN chown -R node:node /app
 
