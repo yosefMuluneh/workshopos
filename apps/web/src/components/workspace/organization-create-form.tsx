@@ -13,7 +13,7 @@ import { useAuth } from '@/components/auth-provider';
 const fieldClass = 'mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10';
 
 export function OrganizationCreateForm() {
-  const { apiFetch } = useAuth();
+  const { apiFetch, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -63,6 +63,20 @@ export function OrganizationCreateForm() {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (authLoading) {
+    return <main className="mx-auto max-w-5xl px-5 py-16"><div className="h-8 w-64 animate-pulse rounded bg-[var(--surface-muted)]" /><div className="mt-8 h-96 animate-pulse rounded-2xl bg-[var(--surface)]" /></main>;
+  }
+
+  if (!user) {
+    return (
+      <main className="mx-auto max-w-3xl px-5 py-20 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight">Sign in to create a workspace.</h1>
+        <p className="mt-3 text-sm text-[var(--muted)]">Create an account or sign in before setting up your organization.</p>
+        <Link href="/account" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white">Sign in or create account</Link>
+      </main>
+    );
   }
 
   return (
