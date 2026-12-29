@@ -156,9 +156,6 @@ test.describe('public customer experience', () => {
     await page.getByRole('button', { name: 'Create draft' }).click();
     const workshopRow = page.locator('article').filter({ hasText: workshopTitle });
     await expect(workshopRow).toBeVisible();
-    await workshopRow.getByRole('button', { name: 'Publish' }).click();
-    await expect(page.getByRole('status')).toContainText('Workshop published.');
-
     const workshopResult = await page.evaluate(async ({ token, organizationId }) => {
       const response = await fetch('/api/backend/organizations/' + organizationId + '/workshops', {
         headers: { authorization: 'Bearer ' + token },
@@ -213,6 +210,12 @@ test.describe('public customer experience', () => {
     expect(sessionResult.status).toBe(200);
     const session = sessionResult.sessions.find((item) => item.title === sessionTitle);
     expect(session?.id).toBeTruthy();
+
+    // Publishing requires at least one future scheduled session.
+    await page.goto('/workspace/' + organization.id + '/workshops');
+    const publishRow = page.locator('article').filter({ hasText: workshopTitle });
+    await publishRow.getByRole('button', { name: 'Publish' }).click();
+    await expect(page.getByRole('status')).toContainText('Workshop published.');
 
     await page.goto('/workshops/' + organization.slug + '/' + workshop.slug);
     await expect(page.getByRole('heading', { name: workshopTitle })).toBeVisible();
