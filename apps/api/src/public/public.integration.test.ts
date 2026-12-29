@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../db/client.js';
 import { createApp } from '../app.js';
 import { PublicExperienceService } from './service.js';
+import { publicWorkshopDetailResponseSchema } from '@workshopos/contracts';
 
 const suffix = randomUUID().slice(0, 8);
 const organizationSlug = 'public-test-' + suffix;
@@ -142,6 +143,8 @@ describe.sequential('public workshop discovery API integration', () => {
       '/api/v1/workshops/' + organizationSlug + '/public-workshop',
     );
     expect(response.status).toBe(200);
+    const contractResult = publicWorkshopDetailResponseSchema.safeParse(response.body);
+    expect(contractResult.success, contractResult.success ? undefined : JSON.stringify(contractResult.error.issues)).toBe(true);
     expect(response.body.workshop).toMatchObject({
       slug: 'public-workshop',
       description: 'A detailed public workshop description.',
