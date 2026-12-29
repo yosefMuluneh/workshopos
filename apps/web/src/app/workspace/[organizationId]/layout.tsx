@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { WorkspaceShell } from '@/components/workspace/workspace-shell';
+import { SiteHeader } from '@/components/site-header';
 
 export default async function OrganizationWorkspaceLayout({
   children,
@@ -10,5 +11,10 @@ export default async function OrganizationWorkspaceLayout({
   params: Promise<{ organizationId: string }>;
 }>) {
   const { organizationId } = await params;
-  return <WorkspaceShell organizationId={organizationId}>{children}</WorkspaceShell>;
+  return (
+    <>
+      <SiteHeader />
+      <WorkspaceShell organizationId={organizationId}>{children}</WorkspaceShell>
+    </>
+  );
 }
