@@ -71,7 +71,13 @@ export async function getPublicWorkshopDetail(
   const parsed = publicWorkshopDetailResponseSchema.safeParse(payload);
 
   if (!parsed.success) {
-    throw new Error('The workshop details returned an unexpected response.');
+    const issues = parsed.error.issues
+      .map((issue) => issue.path.join('.') || '(response)')
+      .slice(0, 8)
+      .join(', ');
+    throw new Error(
+      'The workshop details returned an unexpected response. Invalid fields: ' + issues,
+    );
   }
 
   return parsed.data;
