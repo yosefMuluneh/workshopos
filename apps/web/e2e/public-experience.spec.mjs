@@ -153,36 +153,34 @@ test.describe('public customer experience', () => {
     const workshopTitle = 'Browser E2E Workshop ' + stamp;
     await page.goto('/workspace/' + organization.id + '/workshops');
     await page.getByLabel('Workshop title').fill(workshopTitle);
+    const workshopCreateResponse = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/workshops' &&
+      response.request().method() === 'POST',
+    );
     await page.getByRole('button', { name: 'Create draft' }).click();
+    const workshopCreated = await workshopCreateResponse;
+    expect(workshopCreated.status()).toBe(201);
+    const workshopPayload = await workshopCreated.json();
+    const workshop = workshopPayload.workshop;
+    expect(workshop?.slug).toBeTruthy();
     const workshopRow = page.locator('article').filter({ hasText: workshopTitle });
     await expect(workshopRow).toBeVisible();
-    const workshopResult = await page.evaluate(async ({ token, organizationId }) => {
-      const response = await fetch('/api/backend/organizations/' + organizationId + '/workshops', {
-        headers: { authorization: 'Bearer ' + token },
-      });
-      const payload = await response.json();
-      return { status: response.status, workshops: payload.workshops };
-    }, { token: accessToken, organizationId: organization.id });
-    expect(workshopResult.status).toBe(200);
-    const workshop = workshopResult.workshops.find((item) => item.title === workshopTitle);
-    expect(workshop?.slug).toBeTruthy();
 
     await page.goto('/workspace/' + organization.id + '/venues');
     await page.getByLabel('Venue name').fill('Browser E2E Venue');
     await page.getByLabel('Timezone').fill('Africa/Addis_Ababa');
     await page.getByLabel('Address').fill('Test address, Addis Ababa');
+    const venueCreateResponse = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/venues' &&
+      response.request().method() === 'POST',
+    );
     await page.getByRole('button', { name: 'Add venue' }).click();
-    await expect(page.getByRole('status')).toContainText('Venue created.');
-    const venueResult = await page.evaluate(async ({ token, organizationId }) => {
-      const response = await fetch('/api/backend/organizations/' + organizationId + '/venues', {
-        headers: { authorization: 'Bearer ' + token },
-      });
-      const payload = await response.json();
-      return { status: response.status, venues: payload.venues };
-    }, { token: accessToken, organizationId: organization.id });
-    expect(venueResult.status).toBe(200);
-    const venue = venueResult.venues.find((item) => item.name === 'Browser E2E Venue');
+    const venueCreated = await venueCreateResponse;
+    expect(venueCreated.status()).toBe(201);
+    const venuePayload = await venueCreated.json();
+    const venue = venuePayload.venue;
     expect(venue?.id).toBeTruthy();
+    await expect(page.getByRole('status')).toContainText('Venue created.');
 
     await page.goto('/workspace/' + organization.id + '/sessions');
     const start = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -198,18 +196,17 @@ test.describe('public customer experience', () => {
     await page.getByLabel('Ends at').fill(localDateTime(end));
     await page.getByLabel('Capacity').fill('3');
     await page.getByLabel('Venue').selectOption(venue.id);
+    const sessionCreateResponse = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/sessions' &&
+      response.request().method() === 'POST',
+    );
     await page.getByRole('button', { name: 'Create session' }).click();
-    await expect(page.getByText(sessionTitle, { exact: true })).toBeVisible();
-    const sessionResult = await page.evaluate(async ({ token, organizationId }) => {
-      const response = await fetch('/api/backend/organizations/' + organizationId + '/sessions', {
-        headers: { authorization: 'Bearer ' + token },
-      });
-      const payload = await response.json();
-      return { status: response.status, sessions: payload.sessions };
-    }, { token: accessToken, organizationId: organization.id });
-    expect(sessionResult.status).toBe(200);
-    const session = sessionResult.sessions.find((item) => item.title === sessionTitle);
+    const sessionCreated = await sessionCreateResponse;
+    expect(sessionCreated.status()).toBe(201);
+    const sessionPayload = await sessionCreated.json();
+    const session = sessionPayload.session;
     expect(session?.id).toBeTruthy();
+    await expect(page.getByText(sessionTitle, { exact: true })).toBeVisible();
 
     // Publishing requires at least one future scheduled session.
     await page.goto('/workspace/' + organization.id + '/workshops');
