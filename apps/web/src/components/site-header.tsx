@@ -27,6 +27,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
 
         <nav className="hidden min-w-0 items-center gap-3 text-xs font-medium sm:flex sm:gap-6" aria-label="Main navigation">
           <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/#discover">Explore</Link>
+          <Link className="inline-flex min-h-9 items-center rounded-full border border-[var(--border)] px-3.5 text-[11px] font-semibold text-[var(--primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]" href={user ? '/workspace' : '/account?next=%2Fworkspace%2Fnew'}>Host a workshop ↗</Link>
           {user ? <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/account/reservations">Reservations</Link> : null}
           {user ? <Link className="text-[var(--muted)] transition-colors hover:text-[var(--primary)]" href="/workspace">Workspace</Link> : null}
         </nav>
@@ -55,6 +56,7 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
       <nav id="mobile-site-navigation" hidden={!menuOpen} onKeyDown={(event) => { if (event.key === 'Escape') { closeMenu(); menuButtonRef.current?.focus(); } }} className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:hidden" aria-label="Mobile navigation">
           <div className="mx-auto grid max-w-[1480px] gap-1">
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/#discover">Explore workshops</Link>
+            <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--surface-muted)]" href={user ? '/workspace' : '/account?next=%2Fworkspace%2Fnew'}>Host a workshop ↗</Link>
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account/reservations">My reservations</Link> : null}
             {user ? <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/workspace">Organization workspace</Link> : null}
             <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]" href="/account">{user ? 'My account' : 'Sign in or create account'}</Link>
