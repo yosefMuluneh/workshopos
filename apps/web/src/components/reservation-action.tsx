@@ -32,7 +32,12 @@ export function ReservationAction({ sessionId, maxQuantity = 8 }: { sessionId: s
       const payload: unknown = await response.json().catch(() => null);
       const parsed = customerReservationCreateResponseSchema.safeParse(payload);
       if (!response.ok || !parsed.success) {
-        const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'object' && payload.error !== null && 'message' in payload.error && typeof payload.error.message === 'string' ? payload.error.message : 'This reservation could not be completed. The session may no longer be available.';
+        const message =
+          typeof payload === 'object' && payload !== null && 'error' in payload &&
+          typeof payload.error === 'object' && payload.error !== null &&
+          'message' in payload.error && typeof payload.error.message === 'string'
+            ? payload.error.message
+            : 'This session may have just filled. Refresh availability and try again.';
         throw new Error(message);
       }
       setReference(parsed.data.reservation.reference);
@@ -45,9 +50,73 @@ export function ReservationAction({ sessionId, maxQuantity = 8 }: { sessionId: s
     }
   }
 
-  if (isLoading) return <span className="inline-flex min-h-9 items-center rounded-lg bg-[var(--surface-muted)] px-3 text-xs text-[var(--muted)]">Checking account…</span>;
-  if (!user) return <Link href="/account" className="inline-flex min-h-9 items-center rounded-lg bg-[var(--primary)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--primary-strong)]">Sign in to reserve</Link>;
-  if (reference) return <div className="text-right"><span className="block text-[10px] font-semibold uppercase text-[var(--success)]">Reserved</span><span className="mt-1 block text-[10px] text-[var(--muted)]">Ref {reference}</span><Link href="/account/reservations" className="mt-1 block text-[10px] font-semibold text-[var(--primary)]">View reservation ↗</Link></div>;
+  if (isLoading) {
+    return <span className="inline-flex min-h-10 items-center rounded-xl bg-[var(--surface-muted)] px-3 text-xs text-[var(--muted)]">Checking account…</span>;
+  }
 
-  return <div className="text-right"><button type="button" onClick={() => { setOpen((value) => !value); setError(null); }} className="inline-flex min-h-9 items-center rounded-lg bg-[var(--primary)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--primary-strong)]">{open ? 'Close' : 'Reserve place'}</button>{open ? <form onSubmit={reserve} className="mt-3 w-full min-w-48 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left shadow-[var(--shadow-card)]"><label className="block text-[11px] font-semibold">Places<select value={quantity} onChange={(event) => { setQuantity(event.target.value); idempotencyKey.current = null; }} className="mt-2 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 text-xs">{Array.from({ length: quantityLimit }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>{error ? <p role="alert" className="mt-2 text-[10px] leading-4 text-[var(--danger)]">{error}</p> : null}<button type="submit" disabled={saving} className="mt-3 min-h-9 w-full rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">{saving ? 'Reserving…' : 'Confirm reservation'}</button></form> : null}</div>;
+  if (!user) {
+    return (
+      <Link href="/account" className="motion-press inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--primary-strong)]">
+        Sign in to reserve <span className="ml-2" aria-hidden="true">↗</span>
+      </Link>
+    );
+  }
+
+  if (reference) {
+    return (
+      <div className="motion-enter min-w-[190px] rounded-2xl border border-[var(--success)]/20 bg-[var(--success-surface)] p-4 text-left" role="status" aria-live="polite">
+        <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--success)]">
+          <span className="grid size-5 place-items-center rounded-full bg-[var(--success)] text-white">✓</span>
+          You’re booked
+        </span>
+        <p className="mt-2 text-xs text-[var(--muted)]">Reservation reference</p>
+        <strong className="mt-0.5 block text-sm tracking-wide text-[var(--ink)]">{reference}</strong>
+        <Link href="/account/reservations" className="mt-3 inline-flex text-xs font-semibold text-[var(--success)] hover:underline">
+          Manage reservation →
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full sm:w-auto sm:min-w-[190px]">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={'reserve-session-' + sessionId}
+        onClick={() => { setOpen((value) => !value); setError(null); }}
+        className="motion-press motion-sheen inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(36,88,63,.16)] transition hover:bg-[var(--primary-strong)] sm:w-auto"
+      >
+        {open ? 'Close booking' : 'Choose this time'} <span className="ml-2" aria-hidden="true">{open ? '×' : '↗'}</span>
+      </button>
+      {open ? (
+        <form id={'reserve-session-' + sessionId} onSubmit={reserve} className="motion-enter mt-3 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-[var(--shadow-float)] sm:min-w-[230px]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-[var(--ink)]">Your places</p>
+              <p className="mt-1 text-[10px] leading-4 text-[var(--muted)]">Choose how many people you’re booking for.</p>
+            </div>
+            <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[9px] font-bold text-[var(--primary)]">{quantityLimit} max</span>
+          </div>
+          <label className="mt-4 block text-[11px] font-semibold text-[var(--ink)]">
+            Number of places
+            <select
+              value={quantity}
+              onChange={(event) => { setQuantity(event.target.value); idempotencyKey.current = null; }}
+              className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-white px-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
+            >
+              {Array.from({ length: quantityLimit }, (_, index) => index + 1).map((value) => (
+                <option key={value} value={value}>{value} {value === 1 ? 'place' : 'places'}</option>
+              ))}
+            </select>
+          </label>
+          {error ? <p role="alert" className="mt-3 rounded-lg bg-[var(--danger-surface)] p-3 text-[11px] leading-5 text-[var(--danger)]">{error}</p> : null}
+          <button type="submit" disabled={saving} className="motion-press mt-4 min-h-11 w-full rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-white transition hover:bg-[var(--primary-strong)] disabled:cursor-wait disabled:opacity-55">
+            {saving ? 'Confirming your place…' : 'Confirm reservation'}
+          </button>
+          <p className="mt-2 text-center text-[9px] leading-4 text-[var(--muted)]">Availability is checked again when you confirm.</p>
+        </form>
+      ) : null}
+    </div>
+  );
 }
