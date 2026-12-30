@@ -91,7 +91,8 @@ test.describe('public customer experience', () => {
     const email = `browser-e2e-${stamp}@example.test`;
     const organizationSlug = `browser-e2e-${stamp}`;
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/account');
+    await page.goto('/workspace/new');
+    await page.getByRole('link', { name: 'Sign in or create account' }).click();
     await page.getByRole('button', { name: 'Create account' }).click();
 
     const registrationPromise = page.waitForResponse(
@@ -103,25 +104,23 @@ test.describe('public customer experience', () => {
     await page.getByRole('button', { name: 'Create your account' }).click();
     const registration = await registrationPromise;
     expect(registration.status()).toBe(201);
-    const { accessToken } = await registration.json();
-    expect(accessToken).toBeTruthy();
+    await expect(page).toHaveURL(/\\/workspace\\/new$/);
 
-    const createdOrganization = await page.evaluate(async ({ token, slug }) => {
-      const response = await fetch('/api/backend/organizations', {
-        method: 'POST',
-        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Browser E2E Studio',
-          slug,
-          timezone: 'Africa/Addis_Ababa',
-        }),
-      });
-      const payload = await response.json();
-      return { status: response.status, organization: payload.organization };
-    }, { token: accessToken, slug: organizationSlug });
-    expect(createdOrganization.status).toBe(201);
-    const organization = createdOrganization.organization;
-    expect(organization.id).toBeTruthy();
+    const organizationCreateResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/backend/organizations' &&
+        response.request().method() === 'POST',
+    );
+    await page.getByLabel('Organization name').fill('Browser E2E Studio');
+    await page.getByPlaceholder('sample-studio').fill(organizationSlug);
+    await page.getByLabel('Default timezone').fill('Africa/Addis_Ababa');
+    await page.getByRole('button', { name: 'Create workspace' }).click();
+    const organizationCreated = await organizationCreateResponse;
+    expect(organizationCreated.status()).toBe(201);
+    const organizationPayload = await organizationCreated.json();
+    const organization = organizationPayload.organization;
+    expect(organization?.id).toBeTruthy();
+    await expect(page).toHaveURL(new RegExp('/workspace/' + organization.id));
 
     await page.goto('/workspace/' + organization.id);
     await expect(page.getByRole('heading', { name: 'Browser E2E Studio' })).toBeVisible();
@@ -216,10 +215,10 @@ test.describe('public customer experience', () => {
 
     await page.goto('/workshops/' + organization.slug + '/' + workshop.slug);
     await expect(page.getByRole('heading', { name: workshopTitle })).toBeVisible();
-    await page.getByRole('button', { name: 'Reserve place' }).click();
-    await page.getByLabel('Places').selectOption('2');
+    await page.getByRole('button', { name: 'Choose this time' }).click();
+    await page.getByLabel('Number of places').selectOption('2');
     await page.getByRole('button', { name: 'Confirm reservation' }).click();
-    await expect(page.getByText('Reserved', { exact: true })).toBeVisible();
+    await expect(page.getByText('You’re booked', { exact: true })).toBeVisible();
     await page.goto('/account/reservations');
     await expect(page.getByText(workshopTitle, { exact: true })).toBeVisible();
 
