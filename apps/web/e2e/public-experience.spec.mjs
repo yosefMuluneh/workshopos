@@ -200,17 +200,23 @@ test.describe('public customer experience', () => {
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
     };
     const sessionTitle = 'Browser E2E Session ' + stamp;
-    await page.getByLabel('Workshop', { exact: true }).selectOption(workshop.id);
-    await page.getByLabel('Session title').fill(sessionTitle);
-    await page.getByLabel('Starts at').fill(localDateTime(start));
-    await page.getByLabel('Ends at').fill(localDateTime(end));
-    await page.getByLabel('Capacity').fill('3');
-    await page.getByLabel('Venue').selectOption(venue.id);
+    const sessionForm = page.locator('form').filter({
+      has: page.getByRole('heading', { name: 'Schedule a session' }),
+    });
+    await expect(sessionForm).toBeVisible();
+    const workshopSelect = sessionForm.locator('select').first();
+    await expect(workshopSelect.locator('option').filter({ hasText: workshopTitle })).toHaveCount(1);
+    await workshopSelect.selectOption(workshop.id);
+    await sessionForm.getByLabel('Session title').fill(sessionTitle);
+    await sessionForm.getByLabel('Starts at').fill(localDateTime(start));
+    await sessionForm.getByLabel('Ends at').fill(localDateTime(end));
+    await sessionForm.getByLabel('Capacity').fill('3');
+    await sessionForm.getByLabel('Venue').selectOption(venue.id);
     const sessionCreateResponse = page.waitForResponse((response) =>
       new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/sessions' &&
       response.request().method() === 'POST',
     );
-    await page.getByRole('button', { name: 'Create session' }).click();
+    await sessionForm.getByRole('button', { name: 'Create session' }).click();
     const sessionCreated = await sessionCreateResponse;
     expect(sessionCreated.status()).toBe(201);
     const sessionPayload = await sessionCreated.json();
