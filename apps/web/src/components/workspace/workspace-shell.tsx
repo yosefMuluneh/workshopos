@@ -87,7 +87,7 @@ export function WorkspaceShell({ organizationId, children }: Props) {
               {mobileNavOpen ? 'Close menu' : 'Open menu'}
             </button>
           </div>
-          <nav id="workspace-navigation" aria-label="Organization workspace" onKeyDown={(event) => { if (event.key === 'Escape') { setMobileNavOpen(false); mobileNavButtonRef.current?.focus(); } }} className={(mobileNavOpen ? 'flex' : 'hidden') + ' flex-col gap-1 lg:flex'}>
+          <nav id="workspace-navigation" aria-label="Organization workspace" onKeyDown={(event) => { if (event.key === 'Escape') { setMobileNavOpen(false); mobileNavButtonRef.current?.focus(); } }} className={(mobileNavOpen ? 'motion-enter flex' : 'hidden') + ' flex-col gap-1 lg:flex'}>
             {visibleItems.map((item) => {
               const href = base + item.href;
               const active = item.href === '' ? pathname === base : pathname.startsWith(href);
