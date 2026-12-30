@@ -218,7 +218,7 @@ test.describe('public customer experience', () => {
     await page.getByRole('button', { name: 'Choose this time' }).click();
     await page.getByLabel('Number of places').selectOption('2');
     await page.getByRole('button', { name: 'Confirm reservation' }).click();
-    await expect(page.getByText('You’re booked', { exact: true })).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('You’re booked');
     await page.goto('/account/reservations');
     await expect(page.getByText(workshopTitle, { exact: true })).toBeVisible();
 
