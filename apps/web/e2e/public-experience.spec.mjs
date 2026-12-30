@@ -200,7 +200,7 @@ test.describe('public customer experience', () => {
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
     };
     const sessionTitle = 'Browser E2E Session ' + stamp;
-    await page.getByLabel('Workshop').selectOption(workshop.id);
+    await page.getByLabel('Workshop', { exact: true }).selectOption(workshop.id);
     await page.getByLabel('Session title').fill(sessionTitle);
     await page.getByLabel('Starts at').fill(localDateTime(start));
     await page.getByLabel('Ends at').fill(localDateTime(end));
