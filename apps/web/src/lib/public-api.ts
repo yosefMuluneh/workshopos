@@ -27,7 +27,8 @@ export async function getPublicWorkshops(
   if (search.category) params.set('category', search.category);
 
   const response = await fetch(API_BASE_URL + '/api/v1/workshops?' + params.toString(), {
-    next: { revalidate: 60 },
+    // Public workshop cards include seat counts; keep this inventory fresh.
+    cache: 'no-store',
     headers: { accept: 'application/json' },
   });
 
