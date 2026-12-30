@@ -70,8 +70,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* WorkshopOS motion language: calm entrances, tactile hover feedback, and quiet ambient movement. */
 @keyframes ws-rise-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
 }
 @keyframes ws-float {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
