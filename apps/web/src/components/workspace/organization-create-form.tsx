@@ -74,7 +74,7 @@ export function OrganizationCreateForm() {
       <main className="mx-auto max-w-3xl px-5 py-20 text-center">
         <h1 className="text-3xl font-semibold tracking-tight">Sign in to create a workspace.</h1>
         <p className="mt-3 text-sm text-[var(--muted)]">Create an account or sign in before setting up your organization.</p>
-        <Link href="/account" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white">Sign in or create account</Link>
+        <Link href="/account?next=%2Fworkspace%2Fnew" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white">Sign in or create account</Link>
       </main>
     );
   }
