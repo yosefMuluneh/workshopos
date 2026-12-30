@@ -18,7 +18,7 @@ test.describe('public customer experience', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/');
 
-    const trigger = page.locator('button[aria-controls="mobile-site-navigation"]');
+    const trigger = page.locator('button[aria-controls="mobile-site-navigation"]').first();
     const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
     await expect(trigger).toBeVisible();
     await trigger.click();
@@ -111,7 +111,7 @@ test.describe('public customer experience', () => {
         new URL(response.url()).pathname === '/api/backend/organizations' &&
         response.request().method() === 'POST',
     );
-    await page.getByLabel('Organization name').fill('Browser E2E Studio');
+    await page.getByRole('textbox', { name: 'Organization name', exact: true }).fill('Browser E2E Studio');
     await page.getByPlaceholder('sample-studio').fill(organizationSlug);
     await page.getByLabel('Default timezone').fill('Africa/Addis_Ababa');
     await page.getByRole('button', { name: 'Create workspace' }).click();
