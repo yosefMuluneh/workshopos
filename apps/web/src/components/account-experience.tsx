@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { cn } from '@/lib/cn';
 
@@ -111,8 +112,9 @@ function ReservationCard({
   );
 }
 
-function SignInPanel() {
+function SignInPanel({ returnTo }: { returnTo?: string }) {
   const { signIn, register } = useAuth();
+  const router = useRouter();
   const [mode, setMode] = useState<AccountMode>('login');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -131,6 +133,8 @@ function SignInPanel() {
       } else {
         await signIn({ email, password });
       }
+      router.replace(returnTo ?? '/account');
+      router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.');
     } finally {
@@ -692,7 +696,7 @@ function ReservationsPanel() {
   );
 }
 
-export function AccountExperience({ showReservations = false }: { showReservations?: boolean }) {
+export function AccountExperience({ showReservations = false, returnTo }: { showReservations?: boolean; returnTo?: string }) {
   const { user, isLoading } = useAuth();
 
   return (
@@ -712,7 +716,7 @@ export function AccountExperience({ showReservations = false }: { showReservatio
             <AccountOverview />
           )
         ) : (
-          <SignInPanel />
+          <SignInPanel returnTo={returnTo} />
         )}
 
         <footer className="flex min-h-24 flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-7">
