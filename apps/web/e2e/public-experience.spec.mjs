@@ -104,7 +104,7 @@ test.describe('public customer experience', () => {
     await page.getByRole('button', { name: 'Create your account' }).click();
     const registration = await registrationPromise;
     expect(registration.status()).toBe(201);
-    await expect(page).toHaveURL(/\\/workspace\\/new$/);
+    await expect(page).toHaveURL(/\/workspace\/new$/);
 
     const organizationCreateResponse = page.waitForResponse(
       (response) =>
