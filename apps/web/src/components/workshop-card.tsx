@@ -39,7 +39,7 @@ function WorkshopArtwork({ index = 0 }: { index?: number }) {
 
   return (
     <div
-      className="relative isolate flex h-[190px] items-center justify-center overflow-hidden rounded-[18px] sm:h-[210px]"
+      className="motion-art relative isolate flex h-[190px] items-center justify-center overflow-hidden rounded-[18px] sm:h-[210px]"
       style={{ backgroundColor: palette.background }}
       aria-hidden="true"
     >
@@ -49,7 +49,7 @@ function WorkshopArtwork({ index = 0 }: { index?: number }) {
         FIELD NOTE / {String(index + 1).padStart(2, '0')}
       </span>
       {index % 3 === 0 ? (
-        <svg viewBox="0 0 320 190" className="relative z-10 h-full w-full" fill="none">
+        <svg viewBox="0 0 320 190" className="motion-float relative z-10 h-full w-full" fill="none">
           <ellipse cx="160" cy="157" rx="88" ry="11" fill="#1f2923" opacity=".10" />
           <path d="M130 55 C130 75 111 88 112 119 C113 143 130 153 160 153 C190 153 207 143 208 119 C209 88 190 75 190 55 C176 62 144 62 130 55Z" fill={palette.clay} />
           <path d="M130 55 C144 62 176 62 190 55 L186 68 C171 75 149 75 134 68Z" fill={palette.accent} />
@@ -108,7 +108,7 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
   return (
     <Link
       className={cn(
-        'group flex min-w-0 flex-col rounded-[22px] border border-[var(--line)] bg-[var(--white)] p-3 transition duration-300 hover:-translate-y-1 hover:border-[#b6c5b7] hover:shadow-[0_22px_55px_rgba(32,41,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)]',
+        'motion-card group flex min-w-0 flex-col rounded-[22px] border border-[var(--line)] bg-[var(--white)] p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)]',
         className,
       )}
       href={href}
