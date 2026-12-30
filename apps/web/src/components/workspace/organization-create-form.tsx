@@ -80,37 +80,55 @@ export function OrganizationCreateForm() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 lg:py-16">
-      <Link href="/workspace" className="text-sm font-semibold text-[var(--primary)] hover:underline">← All workspaces</Link>
-      <div className="mt-8 max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">Get started</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-[-0.055em] sm:text-5xl">Create your workspace.</h1>
-        <p className="mt-4 text-base leading-7 text-[var(--muted)]">Set up your organization to publish workshops, schedule sessions, manage reservations, and invite your team. You’ll become its owner.</p>
-      </div>
-      <form onSubmit={submit} className="mt-9 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-        <label className="block text-sm font-semibold">Organization name
-          <input className={fieldClass} value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={160} placeholder="e.g. Sample Studio" required />
-        </label>
-        <label className="mt-5 block text-sm font-semibold">Workspace address <span className="font-normal text-[var(--muted)]">(optional)</span>
-          <div className="mt-2 flex min-h-11 items-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] focus-within:border-[var(--primary)]">
-            <span className="pl-3.5 text-sm text-[var(--muted)]">/workshops/</span>
-            <input className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm text-[var(--ink)] outline-none" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} minLength={2} maxLength={80} placeholder="sample-studio" />
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
+      <Link href="/workspace" className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--primary)] transition hover:gap-3">← All workspaces</Link>
+      <div className="motion-enter mt-7 grid items-stretch gap-5 lg:grid-cols-[.82fr_1.18fr]">
+        <section className="relative isolate flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_100%_0%,rgba(213,227,162,.22),transparent_32%),linear-gradient(145deg,#173f2c,#24583f)] p-7 text-white shadow-[0_24px_65px_rgba(23,63,44,.16)] sm:p-9">
+          <span className="motion-orbit pointer-events-none absolute -right-20 top-16 size-72 rounded-full border border-white/10" />
+          <span className="pointer-events-none absolute -bottom-28 -left-20 size-80 rounded-full border border-white/10" />
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#d5e3a2]"><span className="size-1.5 rounded-full bg-[#d5e3a2]" /> Organizer setup</span>
+            <h1 className="mt-9 text-balance text-4xl font-semibold leading-[1.02] tracking-[-.07em] sm:text-5xl">Give your ideas a place to <em className="font-serif font-normal text-[#d5e3a2]">happen.</em></h1>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/70">Your workspace is the home for your workshops, sessions, reservations, venues, and team.</p>
           </div>
-          <span className="mt-2 block text-xs font-normal text-[var(--muted)]">Leave blank to generate an address from your organization name. It must be unique.</span>
-        </label>
-        <label className="mt-5 block text-sm font-semibold">Description <span className="font-normal text-[var(--muted)]">(optional)</span>
-          <textarea className={fieldClass + ' min-h-28 py-3'} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} placeholder="What kind of workshops does your organization offer?" />
-        </label>
-        <label className="mt-5 block text-sm font-semibold">Default timezone
-          <input className={fieldClass} value={timezone} onChange={(event) => setTimezone(event.target.value)} maxLength={64} required />
-          <span className="mt-2 block text-xs font-normal text-[var(--muted)]">Use an IANA timezone, such as Africa/Addis_Ababa or Europe/London.</span>
-        </label>
-        {error ? <p role="alert" className="mt-5 rounded-lg bg-[var(--danger-surface)] p-3 text-sm text-[var(--danger)]">{error}</p> : null}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
-          <p className="max-w-xs text-xs leading-5 text-[var(--muted)]">Creating a workspace makes you its owner. You can invite staff and managers after setup.</p>
-          <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--primary-strong)] disabled:cursor-wait disabled:opacity-60">{saving ? 'Creating…' : 'Create workspace'}</button>
-        </div>
-      </form>
+          <ol className="relative mt-12 grid gap-4 border-t border-white/15 pt-6">
+            <li className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-[#d5e3a2] text-xs font-bold text-[#173f2c]">1</span><span className="text-xs font-medium text-white/90">Create your organization</span></li>
+            <li className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full border border-white/20 text-xs font-bold text-[#d5e3a2]">2</span><span className="text-xs font-medium text-white/75">Build your workshop catalogue</span></li>
+            <li className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full border border-white/20 text-xs font-bold text-[#d5e3a2]">3</span><span className="text-xs font-medium text-white/75">Schedule sessions and welcome guests</span></li>
+          </ol>
+        </section>
+        <section className="rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_16px_48px_rgba(24,37,30,.055)] sm:p-9">
+          <div className="max-w-xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[var(--primary)]">The first step</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-.06em] sm:text-4xl">Create your workspace.</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--muted)]">You’ll become the organization owner and can invite your team once setup is complete.</p>
+          </div>
+          <form onSubmit={submit} className="mt-8 space-y-5">
+            <label className="block text-xs font-semibold text-[var(--ink)]">Organization name
+              <input className={fieldClass} value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={160} placeholder="e.g. Sample Studio" required />
+            </label>
+            <label className="block text-xs font-semibold text-[var(--ink)]">Workspace address <span className="font-normal text-[var(--muted)]">(optional)</span>
+              <div className="mt-2 flex min-h-11 items-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition focus-within:border-[var(--primary)] focus-within:ring-4 focus-within:ring-[var(--primary)]/10">
+                <span className="pl-3.5 text-xs text-[var(--muted)]">/workshops/</span>
+                <input className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm text-[var(--ink)] outline-none" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} minLength={2} maxLength={80} placeholder="sample-studio" />
+              </div>
+              <span className="mt-2 block text-[10px] font-normal leading-5 text-[var(--muted)]">Leave blank to generate a unique address from your organization name.</span>
+            </label>
+            <label className="block text-xs font-semibold text-[var(--ink)]">Description <span className="font-normal text-[var(--muted)]">(optional)</span>
+              <textarea className={fieldClass + ' min-h-28 py-3'} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} placeholder="What kind of workshops does your organization offer?" />
+            </label>
+            <label className="block text-xs font-semibold text-[var(--ink)]">Default timezone
+              <input className={fieldClass} value={timezone} onChange={(event) => setTimezone(event.target.value)} maxLength={64} required />
+              <span className="mt-2 block text-[10px] font-normal leading-5 text-[var(--muted)]">Use an IANA timezone, such as Africa/Addis_Ababa or Europe/London.</span>
+            </label>
+            {error ? <p role="alert" className="rounded-xl bg-[var(--danger-surface)] p-3 text-xs leading-5 text-[var(--danger)]">{error}</p> : null}
+            <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-xs text-[10px] leading-5 text-[var(--muted)]">You can create multiple workshops and sessions inside this workspace.</p>
+              <button type="submit" disabled={saving} className="motion-press motion-sheen inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--primary)] px-6 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--primary-strong)] disabled:cursor-wait disabled:opacity-60">{saving ? 'Creating workspace…' : 'Create workspace'} <span className="ml-2" aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </section>
+      </div>
     </main>
   );
 }
