@@ -19,5 +19,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
       ? candidate
       : undefined;
 
-  return <AccountExperience returnTo={returnTo} />;
+  return returnTo ? (
+    <AccountExperience returnTo={returnTo} />
+  ) : (
+    <AccountExperience />
+  );
 }
