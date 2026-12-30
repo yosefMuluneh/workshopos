@@ -324,22 +324,34 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           )}
         </section>
 
-        <section className="mb-12 rounded-[28px] bg-[var(--paper-deep)] px-7 py-14 sm:px-12 sm:py-16" id="how-it-works">
-          <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
-            <span className="h-px w-7 bg-[var(--green)]" />
-            A different kind of screen time
-          </p>
-          <p className="mt-6 text-4xl font-medium leading-[1.05] tracking-[-0.07em] sm:text-6xl">
-            Show up curious.
-            <br />
-            <em className="font-serif font-normal text-[var(--green)]">Leave with something.</em>
-          </p>
-          <Link
-            className="mt-8 inline-flex items-center gap-3 text-xs font-bold text-[var(--green)] hover:text-[var(--green-dark)]"
-            href="#discover"
-          >
-            Explore workshops <span aria-hidden="true">↗</span>
-          </Link>
+        <section className="motion-enter mb-8 overflow-hidden rounded-[30px] bg-[radial-gradient(circle_at_90%_5%,rgba(213,227,162,.2),transparent_28%),linear-gradient(135deg,#183f2d,#24583f)] px-7 py-12 text-white shadow-[0_26px_70px_rgba(23,63,44,.16)] sm:px-12 sm:py-14" id="how-it-works">
+          <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+            <div>
+              <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#d5e3a2]">
+                <span className="h-px w-7 bg-[#d5e3a2]" />
+                A different kind of screen time
+              </p>
+              <h2 className="mt-6 text-balance text-4xl font-medium leading-[1.02] tracking-[-0.075em] sm:text-6xl">
+                Show up curious.
+                <br />
+                <em className="font-serif font-normal text-[#d5e3a2]">Leave with something.</em>
+              </h2>
+              <p className="mt-5 max-w-md text-sm leading-7 text-white/70">A few thoughtful steps take you from browsing to making something real.</p>
+              <Link className="motion-press mt-8 inline-flex min-h-11 items-center gap-4 rounded-full bg-[#d5e3a2] px-5 text-xs font-bold text-[#183f2d] transition hover:bg-white" href="#discover">
+                Find your next workshop <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <article className="rounded-2xl border border-white/15 bg-white/[.07] p-5 backdrop-blur-sm"><span className="font-mono text-[10px] text-[#d5e3a2]">01 / DISCOVER</span><h3 className="mt-7 text-lg font-semibold tracking-[-.04em]">Find your thing.</h3><p className="mt-2 text-xs leading-5 text-white/65">Explore real workshops from independent studios and organizers.</p></article>
+              <article className="rounded-2xl border border-white/15 bg-white/[.07] p-5 backdrop-blur-sm"><span className="font-mono text-[10px] text-[#d5e3a2]">02 / CHOOSE</span><h3 className="mt-7 text-lg font-semibold tracking-[-.04em]">Pick your time.</h3><p className="mt-2 text-xs leading-5 text-white/65">Compare upcoming sessions and reserve an available place.</p></article>
+              <article className="rounded-2xl border border-white/15 bg-white/[.07] p-5 backdrop-blur-sm"><span className="font-mono text-[10px] text-[#d5e3a2]">03 / MAKE</span><h3 className="mt-7 text-lg font-semibold tracking-[-.04em]">Make it yours.</h3><p className="mt-2 text-xs leading-5 text-white/65">Keep every booking together in your personal account.</p></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="motion-enter mb-12 grid gap-6 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[0_12px_38px_rgba(24,37,30,.045)] sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.17em] text-[var(--primary)]">For studios and makers</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.065em] sm:text-4xl">Have something worth sharing?</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">Create your own workspace, publish multiple workshops, schedule sessions, and manage every reservation from one calm place.</p></div>
+          <Link href="/account?next=%2Fworkspace%2Fnew" className="motion-press motion-sheen inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-[var(--primary)] px-6 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--primary-strong)]">Start hosting <span aria-hidden="true">↗</span></Link>
         </section>
 
         <footer className="flex min-h-24 flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-7">
