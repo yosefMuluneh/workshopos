@@ -148,6 +148,7 @@ jobs:
             apps/web/src/components/workspace/workspace-shell.tsx  \
             apps/web/src/components/workshop-card.tsx  \
             apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/lib/public-api.ts  \
             apps/worker/package.json  \
             apps/worker/src/config/env.ts  \
             apps/worker/src/index.ts  \
@@ -238,6 +239,7 @@ jobs:
             apps/web/src/components/workspace/workspace-shell.tsx  \
             apps/web/src/components/workshop-card.tsx  \
             apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/lib/public-api.ts  \
             apps/worker/package.json  \
             apps/worker/src/config/env.ts  \
             apps/worker/src/index.ts  \
