@@ -56,7 +56,8 @@ export async function getPublicWorkshopDetail(
       '/' +
       encodeURIComponent(workshopSlug),
     {
-      next: { revalidate: 60 },
+      // Session capacity and booking windows are live inventory, not static page content.
+      cache: 'no-store',
       headers: { accept: 'application/json' },
     },
   );
