@@ -58,7 +58,7 @@ function ReservationCard({
     encodeURIComponent(reservation.workshop.slug);
 
   return (
-    <article className="group flex items-start justify-between gap-5 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5 transition hover:border-[#b9c5b6] sm:p-6">
+    <article className="motion-card group flex items-start justify-between gap-5 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5 sm:p-6">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
@@ -404,7 +404,7 @@ function AccountOverview() {
   const firstName = user?.displayName.trim().split(/\s+/)[0] || 'there';
 
   return (
-    <section className="py-12 sm:py-16" aria-labelledby="account-overview-title">
+    <section className="motion-enter py-12 sm:py-16" aria-labelledby="account-overview-title">
       <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--green)]">
@@ -421,7 +421,7 @@ function AccountOverview() {
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6 sm:p-8" aria-labelledby="account-details-title">
+        <section className="motion-card rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6 shadow-[0_10px_32px_rgba(24,37,30,.04)] sm:p-8" aria-labelledby="account-details-title">
           <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--green)]">
             Your details
           </p>
@@ -440,7 +440,7 @@ function AccountOverview() {
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-[#d7dfd2] bg-[#edf1e8] p-6 sm:p-8" aria-labelledby="account-reservations-title">
+        <section className="motion-card rounded-2xl border border-[#d7dfd2] bg-[radial-gradient(circle_at_100%_0%,#f7f7e9,transparent_45%),#edf1e8] p-6 shadow-[0_10px_32px_rgba(24,37,30,.04)] sm:p-8" aria-labelledby="account-reservations-title">
           <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--green)]">
             Your plans
           </p>
@@ -569,7 +569,7 @@ function ReservationsPanel() {
     'min-h-10 rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]';
 
   return (
-    <section className="py-12 sm:py-16" aria-labelledby="reservations-title">
+    <section className="motion-enter py-12 sm:py-16" aria-labelledby="reservations-title">
       <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--green)]">
@@ -633,7 +633,7 @@ function ReservationsPanel() {
       </div>
 
       {isLoading ? (
-        <div className="mt-5 grid gap-3" aria-label="Loading reservations">
+        <div className="motion-enter mt-5 grid gap-3" aria-label="Loading reservations">
           {[0, 1, 2].map((item) => (
             <div className="h-36 animate-pulse rounded-2xl border border-[var(--line)] bg-[var(--white)]" key={item} />
           ))}
