@@ -97,7 +97,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
         </nav>
 
         <article>
-          <header className="grid items-center gap-8 border-b border-[var(--line)] pb-10 pt-5 sm:pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <header className="motion-enter grid items-center gap-8 border-b border-[var(--line)] pb-10 pt-5 sm:pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="py-5">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-[#e5ecdf] px-3 py-1.5 text-[10px] font-bold text-[var(--green)]">
@@ -124,13 +124,13 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
               </div>
             </div>
 
-            <div className="relative isolate flex min-h-[290px] items-center justify-center overflow-hidden rounded-[28px] bg-[#e8e2d7] p-5 sm:min-h-[370px]">
+            <div className="motion-card relative isolate flex min-h-[290px] items-center justify-center overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_65%_20%,#f4dfc4_0,transparent_30%),linear-gradient(145deg,#e8e2d7,#d7e1d2)] p-5 shadow-[0_24px_60px_rgba(58,65,47,.12)] sm:min-h-[370px]">
               <span className="absolute -right-12 -top-16 size-64 rounded-full border border-[#8b765f]/20" />
               <span className="absolute -bottom-24 -left-10 size-72 rounded-full border border-[#8b765f]/20" />
               <span className="absolute left-6 top-6 text-[9px] font-bold uppercase tracking-[0.16em] text-[#786b5c]">
                 The joy of making
               </span>
-              <svg viewBox="0 0 440 320" className="relative z-10 w-full max-w-[440px]" fill="none" role="img" aria-label="Illustration of a handmade pottery vessel">
+              <svg viewBox="0 0 440 320" className="motion-float relative z-10 w-full max-w-[440px]" fill="none" role="img" aria-label="Illustration of a handmade pottery vessel">
                 <ellipse cx="220" cy="275" rx="132" ry="17" fill="#493b30" opacity=".12" />
                 <circle cx="324" cy="84" r="35" fill="#d2b48f" />
                 <path d="M143 89 C143 117 112 140 112 195 C112 243 152 265 220 265 C288 265 328 243 328 195 C328 140 297 117 297 89 C261 103 179 103 143 89Z" fill="#a9674c" />
@@ -182,17 +182,17 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 </h2>
 
                 {upcomingSessions.length > 0 ? (
-                  <ol className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+                  <ol className="mt-8 grid gap-3">
                     {upcomingSessions.map((session, index) => (
-                      <li className="grid gap-4 py-6 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-start" key={session.id}>
-                        <span className="pt-1 font-mono text-[11px] tabular-nums text-[#9ba398]">
+                      <li className="motion-card grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(24,37,30,.035)] sm:grid-cols-[42px_minmax(0,1fr)_auto] sm:items-center sm:p-6" key={session.id}>
+                        <span className="grid size-10 place-items-center rounded-xl bg-[var(--primary-soft)] font-mono text-[11px] font-semibold tabular-nums text-[var(--primary)]">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <div>
                           <h3 className="text-base font-semibold tracking-[-0.03em]">
                             {session.title || 'Workshop session'}
                           </h3>
-                          <p className="mt-2 text-sm text-[var(--ink)]">
+                          <p className="mt-2 text-sm font-medium text-[var(--ink)]">
                             {formatSessionDate(session.startsAt, session.venue?.timezone ?? null)}
                           </p>
                           <p className="mt-1 text-xs text-[var(--muted)]">
@@ -241,7 +241,7 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
             </div>
 
             <aside className="lg:sticky lg:top-28">
-              <div className="rounded-[24px] border border-[#d8dfd3] bg-[#e9eee5] p-7 shadow-[0_18px_45px_rgba(40,65,48,0.06)] sm:p-8">
+              <div className="motion-enter motion-delay-2 rounded-[24px] border border-[#d8dfd3] bg-[radial-gradient(circle_at_100%_0%,#f6f5e9,transparent_42%),#e9eee5] p-7 shadow-[0_18px_45px_rgba(40,65,48,0.08)] sm:p-8">
                 <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--green)]">
                   <span className="h-px w-6 bg-[var(--green)]" />
                   Your next step
@@ -275,23 +275,23 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   Explore more workshops <span aria-hidden="true">↗</span>
                 </Link>
                 <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
-                  Online reservations are planned for a future release.
+                  Choose one of the available times to reserve your place. Your reservation is confirmed only after the booking succeeds.
                 </p>
               </div>
             </aside>
           </div>
         </article>
 
-        <section className="mb-12 rounded-[28px] bg-[#e5e9dc] px-7 py-10 sm:px-12 sm:py-12">
+        <section className="motion-enter mb-12 overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_85%_15%,rgba(213,227,162,.22),transparent_28%),#173f2c] px-7 py-10 text-white sm:px-12 sm:py-12">
           <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
             <span className="h-px w-7 bg-[var(--green)]" />
             Keep exploring
           </p>
-          <p className="mt-6 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
+          <p className="mt-6 text-4xl font-medium tracking-[-0.07em] text-white sm:text-5xl">
             There is always <em className="font-serif font-normal text-[var(--green)]">more to learn.</em>
           </p>
           <Link
-            className="mt-7 inline-flex items-center gap-3 text-xs font-bold text-[var(--green)] hover:text-[var(--green-dark)]"
+            className="mt-7 inline-flex items-center gap-3 text-xs font-bold text-[#d5e3a2] hover:text-white"
             href="/#discover"
           >
             Back to all workshops <span aria-hidden="true">↗</span>
