@@ -108,10 +108,11 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
   return (
     <Link
       className={cn(
-        'motion-card group flex min-w-0 flex-col rounded-[22px] border border-[var(--line)] bg-[var(--white)] p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)]',
+        'motion-enter motion-card group flex min-w-0 flex-col rounded-[22px] border border-[var(--line)] bg-[var(--white)] p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--green)]',
         className,
       )}
       href={href}
+      style={{ animationDelay: Math.min(index, 8) * 65 + 'ms' }}
       aria-label={'Explore ' + workshop.title}
     >
       <WorkshopArtwork index={index} />
@@ -135,8 +136,10 @@ export function WorkshopCard({ workshop, className, index = 0 }: WorkshopCardPro
             {nextSession?.venue ? nextSession.venue.name + ' · ' : ''}{dateLabel}
           </span>
           {nextSession ? (
-            <span className="shrink-0 text-[10px] font-semibold text-[var(--green)]">
-              {Math.max(0, nextSession.capacity - nextSession.reservedCount)} left
+            <span className="shrink-0 rounded-full bg-[var(--primary-soft)] px-2.5 py-1.5 text-[9px] font-bold text-[var(--primary)]">
+              {Math.max(0, nextSession.capacity - nextSession.reservedCount) === 0
+                ? 'Fully booked'
+                : Math.max(0, nextSession.capacity - nextSession.reservedCount) + ' seats left'}
             </span>
           ) : null}
           <span
