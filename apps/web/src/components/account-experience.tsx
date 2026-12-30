@@ -716,7 +716,7 @@ export function AccountExperience({ showReservations = false, returnTo }: { show
             <AccountOverview />
           )
         ) : (
-          <SignInPanel returnTo={returnTo} />
+          <SignInPanel {...(returnTo ? { returnTo } : {})} />
         )}
 
         <footer className="flex min-h-24 flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-7">
