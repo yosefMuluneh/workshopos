@@ -72,17 +72,17 @@ export function WorkspaceShell({ organizationId, children }: Props) {
     return item.href === '' ? pathname === base : pathname === href || pathname.startsWith(href + '/');
   });
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-[var(--canvas)]">
-      <div className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div className="min-w-0"><Link href="/workspace" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">All workspaces</Link><div className="mt-1 flex flex-wrap items-center gap-3"><h1 className="truncate text-lg font-semibold tracking-tight">{organization.name}</h1><span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">{organization.role?.replaceAll('_', ' ')}</span></div></div>
+    <div className="min-h-[calc(100vh-72px)] bg-[radial-gradient(circle_at_80%_0%,rgba(213,227,162,.12),transparent_26%),var(--canvas)]">
+      <div className="border-b border-[var(--border)] bg-[var(--surface)]/90 shadow-[0_5px_24px_rgba(24,37,30,.035)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
+          <div className="min-w-0"><Link href="/workspace" className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.13em] text-[var(--muted)] transition hover:text-[var(--primary)]">← All workspaces</Link><div className="mt-1 flex flex-wrap items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-[var(--primary)] font-serif text-lg italic text-white">w</span><h1 className="truncate text-lg font-semibold tracking-tight">{organization.name}</h1><span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">{organization.role?.replaceAll('_', ' ')}</span></div></div>
           <div className="flex items-center gap-4"><Link href="/" className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">Public site ↗</Link><button type="button" onClick={() => void signOut()} className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--danger)]">Sign out</button></div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1480px] gap-0 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-3 lg:min-h-[calc(100vh-145px)] lg:border-b-0 lg:border-r lg:p-5">
+      <div className="mx-auto grid max-w-[1480px] gap-5 px-3 py-4 sm:px-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-7 lg:px-8 lg:py-7">
+        <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_10px_35px_rgba(24,37,30,.045)] lg:sticky lg:top-24 lg:h-[calc(100vh-120px)] lg:min-h-[520px] lg:overflow-y-auto lg:p-4">
           <div className="mb-2 flex items-center justify-between gap-3 lg:hidden">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Workspace navigation</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Manage your studio</span>
             <button ref={mobileNavButtonRef} type="button" aria-label={mobileNavOpen ? 'Close workspace navigation' : 'Open workspace navigation'} aria-expanded={mobileNavOpen} aria-controls="workspace-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="min-h-10 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold text-[var(--ink)]">
               {mobileNavOpen ? 'Close menu' : 'Open menu'}
             </button>
@@ -91,12 +91,12 @@ export function WorkspaceShell({ organizationId, children }: Props) {
             {visibleItems.map((item) => {
               const href = base + item.href;
               const active = item.href === '' ? pathname === base : pathname.startsWith(href);
-              return <Link key={item.label} href={href} aria-current={active ? 'page' : undefined} className={'shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (active ? 'bg-[var(--nav-active)] text-[var(--primary)]' : 'text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]')}>{item.label}</Link>;
+              return <Link key={item.label} href={href} aria-current={active ? 'page' : undefined} className={'shrink-0 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 ' + (active ? 'bg-[var(--nav-active)] text-[var(--primary)] shadow-[inset_3px_0_0_var(--primary)]' : 'text-[var(--muted)] hover:translate-x-0.5 hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]')}>{item.label}</Link>;
             })}
           </nav>
         </aside>
         <WorkspaceRoleContext.Provider value={organization.role ?? 'STAFF'}>
-          <main className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+          <main className="motion-enter min-w-0 rounded-2xl border border-[var(--border)]/80 bg-[var(--surface)]/55 px-4 py-6 shadow-[0_10px_35px_rgba(24,37,30,.025)] sm:px-7 sm:py-8 lg:px-9 lg:py-9">
             {routeAllowed ? children : (
               <section className="mx-auto max-w-2xl rounded-2xl border border-[var(--danger-border)] bg-[var(--surface)] p-7" aria-labelledby="workspace-forbidden-title">
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--danger)]">Restricted workspace area</p>
