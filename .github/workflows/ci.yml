@@ -107,13 +107,16 @@ jobs:
             apps/web/next.config.ts  \
             apps/web/playwright.config.mjs  \
             apps/web/e2e/public-experience.spec.mjs  \
+            apps/web/src/app/account/page.tsx  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
             apps/web/src/app/globals.css  \
             apps/web/src/app/invitations/accept/page.tsx \
+            apps/web/src/app/page.tsx  \
             apps/web/src/app/platform/layout.tsx  \
             apps/web/src/app/platform/page.tsx  \
             apps/web/src/app/platform/organizations/page.tsx  \
             apps/web/src/app/platform/users/page.tsx  \
+            apps/web/src/app/workspace/new/page.tsx  \
             apps/web/src/app/workspace/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/layout.tsx  \
             apps/web/src/app/workspace/[organizationId]/page.tsx  \
@@ -126,12 +129,14 @@ jobs:
             apps/web/src/app/workspace/[organizationId]/settings/page.tsx  \
             apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx  \
             apps/web/src/components/platform/platform-directory.tsx  \
+            apps/web/src/components/account-experience.tsx  \
             apps/web/src/components/invitation-acceptance.tsx \
             apps/web/src/components/platform/platform-overview.tsx  \
             apps/web/src/components/platform/platform-shell.tsx  \
             apps/web/src/components/reservation-action.tsx  \
             apps/web/src/components/site-header.tsx  \
             apps/web/src/components/workspace/organization-selector.tsx  \
+            apps/web/src/components/workspace/organization-create-form.tsx  \
             apps/web/src/components/workspace/organization-settings.tsx  \
             apps/web/src/components/workspace/reservation-management.tsx  \
             apps/web/src/components/workspace/session-management.tsx  \
@@ -192,13 +197,16 @@ jobs:
             apps/web/next.config.ts  \
             apps/web/playwright.config.mjs  \
             apps/web/e2e/public-experience.spec.mjs  \
+            apps/web/src/app/account/page.tsx  \
             apps/web/src/app/api/backend/[...path]/route.ts  \
             apps/web/src/app/globals.css  \
             apps/web/src/app/invitations/accept/page.tsx \
+            apps/web/src/app/page.tsx  \
             apps/web/src/app/platform/layout.tsx  \
             apps/web/src/app/platform/page.tsx  \
             apps/web/src/app/platform/organizations/page.tsx  \
             apps/web/src/app/platform/users/page.tsx  \
+            apps/web/src/app/workspace/new/page.tsx  \
             apps/web/src/app/workspace/page.tsx  \
             apps/web/src/app/workspace/[organizationId]/layout.tsx  \
             apps/web/src/app/workspace/[organizationId]/page.tsx  \
@@ -211,12 +219,14 @@ jobs:
             apps/web/src/app/workspace/[organizationId]/settings/page.tsx  \
             apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx  \
             apps/web/src/components/platform/platform-directory.tsx  \
+            apps/web/src/components/account-experience.tsx  \
             apps/web/src/components/invitation-acceptance.tsx \
             apps/web/src/components/platform/platform-overview.tsx  \
             apps/web/src/components/platform/platform-shell.tsx  \
             apps/web/src/components/reservation-action.tsx  \
             apps/web/src/components/site-header.tsx  \
             apps/web/src/components/workspace/organization-selector.tsx  \
+            apps/web/src/components/workspace/organization-create-form.tsx  \
             apps/web/src/components/workspace/organization-settings.tsx  \
             apps/web/src/components/workspace/reservation-management.tsx  \
             apps/web/src/components/workspace/session-management.tsx  \
