@@ -5,6 +5,15 @@ import axeModule from '@axe-core/playwright';
 
 const AxeBuilder = axeModule.default ?? axeModule;
 
+async function waitForEntranceAnimations(page) {
+  await page.locator('main').first().evaluate(async (main) => {
+    const animations = main.getAnimations({ subtree: true }).filter(
+      (animation) => animation.effect?.getTiming().iterations !== Infinity,
+    );
+    await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 test.describe('public customer experience', () => {
   test('renders a usable discovery page and labelled workshop search', async ({ page }) => {
     await page.goto('/');
@@ -47,6 +56,7 @@ test.describe('public customer experience', () => {
     for (const path of ['/', '/account', '/workspace']) {
       await page.goto(path);
       await page.locator('main').first().waitFor({ state: 'visible' });
+      await waitForEntranceAnimations(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -124,6 +134,7 @@ test.describe('public customer experience', () => {
 
     await page.goto('/workspace/' + organization.id);
     await expect(page.getByRole('heading', { name: 'Browser E2E Studio' })).toBeVisible();
+    await waitForEntranceAnimations(page);
     const workspaceAccessibility = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
