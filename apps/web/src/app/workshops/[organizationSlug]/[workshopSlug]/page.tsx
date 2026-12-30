@@ -250,8 +250,8 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   Curiosity starts <em className="font-serif font-normal text-[var(--green)]">here.</em>
                 </h2>
                 <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
-                  Explore the session details and keep this workshop in mind for your next learning
-                  experience.
+                  Pick a date and time that works for you. Each session below shows its booking
+                  window and remaining capacity.
                 </p>
 
                 {firstSession ? (
@@ -269,10 +269,10 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 ) : null}
 
                 <Link
-                  className="inline-flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--green)] hover:bg-[var(--paper)]"
-                  href="/#discover"
+                  className="motion-press inline-flex min-h-12 w-full items-center justify-between rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-white transition hover:bg-[var(--primary-strong)]"
+                  href="#sessions-title"
                 >
-                  Explore more workshops <span aria-hidden="true">↗</span>
+                  Choose an available time <span aria-hidden="true">↓</span>
                 </Link>
                 <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
                   Choose one of the available times to reserve your place. Your reservation is confirmed only after the booking succeeds.
