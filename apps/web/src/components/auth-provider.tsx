@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -73,35 +74,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
 
   const applySession = useCallback((session: { user: PublicUser; accessToken: string }) => {
     setUser(session.user);
     setAccessToken(session.accessToken);
   }, []);
 
-  const refreshAccessToken = useCallback(async () => {
-    const csrfToken = readCsrfCookie();
-    if (!csrfToken) {
-      setUser(null);
-      setAccessToken(null);
-      return null;
-    }
+  const refreshAccessToken = useCallback(() => {
+    if (refreshPromiseRef.current) return refreshPromiseRef.current;
 
-    try {
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'x-csrf-token': csrfToken },
-      });
-      const session = await parseSession(response);
-      const currentUser = await fetchCurrentUser(session.accessToken);
-      applySession({ user: currentUser, accessToken: session.accessToken });
-      return session.accessToken;
-    } catch {
-      setUser(null);
-      setAccessToken(null);
-      return null;
-    }
+    const refreshPromise = (async () => {
+      const csrfToken = readCsrfCookie();
+      if (!csrfToken) {
+        setUser(null);
+        setAccessToken(null);
+        return null;
+      }
+
+      try {
+        const response = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'x-csrf-token': csrfToken },
+        });
+        const session = await parseSession(response);
+        const currentUser = await fetchCurrentUser(session.accessToken);
+        applySession({ user: currentUser, accessToken: session.accessToken });
+        return session.accessToken;
+      } catch {
+        setUser(null);
+        setAccessToken(null);
+        return null;
+      }
+    })();
+
+    refreshPromiseRef.current = refreshPromise;
+    void refreshPromise.finally(() => {
+      if (refreshPromiseRef.current === refreshPromise) {
+        refreshPromiseRef.current = null;
+      }
+    });
+    return refreshPromise;
   }, [applySession]);
 
   useEffect(() => {
