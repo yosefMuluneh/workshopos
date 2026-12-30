@@ -192,6 +192,11 @@ test.describe('public customer experience', () => {
     expect(venue?.id).toBeTruthy();
     await expect(page.getByRole('status')).toContainText('Venue created.');
 
+    const refreshRequests = [];
+    const trackRefreshRequest = (request) => {
+      if (new URL(request.url()).pathname === '/api/auth/refresh') refreshRequests.push(request);
+    };
+    page.on('request', trackRefreshRequest);
     await page.goto('/workspace/' + organization.id + '/sessions');
     const start = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
@@ -206,6 +211,8 @@ test.describe('public customer experience', () => {
     await expect(sessionForm).toBeVisible();
     const workshopSelect = sessionForm.locator('select').first();
     await expect(workshopSelect.locator('option').filter({ hasText: workshopTitle })).toHaveCount(1);
+    expect(refreshRequests, 'Workspace data loading must share one refresh-token rotation.').toHaveLength(1);
+    page.off('request', trackRefreshRequest);
     await workshopSelect.selectOption(workshop.id);
     await sessionForm.getByLabel('Session title').fill(sessionTitle);
     await sessionForm.getByLabel('Starts at').fill(localDateTime(start));
