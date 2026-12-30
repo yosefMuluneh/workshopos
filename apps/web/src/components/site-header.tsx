@@ -18,9 +18,9 @@ export function SiteHeader({ className }: SiteHeaderProps = {}) {
   }
 
   return (
-    <header className={cn('sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-xl', className)}>
+    <header className={cn('sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/90 shadow-[0_4px_24px_rgba(24,37,30,.035)] backdrop-blur-xl', className)}>
       <div className="mx-auto flex min-h-[72px] max-w-[1480px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        <Link className="group inline-flex shrink-0 items-center gap-2.5" href="/" aria-label="WorkshopOS home" onClick={closeMenu}>
+        <Link className="group inline-flex shrink-0 items-center gap-2.5 transition-transform duration-300 hover:scale-[1.02]" href="/" aria-label="WorkshopOS home" onClick={closeMenu}>
           <span className="grid size-9 place-items-center rounded-xl bg-[var(--primary)] font-serif text-2xl italic leading-none text-white transition-transform group-hover:-rotate-6">w</span>
           <span className="text-[17px] font-semibold tracking-[-0.07em] text-[var(--ink)]">workshop<span className="font-normal text-[var(--primary)]">os</span></span>
         </Link>
