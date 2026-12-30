@@ -102,17 +102,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <section
-          className="grid items-center gap-10 border-b border-[var(--line)] py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16"
+          className="motion-enter relative grid items-center gap-10 border-b border-[var(--line)] py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16"
           aria-labelledby="hero-title"
         >
-          <div className="relative z-10 py-5 lg:py-10">
+          <div className="motion-enter motion-delay-1 relative z-10 py-5 lg:py-10">
             <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--green)]">
               <span className="h-px w-7 bg-[var(--green)]" />
               Make time for what moves you
             </p>
             <h1
               id="hero-title"
-              className="mt-7 max-w-[760px] text-[clamp(3.5rem,7.2vw,7rem)] font-medium leading-[0.9] tracking-[-0.095em]"
+              className="text-balance mt-7 max-w-[760px] text-[clamp(3.5rem,7.2vw,7rem)] font-medium leading-[0.9] tracking-[-0.095em]"
             >
               Less watching.
               <br />
@@ -126,7 +126,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-4 rounded-full bg-[var(--green)] px-6 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(40,92,69,0.16)] transition hover:-translate-y-0.5 hover:bg-[var(--green-dark)]"
+                className="motion-press motion-sheen inline-flex min-h-12 items-center justify-center gap-4 rounded-full bg-[var(--green)] px-6 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(40,92,69,0.16)] transition hover:-translate-y-0.5 hover:bg-[var(--green-dark)]"
                 href="#discover"
               >
                 Find your workshop <span aria-hidden="true">↗</span>
@@ -140,9 +140,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[590px] lg:ml-auto">
-            <div className="relative overflow-hidden rounded-[30px] bg-[#e5e6d9] p-5 sm:p-7">
-              <div className="absolute -right-20 -top-20 size-72 rounded-full border border-[#667d68]/20" />
+          <div className="motion-enter motion-delay-2 relative mx-auto w-full max-w-[590px] lg:ml-auto">
+            <div className="motion-card relative overflow-hidden rounded-[30px] border border-white/70 bg-[radial-gradient(circle_at_75%_20%,#f4e8d2_0,transparent_30%),linear-gradient(145deg,#e5e9dc,#d8e1d3)] p-5 shadow-[0_28px_70px_rgba(40,65,48,.12)] sm:p-7">
+              <div className="motion-orbit absolute -right-20 -top-20 size-72 rounded-full border border-[#667d68]/20" />
               <div className="absolute -right-8 -top-8 size-48 rounded-full border border-[#667d68]/20" />
               <div className="relative flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.16em] text-[#526858]">
                 <span>Workshop culture</span>
@@ -150,7 +150,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </div>
               <div className="relative mt-5 flex min-h-[300px] items-center justify-center overflow-hidden rounded-[22px] bg-[#d4d8c8] sm:min-h-[370px]">
                 <span className="absolute left-6 top-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#526858]">Make something real</span>
-                <svg viewBox="0 0 500 380" className="h-full w-full max-h-[390px]" fill="none" role="img" aria-label="Illustration of a handmade clay vessel on a studio table">
+                <svg viewBox="0 0 500 380" className="motion-float h-full w-full max-h-[390px]" fill="none" role="img" aria-label="Illustration of a handmade clay vessel on a studio table">
                   <ellipse cx="252" cy="320" rx="160" ry="21" fill="#334c3c" opacity=".12" />
                   <circle cx="372" cy="98" r="47" fill="#e9c99b" />
                   <path d="M120 283 C138 254 146 225 148 193 C150 164 136 136 130 110 C154 122 184 125 209 115 C232 105 249 83 259 60 C269 91 287 111 314 120 C340 129 363 123 384 109 C372 150 353 179 355 210 C357 240 371 265 390 283Z" fill="#789078" opacity=".3" />
