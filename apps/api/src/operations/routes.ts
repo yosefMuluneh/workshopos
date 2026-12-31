@@ -59,7 +59,11 @@ const workshopCreate = z.object({
   summary: z.string().trim().max(500).nullable().optional(),
   description: z.string().trim().max(20000).nullable().optional(),
   categoryId: id.nullable().optional(),
+  categoryName: z.string().trim().min(1).max(100).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),
+}).refine((value) => !(value.categoryId && value.categoryName), {
+  message: 'Choose an existing category or enter a new one, not both.',
+  path: ['categoryName'],
 });
 const workshopUpdate = workshopCreate.partial().refine((value) => Object.keys(value).length > 0);
 const venueCreate = z.object({
