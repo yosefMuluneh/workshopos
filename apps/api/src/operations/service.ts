@@ -131,7 +131,10 @@ export class WorkshopOperationsService {
     categoryName?: string,
   ) {
     if (categoryName) {
-      const name = categoryName.trim().replace(/\\s+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+      const name = categoryName
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
       return tx.category.upsert({
         where: { name },
         update: { isActive: true },
