@@ -134,7 +134,7 @@ export function createOrganizationRouter({
 
   router.post(
     '/invitations/:invitationId/respond',
-    rateLimiters.standard,
+    rateLimiters.operations,
     asyncRoute(async (request, response) => {
       const invitationId = parse(idSchema, request.params.invitationId);
       const input = parse(z.object({ decision: z.enum(['ACCEPT', 'DECLINE']) }), request.body);
