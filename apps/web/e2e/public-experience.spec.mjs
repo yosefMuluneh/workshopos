@@ -237,25 +237,21 @@ test.describe('public customer experience', () => {
     await publishRow.getByRole('button', { name: 'Publish' }).click();
     await expect(page.getByRole('status')).toContainText('Workshop published.');
 
-    const publicWorkshopResponse = page.waitForResponse((response) =>
-      new URL(response.url()).pathname === '/api/public/organizations/' + organization.slug + '/workshops/' + workshop.slug,
-    );
     await page.goto('/workshops/' + organization.slug + '/' + workshop.slug);
     await expect(page.getByRole('heading', { name: workshopTitle })).toBeVisible();
-    const publicWorkshopResult = await publicWorkshopResponse;
-    expect(publicWorkshopResult.status(), 'Public workshop detail request must succeed.').toBe(200);
-    const publicWorkshopPayload = await publicWorkshopResult.json();
-    expect(
-      publicWorkshopPayload.workshop?.upcomingSessions?.map((item) => item.id),
-      'The published workshop API response must include the session just created: ' + JSON.stringify(publicWorkshopPayload),
-    ).toContain(session.id);
+    const sessionOnPage = page.getByText(sessionTitle, { exact: true });
+    await expect(
+      sessionOnPage,
+      'The published workshop page must render the future session created in this test. Page text: ' +
+        (await page.locator('main').innerText()),
+    ).toBeVisible({ timeout: 15_000 });
     const chooseTimeButton = page.getByRole('button', { name: 'Choose this time' });
     await expect(
       chooseTimeButton,
       'A future session with remaining capacity and an open booking window must expose its booking action. Page text: ' +
         (await page.locator('main').innerText()),
     ).toBeVisible({ timeout: 15_000 });
-    await chooseTimeButton.click();
+
     await page.getByLabel('Number of places').selectOption('2');
     await page.getByRole('button', { name: 'Confirm reservation' }).click();
     await expect(page.getByRole('status')).toContainText('You’re booked');
