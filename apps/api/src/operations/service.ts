@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
+
 import { AuthError } from '../auth/errors.js';
-import type { PrismaClient } from '../generated/prisma/client.js';
+import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
 
 export type OperationsRole = 'OWNER' | 'ADMIN' | 'WORKSHOP_MANAGER' | 'STAFF';
 
@@ -9,6 +11,7 @@ type WorkshopInput = {
   summary?: string | null | undefined;
   description?: string | null | undefined;
   categoryId?: string | null | undefined;
+  categoryName?: string | undefined;
   visibility?: 'PUBLIC' | 'UNLISTED' | undefined;
 };
 type UpdateInput<T> = { [K in keyof T]?: T[K] | undefined };
@@ -122,6 +125,33 @@ export class WorkshopOperationsService {
     }
     return membership;
   }
+  private async resolveCategory(
+    tx: Prisma.TransactionClient,
+    categoryId?: string | null,
+    categoryName?: string,
+  ) {
+    if (categoryName) {
+      const name = categoryName.trim().replace(/\\s+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+      return tx.category.upsert({
+        where: { name },
+        update: { isActive: true },
+        create: {
+          name,
+          slug: (slugify(name).slice(0, 80) || 'category') + '-' + randomUUID().slice(0, 8),
+          description: null,
+        },
+      });
+    }
+    if (categoryId) {
+      const category = await tx.category.findFirst({
+        where: { id: categoryId, isActive: true },
+      });
+      if (!category)
+        throw new AuthError(400, 'CATEGORY_NOT_FOUND', 'The active category was not found.');
+      return category;
+    }
+    return null;
+  }
   async listCategories() {
     return this.db.category.findMany({
       where: { isActive: true },
@@ -161,15 +191,9 @@ export class WorkshopOperationsService {
         'INVALID_WORKSHOP_SLUG',
         'The workshop title must produce a valid slug.',
       );
-    if (input.categoryId) {
-      const category = await this.db.category.findFirst({
-        where: { id: input.categoryId, isActive: true },
-      });
-      if (!category)
-        throw new AuthError(400, 'CATEGORY_NOT_FOUND', 'The active category was not found.');
-    }
     try {
       return await this.db.$transaction(async (tx) => {
+        const category = await this.resolveCategory(tx, input.categoryId, input.categoryName);
         const workshop = await tx.workshop.create({
           data: {
             organizationId,
@@ -177,7 +201,7 @@ export class WorkshopOperationsService {
             title: input.title.trim(),
             summary: input.summary?.trim() || null,
             description: input.description?.trim() || null,
-            categoryId: input.categoryId || null,
+            categoryId: category?.id ?? null,
             visibility: input.visibility ?? 'PUBLIC',
           },
         });
@@ -214,18 +238,15 @@ export class WorkshopOperationsService {
     if (!current) throw new AuthError(404, 'WORKSHOP_NOT_FOUND', 'The workshop was not found.');
     if (current.status === 'ARCHIVED')
       throw new AuthError(409, 'WORKSHOP_ARCHIVED', 'Archived workshops cannot be edited.');
-    if (input.categoryId) {
-      const category = await this.db.category.findFirst({
-        where: { id: input.categoryId, isActive: true },
-      });
-      if (!category)
-        throw new AuthError(400, 'CATEGORY_NOT_FOUND', 'The active category was not found.');
-    }
     const slug = input.slug !== undefined ? slugify(input.slug) : undefined;
     if (slug !== undefined && !slug)
       throw new AuthError(400, 'INVALID_WORKSHOP_SLUG', 'The workshop slug is invalid.');
     try {
       return await this.db.$transaction(async (tx) => {
+        const category =
+          input.categoryName !== undefined || input.categoryId !== undefined
+            ? await this.resolveCategory(tx, input.categoryId, input.categoryName)
+            : undefined;
         const changed = await tx.workshop.updateMany({
           where: { id: workshopId, organizationId, status: { not: 'ARCHIVED' } },
           data: {
@@ -235,7 +256,7 @@ export class WorkshopOperationsService {
             ...(input.description !== undefined
               ? { description: input.description?.trim() || null }
               : {}),
-            ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+            ...(category !== undefined ? { categoryId: category?.id ?? null } : {}),
             ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
           },
         });
