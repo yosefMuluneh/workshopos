@@ -1,0 +1,340 @@
+name: WorkshopOS CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+      - 'integration/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify workspace
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: workshopos
+          POSTGRES_PASSWORD: workshopos_dev_password
+          POSTGRES_DB: workshopos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workshopos -d workshopos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://workshopos:workshopos_dev_password@localhost:5432/workshopos?schema=public
+      REDIS_URL: redis://localhost:6379
+      CORS_ORIGIN: http://localhost:3000
+      TRUST_PROXY_HOPS: 0
+      AUTH_ACCESS_TOKEN_SECRET: workshopos-ci-only-access-secret-please-replace
+      AUTH_ACCESS_TOKEN_TTL_SECONDS: 900
+      AUTH_REFRESH_TOKEN_TTL_DAYS: 30
+      AUTH_PASSWORD_RESET_TTL_MINUTES: 30
+      AUTH_TOKEN_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations
+        run: pnpm --filter @workshopos/api db:deploy
+
+      - name: Format and verify workspace changes
+        run: |
+          pnpm --filter @workshopos/api exec prisma format
+          pnpm exec prettier --write \
+            .github/dependabot.yml  \
+            .github/workflows/ci.yml  \
+            .github/workflows/dependency-audit.yml  \
+            apps/api/package.json  \
+            apps/api/src/app.test.ts  \
+            apps/api/src/app.ts  \
+            apps/api/src/config/env.ts  \
+            apps/api/src/customer/customer.integration.test.ts  \
+            apps/api/src/customer/reservations.integration.test.ts  \
+            apps/api/src/customer/reservations.service.ts  \
+            apps/api/src/customer/routes.ts  \
+            apps/api/src/index.ts  \
+            apps/api/src/operations/service.ts  \
+            apps/api/src/public/public.integration.test.ts  \
+            apps/api/src/public/service.ts  \
+            apps/api/src/organizations/organizations.integration.test.ts  \
+            apps/api/src/organizations/service.ts  \
+            apps/api/src/platform-admin/grant-cli.ts  \
+            apps/api/src/platform-admin/platform-admin.integration.test.ts  \
+            apps/api/src/platform-admin/routes.ts  \
+            apps/api/src/platform-admin/service.ts  \
+            apps/api/src/workspace/routes.ts  \
+            apps/api/src/workspace/service.ts  \
+            apps/api/src/workspace/workspace.integration.test.ts  \
+            apps/web/next.config.ts  \
+            apps/web/playwright.config.mjs  \
+            apps/web/e2e/public-experience.spec.mjs  \
+            apps/web/src/app/account/page.tsx  \
+            apps/web/src/app/api/backend/[...path]/route.ts  \
+            apps/web/src/app/globals.css  \
+            apps/web/src/app/invitations/accept/page.tsx \
+            apps/web/src/app/page.tsx  \
+            apps/web/src/app/platform/layout.tsx  \
+            apps/web/src/app/platform/page.tsx  \
+            apps/web/src/app/platform/organizations/page.tsx  \
+            apps/web/src/app/platform/users/page.tsx  \
+            apps/web/src/app/workspace/new/page.tsx  \
+            apps/web/src/app/workspace/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/layout.tsx  \
+            apps/web/src/app/workspace/[organizationId]/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/workshops/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/[sessionId]/participants/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/venues/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/reservations/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/team/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/settings/page.tsx  \
+            apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx  \
+            apps/web/src/components/platform/platform-directory.tsx  \
+            apps/web/src/components/account-experience.tsx  \
+            apps/web/src/components/invitation-acceptance.tsx \
+            apps/web/src/components/platform/platform-overview.tsx  \
+            apps/web/src/components/platform/platform-shell.tsx  \
+            apps/web/src/components/reservation-action.tsx  \
+            apps/web/src/components/site-header.tsx  \
+            apps/web/src/components/workspace/organization-selector.tsx  \
+            apps/web/src/components/workspace/organization-create-form.tsx  \
+            apps/web/src/components/workspace/organization-settings.tsx  \
+            apps/web/src/components/workspace/reservation-management.tsx  \
+            apps/web/src/components/workspace/session-management.tsx  \
+            apps/web/src/components/workspace/team-management.tsx  \
+            apps/web/src/components/workspace/venue-management.tsx  \
+            apps/web/src/components/workspace/workshop-management.tsx  \
+            apps/web/src/components/workspace/workspace-collection-page.tsx  \
+            apps/web/src/components/workspace/workspace-dashboard.tsx  \
+            apps/web/src/components/workspace/workspace-shell.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/lib/public-api.ts  \
+            apps/worker/package.json  \
+            apps/worker/src/config/env.ts  \
+            apps/worker/src/index.ts  \
+            apps/worker/src/outbox.ts  \
+            apps/worker/src/outbox.integration.test.ts  \
+            apps/worker/src/retry.ts  \
+            apps/worker/src/retry.test.ts  \
+            docker-compose.production.yml  \
+            docs/architecture/ORGANIZATION_WORKSPACE.md  \
+            docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md  \
+            docs/architecture/RESERVATION_ENGINE.md  \
+            docs/architecture/SECURITY.md  \
+            docs/operations/BACKGROUND_WORKER.md  \
+            docs/operations/DEPLOYMENT.md  \
+            docs/operations/PLATFORM_ADMINISTRATION.md  \
+            docs/operations/ROADMAP.md  \
+            docs/product/M12_FRONTEND_REDESIGN.md  \
+            package.json  \
+            packages/contracts/src/index.ts  \
+            pnpm-lock.yaml
+          git --no-pager diff -- .github/workflows/ci.yml
+          pnpm exec prettier --check \
+            .github/dependabot.yml  \
+            .github/workflows/ci.yml  \
+            .github/workflows/dependency-audit.yml  \
+            apps/api/package.json  \
+            apps/api/src/app.test.ts  \
+            apps/api/src/app.ts  \
+            apps/api/src/config/env.ts  \
+            apps/api/src/customer/customer.integration.test.ts  \
+            apps/api/src/customer/reservations.integration.test.ts  \
+            apps/api/src/customer/reservations.service.ts  \
+            apps/api/src/customer/routes.ts  \
+            apps/api/src/index.ts  \
+            apps/api/src/operations/service.ts  \
+            apps/api/src/public/public.integration.test.ts  \
+            apps/api/src/public/service.ts  \
+            apps/api/src/organizations/organizations.integration.test.ts  \
+            apps/api/src/organizations/service.ts  \
+            apps/api/src/platform-admin/grant-cli.ts  \
+            apps/api/src/platform-admin/platform-admin.integration.test.ts  \
+            apps/api/src/platform-admin/routes.ts  \
+            apps/api/src/platform-admin/service.ts  \
+            apps/api/src/workspace/routes.ts  \
+            apps/api/src/workspace/service.ts  \
+            apps/api/src/workspace/workspace.integration.test.ts  \
+            apps/web/next.config.ts  \
+            apps/web/playwright.config.mjs  \
+            apps/web/e2e/public-experience.spec.mjs  \
+            apps/web/src/app/account/page.tsx  \
+            apps/web/src/app/api/backend/[...path]/route.ts  \
+            apps/web/src/app/globals.css  \
+            apps/web/src/app/invitations/accept/page.tsx \
+            apps/web/src/app/page.tsx  \
+            apps/web/src/app/platform/layout.tsx  \
+            apps/web/src/app/platform/page.tsx  \
+            apps/web/src/app/platform/organizations/page.tsx  \
+            apps/web/src/app/platform/users/page.tsx  \
+            apps/web/src/app/workspace/new/page.tsx  \
+            apps/web/src/app/workspace/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/layout.tsx  \
+            apps/web/src/app/workspace/[organizationId]/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/workshops/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/sessions/[sessionId]/participants/page.tsx \
+            apps/web/src/app/workspace/[organizationId]/venues/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/reservations/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/team/page.tsx  \
+            apps/web/src/app/workspace/[organizationId]/settings/page.tsx  \
+            apps/web/src/app/workshops/[organizationSlug]/[workshopSlug]/page.tsx  \
+            apps/web/src/components/platform/platform-directory.tsx  \
+            apps/web/src/components/account-experience.tsx  \
+            apps/web/src/components/invitation-acceptance.tsx \
+            apps/web/src/components/platform/platform-overview.tsx  \
+            apps/web/src/components/platform/platform-shell.tsx  \
+            apps/web/src/components/reservation-action.tsx  \
+            apps/web/src/components/site-header.tsx  \
+            apps/web/src/components/workspace/organization-selector.tsx  \
+            apps/web/src/components/workspace/organization-create-form.tsx  \
+            apps/web/src/components/workspace/organization-settings.tsx  \
+            apps/web/src/components/workspace/reservation-management.tsx  \
+            apps/web/src/components/workspace/session-management.tsx  \
+            apps/web/src/components/workspace/team-management.tsx  \
+            apps/web/src/components/workspace/venue-management.tsx  \
+            apps/web/src/components/workspace/workshop-management.tsx  \
+            apps/web/src/components/workspace/workspace-collection-page.tsx  \
+            apps/web/src/components/workspace/workspace-dashboard.tsx  \
+            apps/web/src/components/workspace/workspace-shell.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/components/workshop-card.tsx  \
+            apps/web/src/lib/public-api.ts  \
+            apps/worker/package.json  \
+            apps/worker/src/config/env.ts  \
+            apps/worker/src/index.ts  \
+            apps/worker/src/outbox.ts  \
+            apps/worker/src/outbox.integration.test.ts  \
+            apps/worker/src/retry.ts  \
+            apps/worker/src/retry.test.ts  \
+            docker-compose.production.yml  \
+            docs/architecture/ORGANIZATION_WORKSPACE.md  \
+            docs/architecture/ORGANIZATIONS_AND_ACCESS_CONTROL.md  \
+            docs/architecture/RESERVATION_ENGINE.md  \
+            docs/architecture/SECURITY.md  \
+            docs/operations/BACKGROUND_WORKER.md  \
+            docs/operations/DEPLOYMENT.md  \
+            docs/operations/PLATFORM_ADMINISTRATION.md  \
+            docs/operations/ROADMAP.md  \
+            docs/product/M12_FRONTEND_REDESIGN.md  \
+            package.json  \
+            packages/contracts/src/index.ts  \
+            pnpm-lock.yaml
+      - name: Validate production Compose configuration
+        run: |
+          cat > .env.production <<'EOF'
+          POSTGRES_USER=workshopos
+          POSTGRES_PASSWORD=buildonly
+          POSTGRES_DB=workshopos
+          DATABASE_URL=postgresql://workshopos:buildonly@postgres:5432/workshopos?schema=public
+          REDIS_PASSWORD=buildonly
+          REDIS_URL=redis://:buildonly@redis:6379
+          CORS_ORIGIN=http://127.0.0.1:3000
+          AUTH_COOKIE_SECURE=false
+          APP_BASE_URL=https://workshopos.test
+          TRUST_PROXY_HOPS=1
+          AUTH_ACCESS_TOKEN_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AUTH_TOKEN_ENCRYPTION_KEY="ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
+          EMAIL_PROVIDER=resend
+          EMAIL_API_KEY=ci-placeholder
+          EMAIL_FROM=WorkshopOS <notifications@example.test>
+          WORKER_HEARTBEAT_MAX_AGE_SECONDS=120
+          WORKER_POLL_INTERVAL_MS=2000
+          WORKER_BATCH_SIZE=20
+          WORKER_MAX_ATTEMPTS=8
+          EOF
+          env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml config --quiet
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Build and smoke-test production stack
+        run: |
+          env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml up -d --build || {
+            env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
+            exit 1
+          }
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4000/health/live >/dev/null \
+              && curl -fsS http://127.0.0.1:4000/health/ready >/dev/null \
+              && curl -fsS http://127.0.0.1:3000 >/dev/null \
+              && curl -fsS http://127.0.0.1:3000/workspace >/dev/null \
+              && curl -fsS http://127.0.0.1:3000/platform >/dev/null \
+              && curl -fsS 'http://127.0.0.1:3000/invitations/accept?token=smoke' >/dev/null; then
+              echo "Production API, worker readiness, and web HTTP smoke checks passed."
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose --env-file .env.production -f docker-compose.production.yml logs --tail=200
+          exit 1
+
+      - name: Browser, accessibility, and responsive verification
+        run: |
+          mkdir -p "$RUNNER_TEMP/workshopos-e2e"
+          npm install --prefix "$RUNNER_TEMP/workshopos-e2e" --no-save --package-lock=false \
+            @playwright/test@1.57.0 @axe-core/playwright@4.11.0
+          docker run --rm --network host \
+            --volume "$PWD:/work" \
+            --volume "$RUNNER_TEMP/workshopos-e2e:/e2e-deps:ro" \
+            --workdir /work \
+            mcr.microsoft.com/playwright:v1.57.0-noble \
+            bash -lc '
+              mkdir -p node_modules/@playwright node_modules/@axe-core
+              ln -sfn /e2e-deps/node_modules/@playwright/test node_modules/@playwright/test
+              ln -sfn /e2e-deps/node_modules/@axe-core/playwright node_modules/@axe-core/playwright
+              /e2e-deps/node_modules/.bin/playwright test --config=apps/web/playwright.config.mjs
+            '
+
+      - name: Tear down production smoke stack
+        if: always()
+        run: env -u DATABASE_URL -u REDIS_URL -u CORS_ORIGIN -u AUTH_TOKEN_ENCRYPTION_KEY docker compose --env-file .env.production -f docker-compose.production.yml down -v --remove-orphans

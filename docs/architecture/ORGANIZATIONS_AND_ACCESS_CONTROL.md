@@ -20,8 +20,11 @@ M4 implements the organization boundary on top of the identity and organization 
 | Read member directory                | Yes   | No    | No               | No    |
 | Change member roles / remove members | Yes   | No    | No               | No    |
 | Create, list, revoke invitations     | Yes   | No    | No               | No    |
+| Read reservations and participants   | Yes   | Yes   | Yes              | Yes   |
+| Cancel confirmed reservations        | Yes   | Yes   | Yes              | No    |
+| Mark attendance                      | Yes   | Yes   | Yes              | Yes   |
 
-M5 adds workshop, venue, and session permissions for Admin and Workshop Manager. Staff permissions will be expanded only alongside the operational actions they need.
+M5 adds workshop, venue, and session permissions for Admin and Workshop Manager. M8 adds participant visibility and attendance operations for Staff while keeping reservation cancellation restricted to Owner, Admin, and Workshop Manager.
 
 Ownership is protected: M4 does not allow an owner to be demoted or removed through ordinary member-management endpoints. The database's partial unique index also prevents more than one active owner per organization.
 
@@ -39,19 +42,23 @@ Ownership is protected: M4 does not allow an owner to be demoted or removed thro
 
 All endpoints below require an Authorization Bearer access token.
 
-| Method | Path                                                            | Purpose                                             |
-| ------ | --------------------------------------------------------------- | --------------------------------------------------- |
-| POST   | /api/v1/organizations                                           | Create an organization and become its owner         |
-| GET    | /api/v1/organizations                                           | List the caller's active organizations              |
-| GET    | /api/v1/organizations/:organizationId                           | Read an organization profile                        |
-| PATCH  | /api/v1/organizations/:organizationId                           | Update an organization profile (owner)              |
-| GET    | /api/v1/organizations/:organizationId/members                   | List active members (owner)                         |
-| PATCH  | /api/v1/organizations/:organizationId/members/:membershipId     | Change a member role (owner)                        |
-| DELETE | /api/v1/organizations/:organizationId/members/:membershipId     | Suspend a membership (owner)                        |
-| GET    | /api/v1/organizations/:organizationId/invitations               | List invitations (owner)                            |
-| POST   | /api/v1/organizations/:organizationId/invitations               | Create an invitation (owner)                        |
-| DELETE | /api/v1/organizations/:organizationId/invitations/:invitationId | Revoke a pending invitation (owner)                 |
-| POST   | /api/v1/organizations/invitations/accept                        | Accept an invitation as the matching signed-in user |
+| Method | Path                                                                                   | Purpose                                             |
+| ------ | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| POST   | /api/v1/organizations                                                                  | Create an organization and become its owner         |
+| GET    | /api/v1/organizations                                                                  | List the caller's active organizations              |
+| GET    | /api/v1/organizations/:organizationId                                                  | Read an organization profile                        |
+| PATCH  | /api/v1/organizations/:organizationId                                                  | Update an organization profile (owner)              |
+| GET    | /api/v1/organizations/:organizationId/members                                          | List active members (owner)                         |
+| PATCH  | /api/v1/organizations/:organizationId/members/:membershipId                            | Change a member role (owner)                        |
+| DELETE | /api/v1/organizations/:organizationId/members/:membershipId                            | Suspend a membership (owner)                        |
+| GET    | /api/v1/organizations/:organizationId/invitations                                      | List invitations (owner)                            |
+| POST   | /api/v1/organizations/:organizationId/invitations                                      | Create an invitation (owner)                        |
+| GET    | /api/v1/organizations/:organizationId/workspace/dashboard                              | Read persisted organization metrics                 |
+| GET    | /api/v1/organizations/:organizationId/workspace/reservations                           | Read organization reservations and participants     |
+| POST   | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/cancel     | Cancel a confirmed reservation (manager roles)      |
+| PATCH  | /api/v1/organizations/:organizationId/workspace/reservations/:reservationId/attendance | Mark attendance (all active roles)                  |
+| DELETE | /api/v1/organizations/:organizationId/invitations/:invitationId                        | Revoke a pending invitation (owner)                 |
+| POST   | /api/v1/organizations/invitations/accept                                               | Accept an invitation as the matching signed-in user |
 
 ## Tenant isolation
 

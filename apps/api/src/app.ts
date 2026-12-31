@@ -17,10 +17,16 @@ import { createPublicRouter } from './public/routes.js';
 import type { PublicExperienceService } from './public/service.js';
 import { createCustomerRouter } from './customer/routes.js';
 import type { CustomerExperienceService } from './customer/service.js';
+import type { ReservationService } from './customer/reservations.service.js';
+import { createOrganizationWorkspaceRouter } from './workspace/routes.js';
+import type { OrganizationWorkspaceService } from './workspace/service.js';
+import { createPlatformAdminRouter } from './platform-admin/routes.js';
+import type { PlatformAdminService } from './platform-admin/service.js';
 
 type AppDependencies = {
   checkDatabase: () => Promise<void>;
   checkRedis?: () => Promise<void>;
+  checkWorker?: () => Promise<void>;
   corsOrigin?: string;
   trustProxyHops?: number;
   authService?: AuthService;
@@ -28,15 +34,40 @@ type AppDependencies = {
   operationsService?: WorkshopOperationsService;
   publicExperienceService?: PublicExperienceService;
   customerService?: CustomerExperienceService;
+  reservationService?: ReservationService;
+  workspaceService?: OrganizationWorkspaceService;
+  platformAdminService?: PlatformAdminService;
   authRateLimiters?: AuthRateLimiters;
   secureCookies?: boolean;
   refreshTokenTtlDays?: number;
+  healthCheckTimeoutMs?: number;
 };
 
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
+
+async function runHealthCheck(
+  check: () => Promise<void>,
+  timeoutMs: number,
+): Promise<'ok' | 'unavailable'> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      check(),
+      new Promise<never>((_resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Health check timed out.')), timeoutMs);
+      }),
+    ]);
+    return 'ok';
+  } catch {
+    return 'unavailable';
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
 
 export function isEmailUniqueConflict(error: unknown): boolean {
   const prismaError =
@@ -68,6 +99,7 @@ export function isEmailUniqueConflict(error: unknown): boolean {
 export function createApp({
   checkDatabase,
   checkRedis = async () => undefined,
+  checkWorker = async () => undefined,
   corsOrigin = 'http://localhost:3000',
   trustProxyHops = 0,
   authService,
@@ -75,9 +107,13 @@ export function createApp({
   operationsService,
   publicExperienceService,
   customerService,
+  reservationService,
+  workspaceService,
+  platformAdminService,
   authRateLimiters = passThrough,
   secureCookies = false,
   refreshTokenTtlDays = 30,
+  healthCheckTimeoutMs = 2_000,
 }: AppDependencies): Application {
   const app = express();
 
@@ -85,8 +121,6 @@ export function createApp({
   app.set('trust proxy', trustProxyHops);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
-  app.use(express.json({ limit: '1mb' }));
-  app.use(cookieParser());
   app.use((request, response, next) => {
     const suppliedRequestId = request.header('x-request-id');
     const requestId =
@@ -94,8 +128,27 @@ export function createApp({
         ? suppliedRequestId
         : randomUUID();
     response.setHeader('x-request-id', requestId);
+
+    const startedAt = process.hrtime.bigint();
+    response.once('finish', () => {
+      const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+      console.info(
+        JSON.stringify({
+          level: 'info',
+          event: 'http.request.completed',
+          requestId,
+          method: request.method,
+          path: request.path,
+          statusCode: response.statusCode,
+          durationMs: Math.round(durationMs * 100) / 100,
+        }),
+      );
+    });
+
     next();
   });
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   app.get('/', (_request, response) => {
     response.status(200).json({ name: 'WorkshopOS API', status: 'ok' });
@@ -106,24 +159,13 @@ export function createApp({
   });
 
   app.get('/health/ready', async (_request, response) => {
-    const checks = {
-      database: 'ok' as 'ok' | 'unavailable',
-      redis: 'ok' as 'ok' | 'unavailable',
-    };
-
-    try {
-      await checkDatabase();
-    } catch {
-      checks.database = 'unavailable';
-    }
-
-    try {
-      await checkRedis();
-    } catch {
-      checks.redis = 'unavailable';
-    }
-
-    const ready = checks.database === 'ok' && checks.redis === 'ok';
+    const [database, redis, worker] = await Promise.all([
+      runHealthCheck(checkDatabase, healthCheckTimeoutMs),
+      runHealthCheck(checkRedis, healthCheckTimeoutMs),
+      runHealthCheck(checkWorker, healthCheckTimeoutMs),
+    ]);
+    const checks = { database, redis, worker };
+    const ready = database === 'ok' && redis === 'ok' && worker === 'ok';
     response.status(ready ? 200 : 503).json({
       status: ready ? 'ready' : 'not_ready',
       checks,
@@ -159,7 +201,37 @@ export function createApp({
   }
 
   if (authService && customerService) {
-    app.use('/api/v1', createCustomerRouter({ authService, customerService }));
+    app.use(
+      '/api/v1',
+      createCustomerRouter({
+        authService,
+        customerService,
+        ...(reservationService ? { reservationService } : {}),
+        reservationRateLimiter: authRateLimiters.standard,
+      }),
+    );
+  }
+
+  if (authService && workspaceService) {
+    app.use(
+      '/api/v1/organizations/:organizationId/workspace',
+      createOrganizationWorkspaceRouter({
+        authService,
+        workspaceService,
+        rateLimiters: authRateLimiters,
+      }),
+    );
+  }
+
+  if (authService && platformAdminService) {
+    app.use(
+      '/api/v1/platform',
+      createPlatformAdminRouter({
+        authService,
+        platformAdminService,
+        rateLimiters: authRateLimiters,
+      }),
+    );
   }
 
   if (authService && operationsService) {
@@ -224,11 +296,16 @@ export function createApp({
       return;
     }
 
-    console.error('Unhandled request error', {
-      errorName: error instanceof Error ? error.name : 'UnknownError',
-      requestId: response.getHeader('x-request-id'),
-      path: request.path,
-    });
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'http.request.failed',
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        requestId: response.getHeader('x-request-id'),
+        method: request.method,
+        path: request.path,
+      }),
+    );
     response.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',

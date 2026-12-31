@@ -28,7 +28,17 @@ function publicWorkshopSelect(now: Date) {
       where: { status: 'SCHEDULED' as const, startsAt: { gt: now } },
       orderBy: { startsAt: 'asc' as const },
       take: 3,
-      select: { id: true, title: true, startsAt: true, endsAt: true },
+      select: {
+        id: true,
+        title: true,
+        startsAt: true,
+        endsAt: true,
+        capacity: true,
+        reservedCount: true,
+        bookingOpensAt: true,
+        bookingClosesAt: true,
+        venue: { select: { name: true, address: true, timezone: true } },
+      },
     },
   };
 }
@@ -36,7 +46,17 @@ function publicWorkshopSelect(now: Date) {
 function toPublicWorkshop<
   T extends {
     category: { name: string; slug: string; isActive: boolean } | null;
-    sessions: { id: string; title: string | null; startsAt: Date; endsAt: Date }[];
+    sessions: {
+      id: string;
+      title: string | null;
+      startsAt: Date;
+      endsAt: Date;
+      capacity: number;
+      reservedCount: number;
+      bookingOpensAt: Date | null;
+      bookingClosesAt: Date | null;
+      venue: { name: string; address: string | null; timezone: string | null } | null;
+    }[];
   },
 >(workshop: T) {
   return {
@@ -49,6 +69,11 @@ function toPublicWorkshop<
       title: session.title,
       startsAt: session.startsAt.toISOString(),
       endsAt: session.endsAt.toISOString(),
+      capacity: session.capacity,
+      reservedCount: session.reservedCount,
+      bookingOpensAt: session.bookingOpensAt?.toISOString() ?? null,
+      bookingClosesAt: session.bookingClosesAt?.toISOString() ?? null,
+      venue: session.venue,
     })),
     sessions: undefined,
   };

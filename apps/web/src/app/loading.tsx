@@ -7,7 +7,10 @@ export default function Loading() {
         <div className="mt-4 h-5 w-56 animate-pulse rounded bg-[var(--paper-deep)]" />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <div className="flex min-h-[300px] flex-col rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6" key={index}>
+            <div
+              className="flex min-h-[300px] flex-col rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6"
+              key={index}
+            >
               <span className="h-4 w-20 animate-pulse rounded bg-[var(--paper-deep)]" />
               <span className="mt-20 h-7 w-3/4 animate-pulse rounded bg-[var(--paper-deep)]" />
               <span className="mt-3 h-4 w-full animate-pulse rounded bg-[var(--paper-deep)]" />

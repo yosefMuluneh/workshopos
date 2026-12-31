@@ -27,7 +27,8 @@ export async function getPublicWorkshops(
   if (search.category) params.set('category', search.category);
 
   const response = await fetch(API_BASE_URL + '/api/v1/workshops?' + params.toString(), {
-    next: { revalidate: 60 },
+    // Public workshop cards include seat counts; keep this inventory fresh.
+    cache: 'no-store',
     headers: { accept: 'application/json' },
   });
 
@@ -56,7 +57,8 @@ export async function getPublicWorkshopDetail(
       '/' +
       encodeURIComponent(workshopSlug),
     {
-      next: { revalidate: 60 },
+      // Session capacity and booking windows are live inventory, not static page content.
+      cache: 'no-store',
       headers: { accept: 'application/json' },
     },
   );
@@ -71,7 +73,13 @@ export async function getPublicWorkshopDetail(
   const parsed = publicWorkshopDetailResponseSchema.safeParse(payload);
 
   if (!parsed.success) {
-    throw new Error('The workshop details returned an unexpected response.');
+    const issues = parsed.error.issues
+      .map((issue) => issue.path.join('.') || '(response)')
+      .slice(0, 8)
+      .join(', ');
+    throw new Error(
+      'The workshop details returned an unexpected response. Invalid fields: ' + issues,
+    );
   }
 
   return parsed.data;

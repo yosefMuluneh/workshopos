@@ -4,9 +4,12 @@ import type { NextRequest } from 'next/server';
 const API_BASE_URL = (process.env.API_BASE_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const TRUSTED_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 const ALLOWED_ACTIONS = new Set(['login', 'register', 'refresh', 'logout']);
+const SECURE_COOKIES =
+  process.env.AUTH_COOKIE_SECURE === 'true' ||
+  (process.env.AUTH_COOKIE_SECURE !== 'false' && process.env.NODE_ENV === 'production');
 
 function clearProxyCookies(response: NextResponse) {
-  const secure = process.env.NODE_ENV === 'production';
+  const secure = SECURE_COOKIES;
   response.cookies.set('workshopos_refresh', '', {
     httpOnly: true,
     secure,

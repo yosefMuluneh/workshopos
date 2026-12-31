@@ -13,7 +13,7 @@ The browser is untrusted. All authorization and business validation happen in th
 - Browser refresh uses HTTP-only, Secure-in-production, SameSite=Lax cookies scoped to auth routes. Protect cookie-authenticated mutations with exact Origin validation and double-submit CSRF defenses.
 - Do not store long-lived bearer tokens in localStorage.
 - Password reset tokens are single-use, hashed at rest, and expire. Password changes revoke all sessions and invalidate outstanding reset tokens.
-- Reset delivery intent is transactionally persisted in the outbox; the token is encrypted with AES-256-GCM. The worker/email adapter is delivered in M9.
+- Reset delivery intent is transactionally persisted in the outbox; the token is encrypted with AES-256-GCM. The worker decrypts tokens only for delivery and uses provider idempotency keys.
 
 ## Authorization
 
@@ -32,7 +32,7 @@ Authentication, role authorization, and resource authorization are separate.
 - Redis-backed authentication rate limits (10 attempts per IP per 15 minutes; recovery 5) and per-account reset cooldown.
 - Zod validation and body-size limits.
 - Centralized errors; never expose stack traces or raw database errors.
-- Structured logging with secret and sensitive-data redaction.
+- Structured JSON request and worker logs. Request logs omit query strings, headers, and bodies; worker logs omit recipient addresses, message bodies, tokens, and raw email-provider response bodies. Never log secrets or authentication material.
 - Startup environment validation.
 - TLS and secure cookie settings in deployment.
 

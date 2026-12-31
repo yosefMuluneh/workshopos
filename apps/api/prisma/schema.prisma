@@ -44,6 +44,7 @@ enum MembershipStatus {
 enum InvitationStatus {
   PENDING
   ACCEPTED
+  DECLINED
   REVOKED
   EXPIRED
   @@map("invitation_status")
@@ -347,11 +348,25 @@ model OutboxEvent {
   payload        Json
   occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(6)
   publishedAt    DateTime?     @map("published_at") @db.Timestamptz(6)
+  availableAt    DateTime      @default(now()) @map("available_at") @db.Timestamptz(6)
+  lockedAt       DateTime?     @map("locked_at") @db.Timestamptz(6)
+  failedAt       DateTime?     @map("failed_at") @db.Timestamptz(6)
   attempts       Int           @default(0)
   lastError      String?       @map("last_error") @db.Text
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  @@index([publishedAt, occurredAt])
+  @@index([publishedAt, failedAt, availableAt, occurredAt], map: "outbox_events_delivery_queue_idx")
+  @@index([lockedAt], where: { publishedAt: null, failedAt: null }, map: "outbox_events_locked_at_idx")
   @@index([organizationId, occurredAt])
   @@map("outbox_events")
+}
+
+model WorkerHeartbeat {
+  workerId   String   @id @map("worker_id") @db.VarChar(160)
+  status     String   @default("RUNNING") @db.VarChar(16)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, lastSeenAt])
+  @@map("worker_heartbeats")
 }

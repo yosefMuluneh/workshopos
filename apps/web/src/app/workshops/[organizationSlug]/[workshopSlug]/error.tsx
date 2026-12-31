@@ -19,7 +19,8 @@ export default function WorkshopError({
           A temporary pause
         </p>
         <h1 className="mt-6 max-w-3xl text-4xl font-medium leading-tight tracking-[-0.075em] sm:text-6xl">
-          We couldn’t load this <em className="font-serif font-normal text-[var(--green)]">workshop.</em>
+          We couldn’t load this{' '}
+          <em className="font-serif font-normal text-[var(--green)]">workshop.</em>
         </h1>
         <p className="mt-5 max-w-lg text-sm leading-7 text-[var(--muted)]">
           Something interrupted the connection. Your place in the directory is still here.

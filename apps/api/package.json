@@ -5,15 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @workshopos/contracts build && prisma generate && node --env-file-if-exists=../../.env --import tsx --watch src/index.ts",
-    "build": "pnpm --filter @workshopos/contracts build && prisma generate && tsc -p tsconfig.json",
+    "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=../../.env dist/index.js",
-    "typecheck": "pnpm --filter @workshopos/contracts build && prisma generate && tsc --noEmit -p tsconfig.json",
+    "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
     "test": "pnpm --filter @workshopos/contracts build && prisma generate && vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "platform-admin:grant": "node --env-file-if-exists=../../.env --import tsx src/platform-admin/grant-cli.ts"
   },
   "dependencies": {
     "@workshopos/contracts": "workspace:*",

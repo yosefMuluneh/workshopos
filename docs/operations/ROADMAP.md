@@ -61,30 +61,68 @@ Deliver substantial, reviewable milestones on feature branches. The developer pu
 
 ## M7 — Reservation engine
 
-- [ ] Atomic capacity allocation and cancellation.
-- [ ] Idempotency service and PostgreSQL concurrency tests.
-- [ ] Oversell prevention under concurrent requests.
+- [x] Atomic capacity allocation and cancellation, including organization-driven session cancellation.
+- [x] User-scoped idempotency with request-hash mismatch protection and safe replay.
+- [x] PostgreSQL concurrency tests for final-seat contention, duplicate customer reservations, and concurrent idempotency replay.
+- [x] Customer-owned reservation creation/cancellation endpoints, shared contracts, and audit records.
+- [x] CI verification against PostgreSQL and Redis; formatting, lint, typecheck, tests, and production build pass.
 
 ## M8 — Organization workspace
 
-- [ ] Dashboard, workshop/session management, participant list, reservation operations.
-- [ ] Role-aware navigation and actions.
+- [x] Organization-scoped reservation and participant APIs with tenant-safe pagination and filtering.
+- [x] Staff attendance operations with explicit reservation/session state transitions.
+- [x] Organization dashboard aggregates based on persisted data, not placeholder metrics.
+- [x] Role-aware authorization for viewing participants and managing attendance.
+- [x] PostgreSQL integration tests for tenant isolation, role boundaries, and state transitions; formatting, lint, typecheck, and production build pass.
 
 ## M9 — Background processing
 
-- [ ] Transactional outbox dispatcher and BullMQ worker.
-- [ ] Invitation delivery, retry/dead-letter handling.
-- [ ] Notification foundations, including password-reset email delivery.
+- [x] Transactional outbox writes for reservation creation/cancellation, session cancellation, invitations, attendance, and password-reset events.
+- [x] PostgreSQL outbox worker using `FOR UPDATE SKIP LOCKED`, expiring delivery leases, and crash recovery.
+- [x] Bounded exponential retries, permanent-failure/dead-letter state, and provider idempotency keys.
+- [x] Development console provider and production Resend adapter with secure invitation/password-reset templates.
+- [x] Integration coverage for reservation/session events, encrypted invitation tokens, retry scheduling, concurrent claims, and expired-lease recovery; CI migration, lint, typecheck, tests, and build pass.
 
 ## M10 — Platform administration
 
-- [ ] Organization/user lookup, activation/suspension, basic metrics.
-- [ ] Separate platform-admin authorization and audit coverage.
+- [x] Separate platform-admin grant authorization; organization membership never implies platform access.
+- [x] Paginated organization and user lookup with bounded search/filter contracts.
+- [x] Organization activation/suspension with reason capture and global audit trail.
+- [x] User activation/suspension with refresh-session revocation, password-reset invalidation, and audit trail.
+- [x] Persisted platform metrics and operational overview.
+- [x] Integration tests for non-admin denial, admin authorization without organization membership, lifecycle transitions, audit records, session revocation, and concurrent administrator suspension; CI passes.
 
 ## M11 — Release hardening
 
-- [ ] Playwright critical paths, security review, dependency audit, observability.
-- [ ] Deployment runbook, production environment, migration procedure.
+- [ ] Security review of authentication, tenant boundaries, platform administration, outbox delivery, and production configuration.
+- [ ] Dependency and secret/configuration audit with actionable remediation.
+- [x] Weekly dependency and GitHub Actions update automation is configured through Dependabot.
+- [ ] Critical-path browser end-to-end tests for customer discovery/reservation, organization operations, invitations, and platform administration.
+- [x] API and worker health/readiness signals.
+- [x] Structured JSON API and worker logs with query-string, recipient, message-body, token, and provider-response redaction.
+- [ ] Operational metrics and alert thresholds for API latency, worker lag, and outbox delivery failures.
+- [x] Production Docker/runtime configuration and deployment runbook, verified by the CI production-stack smoke test.
+- [ ] Migration, backup/restore, rollback, and incident-response procedures verified through a restore/recovery exercise.
+- [x] Full CI, production builds, and migration validation.
+- [ ] Manual browser verification of customer and organization journeys.
+
+## M12 — Multi-tenant frontend redesign
+
+- [x] Product information architecture and route inventory documented for customer, organization, and platform surfaces.
+- [x] Shared visual tokens and responsive public navigation foundation.
+- [x] Authenticated same-origin API proxy for tenant and platform APIs.
+- [x] Organization membership selector and role-aware workspace shell.
+- [x] Organization dashboard backed by persisted API aggregates.
+- [x] Initial organization workshop, session, venue, reservation, and team data views.
+- [x] Organization settings editor backed by the organization API.
+- [x] Separate platform administration shell and live metrics overview.
+- [x] Searchable platform organization/user directories with reason-required lifecycle actions.
+- [x] Complete create/edit/publish/archive flows for workshops and sessions.
+- [x] Invitation creation, revocation, acceptance, and member role management UI.
+- [x] Reservation detail, cancellation, participant search, and attendance workflows.
+- [x] Customer discovery, workshop detail, account, and reservation experience redesign.
+- [ ] Component tests, accessibility checks, responsive browser verification, and critical-path E2E coverage.
+- [x] Full CI and production smoke verification for the completed redesign.
 
 ## Merge gates
 

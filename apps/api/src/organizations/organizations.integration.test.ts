@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { decryptToken } from '../auth/crypto.js';
+
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -13,6 +15,7 @@ import { OrganizationService } from './service.js';
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
 const authService = new AuthService(prisma, {
   accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
@@ -21,7 +24,10 @@ const authService = new AuthService(prisma, {
   passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
   tokenEncryptionKey: Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
 });
-const organizationService = new OrganizationService(prisma);
+const organizationService = new OrganizationService(
+  prisma,
+  Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+);
 const app = createApp({
   checkDatabase: async () => {
     await prisma.$queryRaw`SELECT 1`;
@@ -66,6 +72,9 @@ describe.sequential('organization API integration', () => {
         where: { organizationId: { in: organizationIds } },
       });
       await prisma.organizationMembership.deleteMany({
+        where: { organizationId: { in: organizationIds } },
+      });
+      await prisma.outboxEvent.deleteMany({
         where: { organizationId: { in: organizationIds } },
       });
       await prisma.auditLog.deleteMany({
@@ -147,6 +156,32 @@ describe.sequential('organization API integration', () => {
       .send({ email: invitee.email, role: 'STAFF' });
     expect(invitation.status).toBe(201);
     expect(invitation.body.token).toBeTruthy();
+
+    const invitationEvent = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        organizationId,
+        aggregateId: invitation.body.invitation.id as string,
+        eventType: 'organization.invitation.created',
+      },
+    });
+    const invitationPayload = invitationEvent.payload as {
+      email: string;
+      tokenCiphertext: string;
+      tokenNonce: string;
+      tokenTag: string;
+    };
+    expect(invitationPayload.email).toBe(invitee.email);
+    expect(invitationPayload.tokenCiphertext).not.toBe(invitation.body.token);
+    expect(
+      decryptToken(
+        {
+          ciphertext: invitationPayload.tokenCiphertext,
+          nonce: invitationPayload.tokenNonce,
+          tag: invitationPayload.tokenTag,
+        },
+        Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+      ),
+    ).toBe(invitation.body.token);
 
     const mismatchedAccount = await request(app)
       .post('/api/v1/organizations/invitations/accept')

@@ -14,6 +14,7 @@ import { WorkshopOperationsService } from './service.js';
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
 const authService = new AuthService(prisma, {
   accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
@@ -29,7 +30,10 @@ const app = createApp({
   },
   corsOrigin: env.CORS_ORIGIN,
   authService,
-  organizationService: new OrganizationService(prisma),
+  organizationService: new OrganizationService(
+    prisma,
+    Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+  ),
   operationsService,
   authRateLimiters: passThrough,
 });
@@ -91,6 +95,7 @@ describe.sequential('workshop operations API integration', () => {
       await prisma.organizationMembership.deleteMany({
         where: { organizationId: { in: organizationIds } },
       });
+      await prisma.outboxEvent.deleteMany({ where: { organizationId: { in: organizationIds } } });
       await prisma.auditLog.deleteMany({ where: { organizationId: { in: organizationIds } } });
       await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } });
     }

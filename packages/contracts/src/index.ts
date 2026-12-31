@@ -124,6 +124,17 @@ export const acceptOrganizationInvitationRequestSchema = z.object({
 
 export type OrganizationRole = z.infer<typeof organizationRoleSchema>;
 export type Organization = z.infer<typeof organizationSchema>;
+
+export const organizationListResponseSchema = z.object({
+  organizations: z.array(
+    organizationSchema.extend({
+      joinedAt: z.string().datetime().optional(),
+    }),
+  ),
+});
+
+export type OrganizationListResponse = z.infer<typeof organizationListResponseSchema>;
+
 export type CreateOrganizationRequest = z.infer<typeof createOrganizationRequestSchema>;
 export type UpdateOrganizationRequest = z.infer<typeof updateOrganizationRequestSchema>;
 export type CreateOrganizationInvitationRequest = z.infer<
@@ -224,6 +235,17 @@ export const publicSessionSummarySchema = z.object({
   title: z.string().nullable(),
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime(),
+  capacity: z.number().int().positive(),
+  reservedCount: z.number().int().nonnegative(),
+  bookingOpensAt: z.string().datetime().nullable(),
+  bookingClosesAt: z.string().datetime().nullable(),
+  venue: z
+    .object({
+      name: z.string(),
+      address: z.string().nullable(),
+      timezone: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 export const publicWorkshopCardSchema = z.object({
@@ -330,3 +352,365 @@ export type ReservationStatus = z.infer<typeof reservationStatusSchema>;
 export type CustomerReservation = z.infer<typeof customerReservationSchema>;
 export type CustomerReservationQuery = z.infer<typeof customerReservationQuerySchema>;
 export type CustomerReservationListResponse = z.infer<typeof customerReservationListResponseSchema>;
+
+export const createCustomerReservationRequestSchema = z.object({
+  sessionId: z.string().uuid(),
+  quantity: z.number().int().min(1).max(8),
+});
+
+export const customerReservationCreateResponseSchema = z.object({
+  reservation: z.object({
+    id: z.string().uuid(),
+    reference: z.string().min(1).max(24),
+    quantity: z.number().int().positive().max(8),
+    status: z.literal('CONFIRMED'),
+    createdAt: z.string().datetime(),
+    session: z.object({
+      id: z.string().uuid(),
+      title: z.string().nullable(),
+      startsAt: z.string().datetime(),
+      endsAt: z.string().datetime(),
+      workshop: z.object({
+        id: z.string().uuid(),
+        slug: z.string(),
+        title: z.string(),
+      }),
+      organization: z.object({
+        name: z.string(),
+        slug: z.string(),
+      }),
+      venue: z
+        .object({
+          name: z.string(),
+          address: z.string().nullable(),
+          timezone: z.string().nullable(),
+        })
+        .nullable(),
+    }),
+  }),
+});
+
+export const customerReservationCancelResponseSchema = z.object({
+  reservation: z.object({
+    id: z.string().uuid(),
+    reference: z.string(),
+    quantity: z.number().int().positive(),
+    status: z.literal('CANCELLED'),
+    cancelledAt: z.string().datetime().nullable(),
+    updatedAt: z.string().datetime(),
+  }),
+});
+
+export type CreateCustomerReservationRequest = z.infer<
+  typeof createCustomerReservationRequestSchema
+>;
+export type CustomerReservationCreateResponse = z.infer<
+  typeof customerReservationCreateResponseSchema
+>;
+export type CustomerReservationCancelResponse = z.infer<
+  typeof customerReservationCancelResponseSchema
+>;
+
+export const organizationWorkspaceReservationSchema = z.object({
+  id: z.string().uuid(),
+  reference: z.string().min(1).max(24),
+  quantity: z.number().int().positive(),
+  status: z.enum(['CONFIRMED', 'CANCELLED', 'ATTENDED', 'NO_SHOW', 'EXPIRED']),
+  createdAt: z.string().datetime(),
+  cancelledAt: z.string().datetime().nullable(),
+  updatedAt: z.string().datetime(),
+  user: z.object({
+    id: z.string().uuid(),
+    displayName: z.string(),
+    email: z.string().email(),
+  }),
+  session: z.object({
+    id: z.string().uuid(),
+    title: z.string().nullable(),
+    startsAt: z.string().datetime(),
+    endsAt: z.string().datetime(),
+    status: z.enum(['SCHEDULED', 'CANCELLED', 'COMPLETED']),
+    workshop: z.object({
+      id: z.string().uuid(),
+      title: z.string(),
+      slug: z.string(),
+    }),
+    venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
+  }),
+});
+
+export const organizationWorkspaceReservationListResponseSchema = z.object({
+  reservations: z.array(organizationWorkspaceReservationSchema),
+  pagination: z.object({
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive().max(100),
+    total: z.number().int().nonnegative(),
+    totalPages: z.number().int().nonnegative(),
+  }),
+});
+
+export const organizationWorkspaceDashboardResponseSchema = z.object({
+  generatedAt: z.string().datetime(),
+  summary: z.object({
+    workshops: z.object({
+      total: z.number().int().nonnegative(),
+      DRAFT: z.number().int().nonnegative(),
+      PUBLISHED: z.number().int().nonnegative(),
+      ARCHIVED: z.number().int().nonnegative(),
+    }),
+    sessions: z.object({
+      total: z.number().int().nonnegative(),
+      SCHEDULED: z.number().int().nonnegative(),
+      CANCELLED: z.number().int().nonnegative(),
+      COMPLETED: z.number().int().nonnegative(),
+      upcoming: z.number().int().nonnegative(),
+    }),
+    reservations: z.object({
+      total: z.number().int().nonnegative(),
+      CONFIRMED: z.number().int().nonnegative(),
+      CANCELLED: z.number().int().nonnegative(),
+      ATTENDED: z.number().int().nonnegative(),
+      NO_SHOW: z.number().int().nonnegative(),
+      EXPIRED: z.number().int().nonnegative(),
+    }),
+    capacity: z.object({
+      upcomingTotal: z.number().int().nonnegative(),
+      upcomingReserved: z.number().int().nonnegative(),
+      upcomingRemaining: z.number().int().nonnegative(),
+    }),
+  }),
+  upcomingSessions: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().nullable(),
+      startsAt: z.string().datetime(),
+      endsAt: z.string().datetime(),
+      capacity: z.number().int().positive(),
+      reservedCount: z.number().int().nonnegative(),
+      workshop: z.object({ id: z.string().uuid(), title: z.string(), slug: z.string() }),
+      venue: z.object({ name: z.string(), timezone: z.string().nullable() }).nullable(),
+    }),
+  ),
+});
+
+export type OrganizationWorkspaceReservation = z.infer<
+  typeof organizationWorkspaceReservationSchema
+>;
+export type OrganizationWorkspaceReservationListResponse = z.infer<
+  typeof organizationWorkspaceReservationListResponseSchema
+>;
+export type OrganizationWorkspaceDashboardResponse = z.infer<
+  typeof organizationWorkspaceDashboardResponseSchema
+>;
+
+export const organizationCategoryListResponseSchema = z.object({
+  categories: z.array(categorySchema),
+});
+
+export const organizationWorkshopListResponseSchema = z.object({
+  workshops: z.array(
+    workshopSchema.extend({
+      category: z
+        .object({
+          id: z.string().uuid(),
+          name: z.string(),
+          slug: z.string(),
+        })
+        .nullable(),
+      _count: z.object({ sessions: z.number().int().nonnegative() }),
+    }),
+  ),
+});
+
+export const organizationSessionSchema = z.object({
+  id: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  workshopId: z.string().uuid(),
+  venueId: z.string().uuid().nullable(),
+  title: z.string().nullable(),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+  bookingOpensAt: z.string().datetime().nullable(),
+  bookingClosesAt: z.string().datetime().nullable(),
+  capacity: z.number().int().positive(),
+  reservedCount: z.number().int().nonnegative(),
+  status: sessionStatusSchema,
+  workshop: z.object({
+    id: z.string().uuid(),
+    title: z.string(),
+    slug: z.string(),
+    status: workshopStatusSchema,
+  }),
+  venue: z
+    .object({
+      id: z.string().uuid(),
+      name: z.string(),
+      timezone: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export const organizationSessionListResponseSchema = z.object({
+  sessions: z.array(organizationSessionSchema),
+});
+
+export const organizationVenueListResponseSchema = z.object({
+  venues: z.array(venueSchema),
+});
+
+export const organizationMemberSchema = z.object({
+  id: z.string().uuid(),
+  role: organizationRoleSchema,
+  status: z.string(),
+  createdAt: z.string().datetime(),
+  user: z.object({
+    id: z.string().uuid(),
+    email: z.string().email(),
+    displayName: z.string(),
+  }),
+});
+
+export const organizationMemberListResponseSchema = z.object({
+  members: z.array(organizationMemberSchema),
+});
+
+export const organizationInvitationSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
+  status: z.enum(['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'REVOKED']),
+  expiresAt: z.string().datetime(),
+  acceptedAt: z.string().datetime().nullable(),
+  createdAt: z.string().datetime(),
+  invitedBy: z.object({
+    id: z.string().uuid(),
+    displayName: z.string(),
+    email: z.string().email(),
+  }),
+});
+
+export const organizationInvitationListResponseSchema = z.object({
+  invitations: z.array(organizationInvitationSchema),
+});
+
+export const pendingOrganizationInvitationSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
+  expiresAt: z.string().datetime(),
+  createdAt: z.string().datetime(),
+  organization: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+  }),
+  invitedBy: z.object({ displayName: z.string() }),
+});
+
+export const pendingOrganizationInvitationListResponseSchema = z.object({
+  invitations: z.array(pendingOrganizationInvitationSchema),
+});
+
+export const respondToOrganizationInvitationRequestSchema = z.object({
+  decision: z.enum(['ACCEPT', 'DECLINE']),
+});
+
+export type PendingOrganizationInvitation = z.infer<typeof pendingOrganizationInvitationSchema>;
+export type PendingOrganizationInvitationListResponse = z.infer<
+  typeof pendingOrganizationInvitationListResponseSchema
+>;
+export type RespondToOrganizationInvitationRequest = z.infer<
+  typeof respondToOrganizationInvitationRequestSchema
+>;
+
+export type OrganizationWorkshopListResponse = z.infer<
+  typeof organizationWorkshopListResponseSchema
+>;
+export type OrganizationSession = z.infer<typeof organizationSessionSchema>;
+export type OrganizationSessionListResponse = z.infer<typeof organizationSessionListResponseSchema>;
+export type OrganizationVenueListResponse = z.infer<typeof organizationVenueListResponseSchema>;
+export type OrganizationMember = z.infer<typeof organizationMemberSchema>;
+export type OrganizationMemberListResponse = z.infer<typeof organizationMemberListResponseSchema>;
+export type OrganizationInvitation = z.infer<typeof organizationInvitationSchema>;
+export type OrganizationInvitationListResponse = z.infer<
+  typeof organizationInvitationListResponseSchema
+>;
+
+export const platformAdminOrganizationStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']);
+export const platformAdminUserStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
+export const platformAdminGrantStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
+
+export const platformAdminListQuerySchema = z.object({
+  page: z.coerce.number().int().positive().max(1_000_000).default(1),
+  pageSize: z.coerce.number().int().positive().max(50).default(20),
+  q: z.string().trim().min(1).max(120).optional(),
+  status: z.string().trim().min(1).max(32).optional(),
+});
+
+export const platformAdminReasonRequestSchema = z.object({
+  reason: z.string().trim().min(10).max(500),
+});
+
+export const platformAdminOrganizationSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  slug: z.string(),
+  status: platformAdminOrganizationStatusSchema,
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  membershipsCount: z.number().int().nonnegative(),
+  workshopsCount: z.number().int().nonnegative(),
+  venuesCount: z.number().int().nonnegative(),
+});
+
+export const platformAdminUserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  displayName: z.string(),
+  status: platformAdminUserStatusSchema,
+  emailVerifiedAt: z.string().datetime().nullable(),
+  createdAt: z.string().datetime(),
+  platformAdminStatus: platformAdminGrantStatusSchema.nullable(),
+  membershipsCount: z.number().int().nonnegative(),
+  reservationsCount: z.number().int().nonnegative(),
+});
+
+export const platformAdminPaginationSchema = z.object({
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+  totalPages: z.number().int().nonnegative(),
+});
+
+export const platformAdminOrganizationListResponseSchema = z.object({
+  organizations: z.array(platformAdminOrganizationSchema),
+  pagination: platformAdminPaginationSchema,
+});
+
+export const platformAdminUserListResponseSchema = z.object({
+  users: z.array(platformAdminUserSchema),
+  pagination: platformAdminPaginationSchema,
+});
+
+export const platformAdminMetricsResponseSchema = z.object({
+  organizations: z.object({
+    total: z.number().int().nonnegative(),
+    active: z.number().int().nonnegative(),
+    suspended: z.number().int().nonnegative(),
+    archived: z.number().int().nonnegative(),
+  }),
+  users: z.object({
+    total: z.number().int().nonnegative(),
+    active: z.number().int().nonnegative(),
+    suspended: z.number().int().nonnegative(),
+  }),
+  platformAdmins: z.number().int().nonnegative(),
+  workshops: z.number().int().nonnegative(),
+  reservations: z.number().int().nonnegative(),
+});
+
+export type PlatformAdminListQuery = z.infer<typeof platformAdminListQuerySchema>;
+export type PlatformAdminReasonRequest = z.infer<typeof platformAdminReasonRequestSchema>;
+export type PlatformAdminOrganization = z.infer<typeof platformAdminOrganizationSchema>;
+export type PlatformAdminUser = z.infer<typeof platformAdminUserSchema>;
+export type PlatformAdminMetricsResponse = z.infer<typeof platformAdminMetricsResponseSchema>;

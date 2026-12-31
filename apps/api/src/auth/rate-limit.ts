@@ -6,6 +6,7 @@ import { RedisStore } from 'rate-limit-redis';
 export type AuthRateLimiters = {
   standard: RequestHandler;
   recovery: RequestHandler;
+  operations: RequestHandler;
 };
 
 export function createAuthRateLimiters(
@@ -47,5 +48,21 @@ export function createAuthRateLimiters(
     },
   });
 
-  return { standard, recovery };
+  const operations = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 60,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    store: new RedisStore({ sendCommand, prefix: keyPrefix + ':operations:' }),
+    handler: (_request, response) => {
+      response.status(429).json({
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many workspace changes. Please wait a moment and try again.',
+        },
+      });
+    },
+  });
+
+  return { standard, recovery, operations };
 }

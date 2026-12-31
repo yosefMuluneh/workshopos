@@ -14,15 +14,51 @@ describe('health endpoints', () => {
     expect(response.headers['x-request-id']).toBeTruthy();
   });
 
-  it('returns a safe 400 response for malformed JSON', async () => {
-    const app = createApp({ checkDatabase: vi.fn() });
-    const response = await request(app)
-      .post('/not-found')
-      .set('Content-Type', 'application/json')
-      .send('{invalid');
+  it('writes structured request logs without query-string secrets', async () => {
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const app = createApp({ checkDatabase: vi.fn() });
+      const response = await request(app).get('/missing?token=do-not-log');
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('INVALID_JSON');
+      expect(response.status).toBe(404);
+      const entry = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+      expect(entry).toMatchObject({
+        level: 'info',
+        event: 'http.request.completed',
+        method: 'GET',
+        path: '/missing',
+        statusCode: 404,
+      });
+      expect(entry.requestId).toBe(response.headers['x-request-id']);
+      expect(typeof entry.durationMs).toBe('number');
+      expect(JSON.stringify(entry)).not.toContain('do-not-log');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('returns a safe 400 response with a request ID for malformed JSON', async () => {
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const app = createApp({ checkDatabase: vi.fn() });
+      const response = await request(app)
+        .post('/not-found')
+        .set('Content-Type', 'application/json')
+        .send('{invalid');
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('INVALID_JSON');
+      expect(response.headers['x-request-id']).toBeTruthy();
+      const entry = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+      expect(entry).toMatchObject({
+        event: 'http.request.completed',
+        method: 'POST',
+        path: '/not-found',
+        statusCode: 400,
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('recognizes duplicate emails from Prisma driver-adapter metadata', () => {
@@ -76,7 +112,7 @@ describe('health endpoints', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       status: 'ready',
-      checks: { database: 'ok', redis: 'ok' },
+      checks: { database: 'ok', redis: 'ok', worker: 'ok' },
     });
   });
 
@@ -91,7 +127,22 @@ describe('health endpoints', () => {
     expect(response.status).toBe(503);
     expect(response.body).toEqual({
       status: 'not_ready',
-      checks: { database: 'unavailable', redis: 'ok' },
+      checks: { database: 'unavailable', redis: 'ok', worker: 'ok' },
+    });
+  });
+
+  it('returns 503 when a readiness dependency does not respond before the timeout', async () => {
+    const app = createApp({
+      checkDatabase: () => new Promise<void>(() => undefined),
+      healthCheckTimeoutMs: 10,
+    });
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({
+      status: 'not_ready',
+      checks: { database: 'unavailable', redis: 'ok', worker: 'ok' },
     });
   });
 
@@ -106,7 +157,23 @@ describe('health endpoints', () => {
     expect(response.status).toBe(503);
     expect(response.body).toEqual({
       status: 'not_ready',
-      checks: { database: 'ok', redis: 'unavailable' },
+      checks: { database: 'ok', redis: 'unavailable', worker: 'ok' },
+    });
+  });
+
+  it('returns 503 when the background worker heartbeat is stale or unavailable', async () => {
+    const app = createApp({
+      checkDatabase: vi.fn().mockResolvedValue(undefined),
+      checkRedis: vi.fn().mockResolvedValue(undefined),
+      checkWorker: vi.fn().mockRejectedValue(new Error('worker heartbeat is stale')),
+    });
+
+    const response = await request(app).get('/health/ready');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({
+      status: 'not_ready',
+      checks: { database: 'ok', redis: 'ok', worker: 'unavailable' },
     });
   });
 });

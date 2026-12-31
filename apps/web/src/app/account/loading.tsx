@@ -7,7 +7,10 @@ export default function AccountLoading() {
         <span className="mt-3 block h-4 w-56 animate-pulse rounded bg-[var(--paper-deep)]" />
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
           {[0, 1].map((item) => (
-            <div className="min-h-64 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-7" key={item}>
+            <div
+              className="min-h-64 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-7"
+              key={item}
+            >
               <span className="block h-4 w-28 animate-pulse rounded bg-[var(--paper-deep)]" />
               <span className="mt-8 block h-7 w-2/3 animate-pulse rounded bg-[var(--paper-deep)]" />
               <span className="mt-10 block h-4 w-full animate-pulse rounded bg-[var(--paper-deep)]" />

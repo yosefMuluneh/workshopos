@@ -600,6 +600,8 @@ export class WorkshopOperationsService {
   async cancelSession(userId: string, organizationId: string, sessionId: string) {
     await this.authorize(userId, organizationId, true);
     return this.db.$transaction(async (tx) => {
+      // Session-first locking is shared with customer reservation cancellation.
+      // It serializes all capacity and reservation lifecycle changes for this session.
       await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${sessionId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
       const session = await tx.session.findFirst({ where: { id: sessionId, organizationId } });
       if (!session) throw new AuthError(404, 'SESSION_NOT_FOUND', 'The session was not found.');
@@ -609,9 +611,61 @@ export class WorkshopOperationsService {
           'SESSION_NOT_SCHEDULED',
           'Only scheduled sessions can be cancelled.',
         );
+
+      const reservationsToCancel = await tx.reservation.findMany({
+        where: { sessionId, organizationId, status: 'CONFIRMED' },
+        select: {
+          id: true,
+          reference: true,
+          user: { select: { email: true } },
+          session: {
+            select: {
+              startsAt: true,
+              workshop: {
+                select: {
+                  title: true,
+                  organization: { select: { name: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+      const cancelledAt = new Date();
+      const cancelledReservations = await tx.reservation.updateMany({
+        where: { sessionId, organizationId, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED', cancelledAt },
+      });
+      if (cancelledReservations.count !== reservationsToCancel.length) {
+        throw new Error(
+          'Session reservation cancellation count changed while holding the session lock.',
+        );
+      }
+      if (reservationsToCancel.length > 0) {
+        await tx.outboxEvent.createMany({
+          data: reservationsToCancel.map((reservation) => ({
+            organizationId,
+            eventType: 'reservation.cancelled',
+            aggregateType: 'RESERVATION',
+            aggregateId: reservation.id,
+            payload: {
+              email: reservation.user.email,
+              reference: reservation.reference,
+              workshopTitle: reservation.session.workshop.title,
+              organizationName: reservation.session.workshop.organization.name,
+              startsAt: reservation.session.startsAt.toISOString(),
+            },
+          })),
+        });
+      }
+
       const changed = await tx.session.updateMany({
-        where: { id: sessionId, organizationId, status: 'SCHEDULED' },
-        data: { status: 'CANCELLED' },
+        where: {
+          id: sessionId,
+          organizationId,
+          status: 'SCHEDULED',
+        },
+        data: { status: 'CANCELLED', reservedCount: 0 },
       });
       if (changed.count !== 1)
         throw new AuthError(
@@ -619,6 +673,7 @@ export class WorkshopOperationsService {
           'SESSION_NOT_SCHEDULED',
           'Only scheduled sessions can be cancelled.',
         );
+
       const updated = await tx.session.findFirstOrThrow({
         where: { id: sessionId, organizationId },
       });
@@ -629,6 +684,7 @@ export class WorkshopOperationsService {
           action: 'SESSION_CANCELLED',
           targetType: 'SESSION',
           targetId: sessionId,
+          metadata: { reservationsCancelled: cancelledReservations.count },
         },
       });
       return updated;
