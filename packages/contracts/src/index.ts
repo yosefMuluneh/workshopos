@@ -574,7 +574,7 @@ export const organizationInvitationSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
-  status: z.enum(['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED']),
+  status: z.enum(['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'REVOKED']),
   expiresAt: z.string().datetime(),
   acceptedAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
