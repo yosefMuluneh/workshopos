@@ -62,8 +62,7 @@ const workshopFields = z.object({
   categoryName: z.string().trim().min(1).max(100).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),
 });
-const workshopCreate = workshopFields.refine(
-  (value) => !(value.categoryId && value.categoryName), {
+const workshopCreate = workshopFields.refine((value) => !(value.categoryId && value.categoryName), {
   message: 'Choose an existing category or enter a new one, not both.',
   path: ['categoryName'],
 });

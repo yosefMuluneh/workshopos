@@ -10,7 +10,11 @@ async function main() {
     { name: 'Creative Arts', slug: 'creative-arts', description: 'Hands-on creative workshops.' },
     { name: 'Art & Crafts', slug: 'art-crafts', description: 'Practical art and craft workshops.' },
     { name: 'Painting', slug: 'painting', description: 'Painting techniques and practice.' },
-    { name: 'Pottery & Ceramics', slug: 'pottery-ceramics', description: 'Clay, pottery, and ceramics.' },
+    {
+      name: 'Pottery & Ceramics',
+      slug: 'pottery-ceramics',
+      description: 'Clay, pottery, and ceramics.',
+    },
     { name: 'Photography', slug: 'photography', description: 'Photography skills and techniques.' },
     { name: 'Cooking', slug: 'cooking', description: 'Cooking classes and food skills.' },
     { name: 'Baking', slug: 'baking', description: 'Baking, pastry, and desserts.' },

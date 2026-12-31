@@ -176,10 +176,12 @@ const workshopRequestFields = z.object({
   visibility: workshopVisibilitySchema.optional(),
 });
 export const createWorkshopRequestSchema = workshopRequestFields.refine(
-  (value) => !(value.categoryId && value.categoryName), {
-  message: 'Choose an existing category or enter a new one, not both.',
-  path: ['categoryName'],
-});
+  (value) => !(value.categoryId && value.categoryName),
+  {
+    message: 'Choose an existing category or enter a new one, not both.',
+    path: ['categoryName'],
+  },
+);
 export const updateWorkshopRequestSchema = workshopRequestFields
   .partial()
   .refine((value) => !(value.categoryId && value.categoryName), {
