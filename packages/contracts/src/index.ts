@@ -589,6 +589,36 @@ export const organizationInvitationListResponseSchema = z.object({
   invitations: z.array(organizationInvitationSchema),
 });
 
+export const pendingOrganizationInvitationSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  role: z.enum(['ADMIN', 'WORKSHOP_MANAGER', 'STAFF']),
+  expiresAt: z.string().datetime(),
+  createdAt: z.string().datetime(),
+  organization: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+  }),
+  invitedBy: z.object({ displayName: z.string() }),
+});
+
+export const pendingOrganizationInvitationListResponseSchema = z.object({
+  invitations: z.array(pendingOrganizationInvitationSchema),
+});
+
+export const respondToOrganizationInvitationRequestSchema = z.object({
+  decision: z.enum(['ACCEPT', 'DECLINE']),
+});
+
+export type PendingOrganizationInvitation = z.infer<typeof pendingOrganizationInvitationSchema>;
+export type PendingOrganizationInvitationListResponse = z.infer<
+  typeof pendingOrganizationInvitationListResponseSchema
+>;
+export type RespondToOrganizationInvitationRequest = z.infer<
+  typeof respondToOrganizationInvitationRequestSchema
+>;
+
 export type OrganizationWorkshopListResponse = z.infer<
   typeof organizationWorkshopListResponseSchema
 >;
