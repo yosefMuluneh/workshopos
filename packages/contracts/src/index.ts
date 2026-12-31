@@ -172,7 +172,11 @@ export const createWorkshopRequestSchema = z.object({
   summary: z.string().trim().max(500).nullable().optional(),
   description: z.string().trim().max(20000).nullable().optional(),
   categoryId: z.string().uuid().nullable().optional(),
+  categoryName: z.string().trim().min(1).max(100).optional(),
   visibility: workshopVisibilitySchema.optional(),
+}).refine((value) => !(value.categoryId && value.categoryName), {
+  message: 'Choose an existing category or enter a new one, not both.',
+  path: ['categoryName'],
 });
 export const updateWorkshopRequestSchema = createWorkshopRequestSchema
   .partial()
