@@ -123,6 +123,31 @@ export function createOrganizationRouter({
   );
 
   router.get(
+    '/invitations/pending',
+    asyncRoute(async (request, response) => {
+      const invitations = await organizationService.listPendingInvitationsForUser(
+        request.auth!.userId,
+      );
+      response.status(200).json({ invitations });
+    }),
+  );
+
+  router.post(
+    '/invitations/:invitationId/respond',
+    rateLimiters.standard,
+    asyncRoute(async (request, response) => {
+      const invitationId = parse(idSchema, request.params.invitationId);
+      const input = parse(z.object({ decision: z.enum(['ACCEPT', 'DECLINE']) }), request.body);
+      const result = await organizationService.respondToInvitation(
+        request.auth!.userId,
+        invitationId,
+        input.decision,
+      );
+      response.status(200).json({ result });
+    }),
+  );
+
+  router.get(
     '/:organizationId',
     asyncRoute(async (request, response) => {
       const organizationId = parse(idSchema, request.params.organizationId);
