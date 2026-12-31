@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CustomSelect } from './select';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const localValue = (date: Date) => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
