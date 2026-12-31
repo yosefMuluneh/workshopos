@@ -140,6 +140,43 @@ describe.sequential('workshop operations API integration', () => {
     });
   });
 
+  it('creates and reuses custom categories for workshop creation and editing', async () => {
+    const owner = await register();
+    const organizationId = await createOrganization(owner.token);
+    const first = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/workshops')
+      .set(bearer(owner.token))
+      .send({ title: 'Custom Category Workshop', categoryName: '  Ethiopian Coffee  ' });
+    expect(first.status).toBe(201);
+
+    const category = await prisma.category.findUniqueOrThrow({
+      where: { id: first.body.workshop.categoryId as string },
+    });
+    expect(category.name).toBe('Ethiopian Coffee');
+
+    const second = await request(app)
+      .post('/api/v1/organizations/' + organizationId + '/workshops')
+      .set(bearer(owner.token))
+      .send({ title: 'Coffee Tasting Workshop', categoryName: 'ethiopian coffee' });
+    expect(second.status).toBe(201);
+    expect(second.body.workshop.categoryId).toBe(first.body.workshop.categoryId);
+
+    const changed = await request(app)
+      .patch(
+        '/api/v1/organizations/' +
+          organizationId +
+          '/workshops/' +
+          second.body.workshop.id,
+      )
+      .set(bearer(owner.token))
+      .send({ categoryName: 'Coffee Roasting' });
+    expect(changed.status).toBe(200);
+    expect(changed.body.workshop.categoryId).not.toBe(first.body.workshop.categoryId);
+    expect(
+      await prisma.category.findUnique({ where: { id: changed.body.workshop.categoryId } }),
+    ).toMatchObject({ name: 'Coffee Roasting' });
+  });
+
   it('requires a future scheduled session before publishing a draft workshop', async () => {
     const owner = await register();
     const organizationId = await createOrganization(owner.token);
