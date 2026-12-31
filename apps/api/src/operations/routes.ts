@@ -53,7 +53,7 @@ const date = z
   .string()
   .datetime({ offset: true })
   .transform((value) => new Date(value));
-const workshopCreate = z.object({
+const workshopFields = z.object({
   title: z.string().trim().min(3).max(180),
   slug: z.string().trim().min(2).max(100).optional(),
   summary: z.string().trim().max(500).nullable().optional(),
@@ -61,11 +61,19 @@ const workshopCreate = z.object({
   categoryId: id.nullable().optional(),
   categoryName: z.string().trim().min(1).max(100).optional(),
   visibility: z.enum(['PUBLIC', 'UNLISTED']).optional(),
-}).refine((value) => !(value.categoryId && value.categoryName), {
+});
+const workshopCreate = workshopFields.refine(
+  (value) => !(value.categoryId && value.categoryName), {
   message: 'Choose an existing category or enter a new one, not both.',
   path: ['categoryName'],
 });
-const workshopUpdate = workshopCreate.partial().refine((value) => Object.keys(value).length > 0);
+const workshopUpdate = workshopFields
+  .partial()
+  .refine((value) => !(value.categoryId && value.categoryName), {
+    message: 'Choose an existing category or enter a new one, not both.',
+    path: ['categoryName'],
+  })
+  .refine((value) => Object.keys(value).length > 0);
 const venueCreate = z.object({
   name: z.string().trim().min(2).max(160),
   address: z.string().trim().max(500).nullable().optional(),
