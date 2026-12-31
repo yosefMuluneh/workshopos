@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { customerReservationCreateResponseSchema } from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
+import { CustomSelect } from '@/components/ui/select';
 
 export function ReservationAction({ sessionId, maxQuantity = 8 }: { sessionId: string; maxQuantity?: number }) {
   const { user, isLoading, apiFetch } = useAuth();
@@ -100,15 +101,13 @@ export function ReservationAction({ sessionId, maxQuantity = 8 }: { sessionId: s
           </div>
           <label className="mt-4 block text-[11px] font-semibold text-[var(--ink)]">
             Number of places
-            <select
+            <CustomSelect
+              ariaLabel="Number of places"
               value={quantity}
-              onChange={(event) => { setQuantity(event.target.value); idempotencyKey.current = null; }}
-              className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-white px-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
-            >
-              {Array.from({ length: quantityLimit }, (_, index) => index + 1).map((value) => (
-                <option key={value} value={value}>{value} {value === 1 ? 'place' : 'places'}</option>
-              ))}
-            </select>
+              onChange={(nextValue) => { setQuantity(nextValue); idempotencyKey.current = null; }}
+              options={Array.from({ length: quantityLimit }, (_, index) => index + 1).map((value) => ({ value: String(value), label: value + ' ' + (value === 1 ? 'place' : 'places') }))}
+              placeholder="Choose places"
+            />
           </label>
           {error ? <p role="alert" className="mt-3 rounded-lg bg-[var(--danger-surface)] p-3 text-[11px] leading-5 text-[var(--danger)]">{error}</p> : null}
           <button type="submit" disabled={saving} className="motion-press mt-4 min-h-11 w-full rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-white transition hover:bg-[var(--primary-strong)] disabled:cursor-wait disabled:opacity-55">
