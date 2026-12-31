@@ -14,6 +14,7 @@ import type { AuthRateLimiters } from './rate-limit.js';
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
 
 const authService = new AuthService(prisma, {
