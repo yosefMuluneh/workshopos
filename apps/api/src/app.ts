@@ -46,6 +46,7 @@ type AppDependencies = {
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
 
 async function runHealthCheck(
