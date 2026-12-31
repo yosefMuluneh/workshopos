@@ -14,7 +14,7 @@ export function DateTimePicker({
   value: string;
   onChange: (value: string) => void;
   label: string;
-  minDate?: string;
+  minDate?: string | undefined;
 }) {
   const selectedDate = value ? new Date(value + ':00') : null;
   const [visibleMonth, setVisibleMonth] = useState(() => selectedDate && Number.isFinite(selectedDate.getTime()) ? new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1) : new Date());
