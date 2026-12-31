@@ -42,6 +42,10 @@ async function proxy(request: NextRequest, context: RouteContext) {
   });
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
+  // Forward the reservation idempotency token to the API. The proxy must
+  // explicitly preserve this header because it is not part of the defaults above.
+  const idempotencyKey = request.headers.get('idempotency-key');
+  if (idempotencyKey) headers.set('idempotency-key', idempotencyKey);
 
   try {
     const upstream = await fetch(upstreamUrl, {
