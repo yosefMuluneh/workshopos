@@ -9,6 +9,7 @@ import {
   organizationSchema,
 } from '@workshopos/contracts';
 import { useAuth } from '@/components/auth-provider';
+import { TimezoneSelect } from '@/components/ui/timezone-select';
 
 const fieldClass = 'mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10';
 
@@ -118,8 +119,8 @@ export function OrganizationCreateForm() {
               <textarea className={fieldClass + ' min-h-28 py-3'} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={5000} placeholder="What kind of workshops does your organization offer?" />
             </label>
             <label className="block text-xs font-semibold text-[var(--ink)]">Default timezone
-              <input className={fieldClass} value={timezone} onChange={(event) => setTimezone(event.target.value)} maxLength={64} required />
-              <span className="mt-2 block text-[10px] font-normal leading-5 text-[var(--muted)]">Use an IANA timezone, such as Africa/Addis_Ababa or Europe/London.</span>
+              <TimezoneSelect value={timezone} onChange={setTimezone} ariaLabel="Default timezone" />
+              <span className="mt-2 block text-[10px] font-normal leading-5 text-[var(--muted)]">Session dates and times will use this timezone.</span>
             </label>
             {error ? <p role="alert" className="rounded-xl bg-[var(--danger-surface)] p-3 text-xs leading-5 text-[var(--danger)]">{error}</p> : null}
             <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
