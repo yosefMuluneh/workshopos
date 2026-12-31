@@ -6,12 +6,15 @@ import axeModule from '@axe-core/playwright';
 const AxeBuilder = axeModule.default ?? axeModule;
 
 async function waitForEntranceAnimations(page) {
-  await page.locator('main').first().evaluate(async (main) => {
-    const animations = main.getAnimations({ subtree: true }).filter(
-      (animation) => animation.effect?.getTiming().iterations !== Infinity,
-    );
-    await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
-  });
+  await page
+    .locator('main')
+    .first()
+    .evaluate(async (main) => {
+      const animations = main
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+      await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+    });
 }
 
 test.describe('public customer experience', () => {
@@ -23,7 +26,9 @@ test.describe('public customer experience', () => {
     await expect(page.getByRole('heading', { name: /find your next thing/i })).toBeVisible();
   });
 
-  test('mobile navigation opens, supports Escape, and returns focus to its trigger', async ({ page }) => {
+  test('mobile navigation opens, supports Escape, and returns focus to its trigger', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/');
 
@@ -40,7 +45,9 @@ test.describe('public customer experience', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('account access controls expose labels and disabled future providers clearly', async ({ page }) => {
+  test('account access controls expose labels and disabled future providers clearly', async ({
+    page,
+  }) => {
     await page.goto('/account');
     await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
     await expect(page.getByLabel('Email address')).toBeVisible();
@@ -52,7 +59,9 @@ test.describe('public customer experience', () => {
     await expect(page.getByRole('heading', { name: 'Start something good.' })).toBeVisible();
   });
 
-  test('public pages have no serious or critical automated accessibility violations', async ({ page }) => {
+  test('public pages have no serious or critical automated accessibility violations', async ({
+    page,
+  }) => {
     for (const path of ['/', '/account', '/workspace']) {
       await page.goto(path);
       await page.locator('main').first().waitFor({ state: 'visible' });
@@ -65,19 +74,23 @@ test.describe('public customer experience', () => {
       );
       expect(
         blocking,
-        path + ' accessibility violations: ' + JSON.stringify(
-          blocking.map(({ id, impact, description, nodes }) => ({
-            id,
-            impact,
-            description,
-            targets: nodes.map((node) => node.target),
-          })),
-        ),
+        path +
+          ' accessibility violations: ' +
+          JSON.stringify(
+            blocking.map(({ id, impact, description, nodes }) => ({
+              id,
+              impact,
+              description,
+              targets: nodes.map((node) => node.target),
+            })),
+          ),
       ).toEqual([]);
     }
   });
 
-  test('key customer routes do not overflow common mobile, tablet, and desktop widths', async ({ page }) => {
+  test('key customer routes do not overflow common mobile, tablet, and desktop widths', async ({
+    page,
+  }) => {
     for (const width of [360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const path of ['/', '/account', '/workspace']) {
@@ -121,7 +134,9 @@ test.describe('public customer experience', () => {
         new URL(response.url()).pathname === '/api/backend/organizations' &&
         response.request().method() === 'POST',
     );
-    await page.getByRole('textbox', { name: 'Organization name', exact: true }).fill('Browser E2E Studio');
+    await page
+      .getByRole('textbox', { name: 'Organization name', exact: true })
+      .fill('Browser E2E Studio');
     await page.getByPlaceholder('sample-studio').fill(organizationSlug);
     await page.getByLabel('Default timezone').fill('Africa/Addis_Ababa');
     await page.getByRole('button', { name: 'Create workspace' }).click();
@@ -141,7 +156,11 @@ test.describe('public customer experience', () => {
     const workspaceBlocking = workspaceAccessibility.violations.filter((violation) =>
       ['serious', 'critical'].includes(violation.impact ?? ''),
     );
-    expect(workspaceBlocking, 'Organization workspace accessibility: ' + JSON.stringify(workspaceBlocking.map((item) => item.id))).toEqual([]);
+    expect(
+      workspaceBlocking,
+      'Organization workspace accessibility: ' +
+        JSON.stringify(workspaceBlocking.map((item) => item.id)),
+    ).toEqual([]);
     const workspaceDimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
       document: document.documentElement.scrollWidth,
@@ -163,9 +182,11 @@ test.describe('public customer experience', () => {
     const workshopTitle = 'Browser E2E Workshop ' + stamp;
     await page.goto('/workspace/' + organization.id + '/workshops');
     await page.getByLabel('Workshop title').fill(workshopTitle);
-    const workshopCreateResponse = page.waitForResponse((response) =>
-      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/workshops' &&
-      response.request().method() === 'POST',
+    const workshopCreateResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname ===
+          '/api/backend/organizations/' + organization.id + '/workshops' &&
+        response.request().method() === 'POST',
     );
     await page.getByRole('button', { name: 'Create draft' }).click();
     const workshopCreated = await workshopCreateResponse;
@@ -180,9 +201,11 @@ test.describe('public customer experience', () => {
     await page.getByLabel('Venue name').fill('Browser E2E Venue');
     await page.getByLabel('Timezone').fill('Africa/Addis_Ababa');
     await page.getByLabel('Address').fill('Test address, Addis Ababa');
-    const venueCreateResponse = page.waitForResponse((response) =>
-      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/venues' &&
-      response.request().method() === 'POST',
+    const venueCreateResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname ===
+          '/api/backend/organizations/' + organization.id + '/venues' &&
+        response.request().method() === 'POST',
     );
     await page.getByRole('button', { name: 'Add venue' }).click();
     const venueCreated = await venueCreateResponse;
@@ -210,8 +233,13 @@ test.describe('public customer experience', () => {
     });
     await expect(sessionForm).toBeVisible();
     const workshopSelect = sessionForm.locator('select').first();
-    await expect(workshopSelect.locator('option').filter({ hasText: workshopTitle })).toHaveCount(1);
-    expect(refreshRequests, 'Workspace data loading must share one refresh-token rotation.').toHaveLength(1);
+    await expect(workshopSelect.locator('option').filter({ hasText: workshopTitle })).toHaveCount(
+      1,
+    );
+    expect(
+      refreshRequests,
+      'Workspace data loading must share one refresh-token rotation.',
+    ).toHaveLength(1);
     page.off('request', trackRefreshRequest);
     await workshopSelect.selectOption(workshop.id);
     await sessionForm.getByLabel('Session title').fill(sessionTitle);
@@ -219,9 +247,11 @@ test.describe('public customer experience', () => {
     await sessionForm.getByLabel('Ends at').fill(localDateTime(end));
     await sessionForm.getByLabel('Capacity').fill('3');
     await sessionForm.getByLabel('Venue').selectOption(venue.id);
-    const sessionCreateResponse = page.waitForResponse((response) =>
-      new URL(response.url()).pathname === '/api/backend/organizations/' + organization.id + '/sessions' &&
-      response.request().method() === 'POST',
+    const sessionCreateResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname ===
+          '/api/backend/organizations/' + organization.id + '/sessions' &&
+        response.request().method() === 'POST',
     );
     await sessionForm.getByRole('button', { name: 'Create session' }).click();
     const sessionCreated = await sessionCreateResponse;

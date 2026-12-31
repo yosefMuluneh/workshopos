@@ -24,7 +24,10 @@ const authService = new AuthService(prisma, {
   passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
   tokenEncryptionKey: Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
 });
-const organizationService = new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'));
+const organizationService = new OrganizationService(
+  prisma,
+  Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+);
 const app = createApp({
   checkDatabase: async () => {
     await prisma.$queryRaw`SELECT 1`;

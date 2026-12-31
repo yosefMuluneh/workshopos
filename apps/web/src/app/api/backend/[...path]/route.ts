@@ -25,17 +25,15 @@ async function proxy(request: NextRequest, context: RouteContext) {
   }
 
   const { path } = await context.params;
-  if (
-    path.length === 0 ||
-    path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment))
-  ) {
+  if (path.length === 0 || path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment))) {
     return NextResponse.json(
       { error: { code: 'INVALID_PATH', message: 'The requested API path is invalid.' } },
       { status: 400 },
     );
   }
 
-  const upstreamUrl = API_BASE_URL + '/api/v1/' + path.map(encodeURIComponent).join('/') + request.nextUrl.search;
+  const upstreamUrl =
+    API_BASE_URL + '/api/v1/' + path.map(encodeURIComponent).join('/') + request.nextUrl.search;
   const headers = new Headers({
     authorization,
     accept: 'application/json',
@@ -67,7 +65,12 @@ async function proxy(request: NextRequest, context: RouteContext) {
     });
   } catch {
     return NextResponse.json(
-      { error: { code: 'API_UNAVAILABLE', message: 'The requested service is temporarily unavailable.' } },
+      {
+        error: {
+          code: 'API_UNAVAILABLE',
+          message: 'The requested service is temporarily unavailable.',
+        },
+      },
       { status: 502 },
     );
   }

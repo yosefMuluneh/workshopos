@@ -15,13 +15,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
   const params = await searchParams;
   const candidate = params.next;
   const returnTo =
-    candidate && candidate.startsWith('/') && !candidate.startsWith('//')
-      ? candidate
-      : undefined;
+    candidate && candidate.startsWith('/') && !candidate.startsWith('//') ? candidate : undefined;
 
-  return returnTo ? (
-    <AccountExperience returnTo={returnTo} />
-  ) : (
-    <AccountExperience />
-  );
+  return returnTo ? <AccountExperience returnTo={returnTo} /> : <AccountExperience />;
 }

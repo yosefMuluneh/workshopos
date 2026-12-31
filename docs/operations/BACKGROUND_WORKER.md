@@ -41,13 +41,13 @@ This is an at-least-once delivery pipeline. Provider idempotency reduces duplica
 
 ## Event catalog
 
-| Event | Delivery |
-| --- | --- |
-| `auth.password_reset.requested` | Password-reset link |
-| `organization.invitation.created` | Organization invitation link |
-| `reservation.created` | Reservation confirmation |
-| `reservation.cancelled` | Customer cancellation notice, including organization-driven session cancellation |
-| `reservation.attendance_recorded` | Attendance outcome |
+| Event                             | Delivery                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `auth.password_reset.requested`   | Password-reset link                                                              |
+| `organization.invitation.created` | Organization invitation link                                                     |
+| `reservation.created`             | Reservation confirmation                                                         |
+| `reservation.cancelled`           | Customer cancellation notice, including organization-driven session cancellation |
+| `reservation.attendance_recorded` | Attendance outcome                                                               |
 
 Outbox events are inserted in the same transaction as their associated reservation, invitation, attendance, or password-reset mutation. An event cannot be delivered for a transaction that later rolls back.
 

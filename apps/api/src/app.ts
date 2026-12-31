@@ -226,7 +226,11 @@ export function createApp({
   if (authService && platformAdminService) {
     app.use(
       '/api/v1/platform',
-      createPlatformAdminRouter({ authService, platformAdminService, rateLimiters: authRateLimiters }),
+      createPlatformAdminRouter({
+        authService,
+        platformAdminService,
+        rateLimiters: authRateLimiters,
+      }),
     );
   }
 

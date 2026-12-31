@@ -637,7 +637,9 @@ export class WorkshopOperationsService {
         data: { status: 'CANCELLED', cancelledAt },
       });
       if (cancelledReservations.count !== reservationsToCancel.length) {
-        throw new Error('Session reservation cancellation count changed while holding the session lock.');
+        throw new Error(
+          'Session reservation cancellation count changed while holding the session lock.',
+        );
       }
       if (reservationsToCancel.length > 0) {
         await tx.outboxEvent.createMany({

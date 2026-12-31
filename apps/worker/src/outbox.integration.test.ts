@@ -104,7 +104,6 @@ test(
   },
 );
 
-
 test(
   'worker heartbeats are visible while running and excluded after graceful shutdown',
   { skip: !pool, timeout: 10_000 },

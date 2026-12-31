@@ -22,18 +22,18 @@ async function start(): Promise<void> {
   });
   await redis.connect();
 
-  const authService = new AuthService(
-    prisma,
-    {
-      accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
-      accessTokenTtlSeconds: env.AUTH_ACCESS_TOKEN_TTL_SECONDS,
-      refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
-      passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
-      tokenEncryptionKey: Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
-    },
-  );
+  const authService = new AuthService(prisma, {
+    accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
+    accessTokenTtlSeconds: env.AUTH_ACCESS_TOKEN_TTL_SECONDS,
+    refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
+    passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
+    tokenEncryptionKey: Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+  });
 
-  const organizationService = new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'));
+  const organizationService = new OrganizationService(
+    prisma,
+    Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+  );
   const operationsService = new WorkshopOperationsService(prisma);
   const publicExperienceService = new PublicExperienceService(prisma);
   const customerService = new CustomerExperienceService(prisma);
@@ -72,19 +72,30 @@ async function start(): Promise<void> {
     workspaceService,
     platformAdminService,
     authRateLimiters: createAuthRateLimiters(redis),
-    secureCookies: env.AUTH_COOKIE_SECURE === undefined ? env.NODE_ENV === 'production' : env.AUTH_COOKIE_SECURE === 'true',
+    secureCookies:
+      env.AUTH_COOKIE_SECURE === undefined
+        ? env.NODE_ENV === 'production'
+        : env.AUTH_COOKIE_SECURE === 'true',
     refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
   });
 
   const server = app.listen(env.API_PORT, '0.0.0.0', () => {
-    console.info(JSON.stringify({ level: 'info', event: 'api.server.started', port: env.API_PORT }));
+    console.info(
+      JSON.stringify({ level: 'info', event: 'api.server.started', port: env.API_PORT }),
+    );
   });
 
   async function shutdown(signal: string): Promise<void> {
     console.info(JSON.stringify({ level: 'info', event: 'api.server.shutdown_started', signal }));
     server.close(async (error) => {
       if (error) {
-        console.error(JSON.stringify({ level: 'error', event: 'api.server.shutdown_failed', errorName: error.name }));
+        console.error(
+          JSON.stringify({
+            level: 'error',
+            event: 'api.server.shutdown_failed',
+            errorName: error.name,
+          }),
+        );
         process.exitCode = 1;
       }
       await Promise.all([prisma.$disconnect(), redis.quit()]);
@@ -96,11 +107,13 @@ async function start(): Promise<void> {
 }
 
 void start().catch(async (error: unknown) => {
-  console.error(JSON.stringify({
-    level: 'error',
-    event: 'api.server.start_failed',
-    errorName: error instanceof Error ? error.name : 'UnknownError',
-  }));
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      event: 'api.server.start_failed',
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    }),
+  );
   await prisma.$disconnect();
   process.exitCode = 1;
 });

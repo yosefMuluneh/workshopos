@@ -144,7 +144,10 @@ describe.sequential('public workshop discovery API integration', () => {
     );
     expect(response.status).toBe(200);
     const contractResult = publicWorkshopDetailResponseSchema.safeParse(response.body);
-    expect(contractResult.success, contractResult.success ? undefined : JSON.stringify(contractResult.error.issues)).toBe(true);
+    expect(
+      contractResult.success,
+      contractResult.success ? undefined : JSON.stringify(contractResult.error.issues),
+    ).toBe(true);
     expect(response.body.workshop).toMatchObject({
       slug: 'public-workshop',
       description: 'A detailed public workshop description.',

@@ -239,11 +239,13 @@ export const publicSessionSummarySchema = z.object({
   reservedCount: z.number().int().nonnegative(),
   bookingOpensAt: z.string().datetime().nullable(),
   bookingClosesAt: z.string().datetime().nullable(),
-  venue: z.object({
-    name: z.string(),
-    address: z.string().nullable(),
-    timezone: z.string().nullable(),
-  }).nullable(),
+  venue: z
+    .object({
+      name: z.string(),
+      address: z.string().nullable(),
+      timezone: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 export const publicWorkshopCardSchema = z.object({
@@ -539,11 +541,13 @@ export const organizationSessionSchema = z.object({
     slug: z.string(),
     status: workshopStatusSchema,
   }),
-  venue: z.object({
-    id: z.string().uuid(),
-    name: z.string(),
-    timezone: z.string().nullable(),
-  }).nullable(),
+  venue: z
+    .object({
+      id: z.string().uuid(),
+      name: z.string(),
+      timezone: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 export const organizationSessionListResponseSchema = z.object({
@@ -623,22 +627,14 @@ export type OrganizationWorkshopListResponse = z.infer<
   typeof organizationWorkshopListResponseSchema
 >;
 export type OrganizationSession = z.infer<typeof organizationSessionSchema>;
-export type OrganizationSessionListResponse = z.infer<
-  typeof organizationSessionListResponseSchema
->;
-export type OrganizationVenueListResponse = z.infer<
-  typeof organizationVenueListResponseSchema
->;
+export type OrganizationSessionListResponse = z.infer<typeof organizationSessionListResponseSchema>;
+export type OrganizationVenueListResponse = z.infer<typeof organizationVenueListResponseSchema>;
 export type OrganizationMember = z.infer<typeof organizationMemberSchema>;
-export type OrganizationMemberListResponse = z.infer<
-  typeof organizationMemberListResponseSchema
->;
+export type OrganizationMemberListResponse = z.infer<typeof organizationMemberListResponseSchema>;
 export type OrganizationInvitation = z.infer<typeof organizationInvitationSchema>;
 export type OrganizationInvitationListResponse = z.infer<
   typeof organizationInvitationListResponseSchema
 >;
-
-
 
 export const platformAdminOrganizationStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']);
 export const platformAdminUserStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);

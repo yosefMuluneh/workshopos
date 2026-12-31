@@ -31,7 +31,10 @@ const app = createApp({
   },
   corsOrigin: env.CORS_ORIGIN,
   authService,
-  organizationService: new OrganizationService(prisma, Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64')),
+  organizationService: new OrganizationService(
+    prisma,
+    Buffer.from(env.AUTH_TOKEN_ENCRYPTION_KEY, 'base64'),
+  ),
   operationsService: new WorkshopOperationsService(prisma),
   customerService: new CustomerExperienceService(prisma),
   reservationService: new ReservationService(prisma),
@@ -147,7 +150,12 @@ describe.sequential('reservation engine API integration', () => {
       },
     });
     expect(confirmationEvent.payload).toMatchObject({
-      email: (await prisma.user.findUniqueOrThrow({ where: { id: owner.userId }, select: { email: true } })).email,
+      email: (
+        await prisma.user.findUniqueOrThrow({
+          where: { id: owner.userId },
+          select: { email: true },
+        })
+      ).email,
       reference: first.body.reservation.reference,
       quantity: 2,
     });

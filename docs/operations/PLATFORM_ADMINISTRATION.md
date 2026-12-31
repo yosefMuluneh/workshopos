@@ -34,17 +34,17 @@ The command records a global audit entry. Keep database credentials and producti
 
 All endpoints below require the active platform grant:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/platform/metrics` | Persisted platform-wide counts |
-| GET | `/api/v1/platform/organizations` | Paginated organization search and status filter |
-| GET | `/api/v1/platform/organizations/:organizationId` | Organization detail and aggregate counts |
-| POST | `/api/v1/platform/organizations/:organizationId/suspend` | Suspend an active organization |
-| POST | `/api/v1/platform/organizations/:organizationId/activate` | Reactivate a suspended organization |
-| GET | `/api/v1/platform/users` | Paginated user search and status filter |
-| GET | `/api/v1/platform/users/:userId` | User detail and membership/reservation counts |
-| POST | `/api/v1/platform/users/:userId/suspend` | Suspend a user and revoke active sessions |
-| POST | `/api/v1/platform/users/:userId/activate` | Reactivate a suspended user |
+| Method | Path                                                      | Purpose                                         |
+| ------ | --------------------------------------------------------- | ----------------------------------------------- |
+| GET    | `/api/v1/platform/metrics`                                | Persisted platform-wide counts                  |
+| GET    | `/api/v1/platform/organizations`                          | Paginated organization search and status filter |
+| GET    | `/api/v1/platform/organizations/:organizationId`          | Organization detail and aggregate counts        |
+| POST   | `/api/v1/platform/organizations/:organizationId/suspend`  | Suspend an active organization                  |
+| POST   | `/api/v1/platform/organizations/:organizationId/activate` | Reactivate a suspended organization             |
+| GET    | `/api/v1/platform/users`                                  | Paginated user search and status filter         |
+| GET    | `/api/v1/platform/users/:userId`                          | User detail and membership/reservation counts   |
+| POST   | `/api/v1/platform/users/:userId/suspend`                  | Suspend a user and revoke active sessions       |
+| POST   | `/api/v1/platform/users/:userId/activate`                 | Reactivate a suspended user                     |
 
 Lifecycle mutations require a reason between 10 and 500 characters. They are audited with the actor, target, previous state, reason, and relevant session-revocation counts.
 

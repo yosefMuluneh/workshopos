@@ -78,7 +78,12 @@ function decryptToken(payload: Record<string, unknown>): string {
   }
 }
 
-function emailTemplate(title: string, intro: string, actionLabel: string, url: string): EmailMessage {
+function emailTemplate(
+  title: string,
+  intro: string,
+  actionLabel: string,
+  url: string,
+): EmailMessage {
   const safeTitle = escapeHtml(title);
   const safeIntro = escapeHtml(intro);
   const safeLabel = escapeHtml(actionLabel);
@@ -112,7 +117,15 @@ function buildMessage(event: OutboxEvent): EmailMessage {
     const token = decryptToken(payload);
     const email = requiredString(payload, 'email');
     const url = env.APP_BASE_URL + '/reset-password?token=' + encodeURIComponent(token);
-    return { ...emailTemplate('Reset your WorkshopOS password', 'A password reset was requested for your account. This link expires soon.', 'Reset password', url), to: email };
+    return {
+      ...emailTemplate(
+        'Reset your WorkshopOS password',
+        'A password reset was requested for your account. This link expires soon.',
+        'Reset password',
+        url,
+      ),
+      to: email,
+    };
   }
 
   if (event.event_type === 'organization.invitation.created') {
@@ -125,7 +138,13 @@ function buildMessage(event: OutboxEvent): EmailMessage {
     return {
       ...emailTemplate(
         'You are invited to ' + organizationName,
-        'You have been invited to join ' + organizationName + ' as ' + role + '. The invitation expires on ' + requiredString(payload, 'expiresAt') + '.',
+        'You have been invited to join ' +
+          organizationName +
+          ' as ' +
+          role +
+          '. The invitation expires on ' +
+          requiredString(payload, 'expiresAt') +
+          '.',
         'Review invitation',
         url,
       ),
@@ -152,11 +171,34 @@ function buildMessage(event: OutboxEvent): EmailMessage {
         ? 'Workshop attendance updated'
         : 'Reservation cancelled';
     const intro = isCreated
-      ? 'Your reservation for ' + workshopTitle + ' with ' + organizationName + ' is confirmed. Reference: ' + reference + '. Session starts: ' + startsAt + '.'
+      ? 'Your reservation for ' +
+        workshopTitle +
+        ' with ' +
+        organizationName +
+        ' is confirmed. Reference: ' +
+        reference +
+        '. Session starts: ' +
+        startsAt +
+        '.'
       : isAttendance
-        ? 'Your attendance for ' + workshopTitle + ' has been recorded as ' + status + '. Reference: ' + reference + '.'
-        : 'Your reservation for ' + workshopTitle + ' has been cancelled. Reference: ' + reference + '.';
-    const message = emailTemplate(title, intro, 'View my reservations', env.APP_BASE_URL + '/account/reservations');
+        ? 'Your attendance for ' +
+          workshopTitle +
+          ' has been recorded as ' +
+          status +
+          '. Reference: ' +
+          reference +
+          '.'
+        : 'Your reservation for ' +
+          workshopTitle +
+          ' has been cancelled. Reference: ' +
+          reference +
+          '.';
+    const message = emailTemplate(
+      title,
+      intro,
+      'View my reservations',
+      env.APP_BASE_URL + '/account/reservations',
+    );
     return { ...message, to: email };
   }
 
@@ -198,7 +240,9 @@ async function sendEmail(event: OutboxEvent, message: EmailMessage): Promise<voi
     // Provider response bodies can contain recipient data or request metadata.
     // Keep only the status code so retries and persisted errors remain safe to log.
     if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-      throw new PermanentDeliveryError('Email provider rejected the message (HTTP ' + response.status + ').');
+      throw new PermanentDeliveryError(
+        'Email provider rejected the message (HTTP ' + response.status + ').',
+      );
     }
     throw new Error('Email provider request failed (HTTP ' + response.status + ').');
   }
@@ -257,7 +301,10 @@ async function markDelivered(eventId: string): Promise<void> {
 }
 
 async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
-  const message = (error instanceof Error ? error.message : 'Unknown delivery error').slice(0, 4_000);
+  const message = (error instanceof Error ? error.message : 'Unknown delivery error').slice(
+    0,
+    4_000,
+  );
   const permanent = error instanceof PermanentDeliveryError;
   const exhausted = event.attempts >= env.WORKER_MAX_ATTEMPTS;
   if (permanent || exhausted) {
@@ -267,7 +314,16 @@ async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
        WHERE id = $1 AND published_at IS NULL`,
       [event.id, message],
     );
-    console.error(JSON.stringify({ level: 'error', event: 'outbox.delivery.failed', eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message }));
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'outbox.delivery.failed',
+        eventId: event.id,
+        eventType: event.event_type,
+        attempts: event.attempts,
+        error: message,
+      }),
+    );
     return;
   }
   await pool.query(
@@ -278,7 +334,16 @@ async function markFailed(event: OutboxEvent, error: unknown): Promise<void> {
      WHERE id = $1 AND published_at IS NULL`,
     [event.id, retryDelaySeconds(event.attempts), message],
   );
-  console.warn(JSON.stringify({ level: 'warn', event: 'outbox.delivery.retry_scheduled', eventId: event.id, eventType: event.event_type, attempts: event.attempts, error: message }));
+  console.warn(
+    JSON.stringify({
+      level: 'warn',
+      event: 'outbox.delivery.retry_scheduled',
+      eventId: event.id,
+      eventType: event.event_type,
+      attempts: event.attempts,
+      error: message,
+    }),
+  );
 }
 
 async function processEvent(event: OutboxEvent): Promise<void> {
@@ -290,14 +355,16 @@ async function processEvent(event: OutboxEvent): Promise<void> {
 export async function runWorker(): Promise<void> {
   const workerId = env.WORKER_INSTANCE_ID ?? 'outbox-' + hostname() + '-' + process.pid;
   await writeHeartbeat(workerId, 'RUNNING');
-  console.info(JSON.stringify({
-    level: 'info',
-    event: 'outbox.worker.started',
-    workerId,
-    provider: env.EMAIL_PROVIDER,
-    pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
-    batchSize: env.WORKER_BATCH_SIZE,
-  }));
+  console.info(
+    JSON.stringify({
+      level: 'info',
+      event: 'outbox.worker.started',
+      workerId,
+      provider: env.EMAIL_PROVIDER,
+      pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
+      batchSize: env.WORKER_BATCH_SIZE,
+    }),
+  );
 
   let stopping = false;
   const stop = () => {
@@ -338,12 +405,14 @@ export async function runWorker(): Promise<void> {
     process.removeListener('SIGINT', stop);
     process.removeListener('SIGTERM', stop);
     await writeHeartbeat(workerId, 'STOPPED').catch((error: unknown) => {
-      console.error(JSON.stringify({
-        level: 'error',
-        event: 'outbox.worker.heartbeat_stop_failed',
-        workerId,
-        errorName: error instanceof Error ? error.name : 'UnknownError',
-      }));
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          event: 'outbox.worker.heartbeat_stop_failed',
+          workerId,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+        }),
+      );
     });
     await pool.end();
     console.info(JSON.stringify({ level: 'info', event: 'outbox.worker.stopped', workerId }));

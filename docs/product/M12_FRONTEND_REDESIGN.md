@@ -14,35 +14,35 @@ The redesign must preserve existing API behavior and use persisted API data only
 
 ### Public and customer routes
 
-| Route | Purpose | Data / behavior |
-| --- | --- | --- |
-| / | Public discovery landing and workshop directory | Published public workshops, categories, URL-backed search and pagination |
-| /workshops/[organizationSlug]/[workshopSlug] | Workshop detail | Published workshop description and real upcoming sessions |
-| /account | Customer account overview or sign-in | Authenticated user and reservation summary |
-| /account/reservations | Customer reservation history | Authenticated reservation list and status filters |
-| /account/settings | Not exposed | The current API has no customer profile-update or account-settings contract; do not present an editable settings route until one exists |
+| Route                                        | Purpose                                         | Data / behavior                                                                                                                         |
+| -------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| /                                            | Public discovery landing and workshop directory | Published public workshops, categories, URL-backed search and pagination                                                                |
+| /workshops/[organizationSlug]/[workshopSlug] | Workshop detail                                 | Published workshop description and real upcoming sessions                                                                               |
+| /account                                     | Customer account overview or sign-in            | Authenticated user and reservation summary                                                                                              |
+| /account/reservations                        | Customer reservation history                    | Authenticated reservation list and status filters                                                                                       |
+| /account/settings                            | Not exposed                                     | The current API has no customer profile-update or account-settings contract; do not present an editable settings route until one exists |
 
 ### Organization workspace routes
 
-| Route | Purpose | Required API |
-| --- | --- | --- |
-| /workspace | Membership-aware organization selector | GET /api/v1/organizations |
-| /workspace/[organizationId] | Organization dashboard | GET /api/v1/organizations/:id/workspace/dashboard |
-| /workspace/[organizationId]/workshops | Workshop catalogue and lifecycle | Operations workshop list/create/update/publish/archive |
-| /workspace/[organizationId]/sessions | Session schedule and capacity | Operations session list/create/update/cancel/complete |
-| /workspace/[organizationId]/venues | Venue management | Operations venue list/create/update/deactivate |
-| /workspace/[organizationId]/reservations | Reservation operations | Workspace reservation list/detail/cancel |
-| /workspace/[organizationId]/sessions/[sessionId]/participants | Participant list and attendance | Workspace participant list and attendance mutation |
-| /workspace/[organizationId]/team | Membership and invitations | Organization member and invitation APIs |
-| /workspace/[organizationId]/settings | Organization profile | Organization read/update APIs |
+| Route                                                         | Purpose                                | Required API                                           |
+| ------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------ |
+| /workspace                                                    | Membership-aware organization selector | GET /api/v1/organizations                              |
+| /workspace/[organizationId]                                   | Organization dashboard                 | GET /api/v1/organizations/:id/workspace/dashboard      |
+| /workspace/[organizationId]/workshops                         | Workshop catalogue and lifecycle       | Operations workshop list/create/update/publish/archive |
+| /workspace/[organizationId]/sessions                          | Session schedule and capacity          | Operations session list/create/update/cancel/complete  |
+| /workspace/[organizationId]/venues                            | Venue management                       | Operations venue list/create/update/deactivate         |
+| /workspace/[organizationId]/reservations                      | Reservation operations                 | Workspace reservation list/detail/cancel               |
+| /workspace/[organizationId]/sessions/[sessionId]/participants | Participant list and attendance        | Workspace participant list and attendance mutation     |
+| /workspace/[organizationId]/team                              | Membership and invitations             | Organization member and invitation APIs                |
+| /workspace/[organizationId]/settings                          | Organization profile                   | Organization read/update APIs                          |
 
 ### Platform administration routes
 
-| Route | Purpose | Required API |
-| --- | --- | --- |
-| /platform | Platform overview | Platform metrics |
+| Route                   | Purpose                              | Required API                                       |
+| ----------------------- | ------------------------------------ | -------------------------------------------------- |
+| /platform               | Platform overview                    | Platform metrics                                   |
 | /platform/organizations | Organization directory and lifecycle | Platform organization list/detail/activate/suspend |
-| /platform/users | User directory and lifecycle | Platform user list/detail/activate/suspend |
+| /platform/users         | User directory and lifecycle         | Platform user list/detail/activate/suspend         |
 
 Platform routes are protected by platform-admin API authorization. The frontend may hide links based on available capability data, but the API remains the authority. Do not expose platform controls merely because a user is an organization owner.
 

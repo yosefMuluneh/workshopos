@@ -16,7 +16,9 @@ async function main(): Promise<void> {
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
-    throw new Error('The target account does not exist. Register the account before granting platform access.');
+    throw new Error(
+      'The target account does not exist. Register the account before granting platform access.',
+    );
   }
   if (user.status !== 'ACTIVE') {
     throw new Error('A suspended user cannot receive an active platform administrator grant.');
@@ -62,7 +64,9 @@ async function main(): Promise<void> {
       return;
     }
     if (existing?.status === 'SUSPENDED' && !reactivate) {
-      throw new Error('The existing grant is suspended. Pass --reactivate only after an explicit security review.');
+      throw new Error(
+        'The existing grant is suspended. Pass --reactivate only after an explicit security review.',
+      );
     }
 
     const grant = existing
@@ -85,7 +89,13 @@ async function main(): Promise<void> {
     });
   });
 
-  console.info((revoke ? 'Platform administrator grant revocation completed for ' : 'Platform administrator provisioning completed for ') + email + '.');
+  console.info(
+    (revoke
+      ? 'Platform administrator grant revocation completed for '
+      : 'Platform administrator provisioning completed for ') +
+      email +
+      '.',
+  );
 }
 
 await prisma.$connect();

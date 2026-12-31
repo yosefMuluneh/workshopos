@@ -198,9 +198,7 @@ describe.sequential('platform administration API integration', () => {
     });
     expect(session.revokedAt).toBeInstanceOf(Date);
 
-    const oldAccessToken = await request(app)
-      .get('/api/v1/auth/me')
-      .set(bearer(target.token));
+    const oldAccessToken = await request(app).get('/api/v1/auth/me').set(bearer(target.token));
     expect(oldAccessToken.status).toBe(401);
 
     const activated = await request(app)
@@ -240,7 +238,6 @@ describe.sequential('platform administration API integration', () => {
     expect(selfSuspension.status).toBe(409);
     expect(selfSuspension.body.error.code).toBe('CANNOT_SUSPEND_SELF');
   });
-
 
   it('serializes concurrent administrator suspensions so one active platform admin remains', async () => {
     const first = await register();

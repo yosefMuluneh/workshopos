@@ -417,11 +417,7 @@ export class OrganizationService {
     });
   }
 
-  async respondToInvitation(
-    userId: string,
-    invitationId: string,
-    decision: 'ACCEPT' | 'DECLINE',
-  ) {
+  async respondToInvitation(userId: string, invitationId: string, decision: 'ACCEPT' | 'DECLINE') {
     return this.db.$transaction(async (tx) => {
       const initial = await tx.organizationInvitation.findUnique({
         where: { id: invitationId },
@@ -444,7 +440,11 @@ export class OrganizationService {
         invitation.expiresAt <= new Date() ||
         invitation.organization.status !== 'ACTIVE'
       ) {
-        throw new AuthError(409, 'INVITATION_UNAVAILABLE', 'This invitation is no longer available.');
+        throw new AuthError(
+          409,
+          'INVITATION_UNAVAILABLE',
+          'This invitation is no longer available.',
+        );
       }
 
       if (decision === 'ACCEPT') {
@@ -454,7 +454,11 @@ export class OrganizationService {
           },
         });
         if (existing?.status === 'ACTIVE') {
-          throw new AuthError(409, 'ALREADY_A_MEMBER', 'You are already an active organization member.');
+          throw new AuthError(
+            409,
+            'ALREADY_A_MEMBER',
+            'You are already an active organization member.',
+          );
         }
         if (existing) {
           await tx.organizationMembership.update({
@@ -470,20 +474,26 @@ export class OrganizationService {
 
       const claimed = await tx.organizationInvitation.updateMany({
         where: { id: invitation.id, status: 'PENDING', expiresAt: { gt: new Date() } },
-        data: decision === 'ACCEPT'
-          ? { status: 'ACCEPTED', acceptedAt: new Date() }
-          : { status: 'DECLINED' },
+        data:
+          decision === 'ACCEPT'
+            ? { status: 'ACCEPTED', acceptedAt: new Date() }
+            : { status: 'DECLINED' },
       });
       if (claimed.count !== 1) {
-        throw new AuthError(409, 'INVITATION_UNAVAILABLE', 'This invitation is no longer available.');
+        throw new AuthError(
+          409,
+          'INVITATION_UNAVAILABLE',
+          'This invitation is no longer available.',
+        );
       }
       await tx.auditLog.create({
         data: {
           organizationId: invitation.organizationId,
           actorUserId: userId,
-          action: decision === 'ACCEPT'
-            ? 'ORGANIZATION_INVITATION_ACCEPTED'
-            : 'ORGANIZATION_INVITATION_DECLINED',
+          action:
+            decision === 'ACCEPT'
+              ? 'ORGANIZATION_INVITATION_ACCEPTED'
+              : 'ORGANIZATION_INVITATION_DECLINED',
           targetType: 'ORGANIZATION_INVITATION',
           targetId: invitation.id,
         },

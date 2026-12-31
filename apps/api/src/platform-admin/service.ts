@@ -224,14 +224,22 @@ export class PlatformAdminService {
         throw new AuthError(404, 'ORGANIZATION_NOT_FOUND', 'The organization was not found.');
       }
       if (current.status !== 'ACTIVE') {
-        throw new AuthError(409, 'ORGANIZATION_NOT_ACTIVE', 'Only active organizations can be suspended.');
+        throw new AuthError(
+          409,
+          'ORGANIZATION_NOT_ACTIVE',
+          'Only active organizations can be suspended.',
+        );
       }
       const changed = await tx.organization.updateMany({
         where: { id: organizationId, status: 'ACTIVE' },
         data: { status: 'SUSPENDED' },
       });
       if (changed.count !== 1) {
-        throw new AuthError(409, 'ORGANIZATION_STATE_CHANGED', 'The organization state changed. Refresh and retry.');
+        throw new AuthError(
+          409,
+          'ORGANIZATION_STATE_CHANGED',
+          'The organization state changed. Refresh and retry.',
+        );
       }
       await tx.auditLog.create({
         data: {
@@ -265,7 +273,11 @@ export class PlatformAdminService {
         data: { status: 'ACTIVE' },
       });
       if (changed.count !== 1) {
-        throw new AuthError(409, 'ORGANIZATION_STATE_CHANGED', 'The organization state changed. Refresh and retry.');
+        throw new AuthError(
+          409,
+          'ORGANIZATION_STATE_CHANGED',
+          'The organization state changed. Refresh and retry.',
+        );
       }
       await tx.auditLog.create({
         data: {
@@ -282,7 +294,11 @@ export class PlatformAdminService {
 
   async suspendUser(actorUserId: string, targetUserId: string, reason: string) {
     if (actorUserId === targetUserId) {
-      throw new AuthError(409, 'CANNOT_SUSPEND_SELF', 'A platform administrator cannot suspend their own account.');
+      throw new AuthError(
+        409,
+        'CANNOT_SUSPEND_SELF',
+        'A platform administrator cannot suspend their own account.',
+      );
     }
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(20261228, 10)::text AS lock_acquired`;
@@ -348,7 +364,11 @@ export class PlatformAdminService {
           },
         },
       });
-      return { id: targetUserId, status: 'SUSPENDED' as const, revokedSessionCount: revokedSessions.count };
+      return {
+        id: targetUserId,
+        status: 'SUSPENDED' as const,
+        revokedSessionCount: revokedSessions.count,
+      };
     });
   }
 
@@ -367,7 +387,11 @@ export class PlatformAdminService {
         data: { status: 'ACTIVE' },
       });
       if (changed.count !== 1) {
-        throw new AuthError(409, 'USER_STATE_CHANGED', 'The user state changed. Refresh and retry.');
+        throw new AuthError(
+          409,
+          'USER_STATE_CHANGED',
+          'The user state changed. Refresh and retry.',
+        );
       }
       await tx.auditLog.create({
         data: {

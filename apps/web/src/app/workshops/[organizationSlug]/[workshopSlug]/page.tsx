@@ -31,7 +31,11 @@ function formatSessionTime(value: string, timezone: string | null) {
       timeZone: timezone ?? 'UTC',
     }).format(date);
   } catch {
-    return new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(date);
+    return new Intl.DateTimeFormat('en', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: 'UTC',
+    }).format(date);
   }
 }
 
@@ -75,7 +79,10 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
       <SiteHeader />
 
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12">
-        <nav className="flex flex-wrap items-center gap-2.5 py-6 text-[11px] text-[var(--muted)]" aria-label="Breadcrumb">
+        <nav
+          className="flex flex-wrap items-center gap-2.5 py-6 text-[11px] text-[var(--muted)]"
+          aria-label="Breadcrumb"
+        >
           <Link className="transition-colors hover:text-[var(--green)]" href="/">
             Explore
           </Link>
@@ -118,7 +125,11 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
               <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[11px] text-[var(--muted)]">
                 <span className="inline-flex items-center gap-2">
                   <span className="size-2 rounded-full bg-[#8ba27e]" aria-hidden="true" />
-                  {upcomingSessions.length > 0 ? upcomingSessions.length + ' upcoming session' + (upcomingSessions.length === 1 ? '' : 's') : 'Schedule to be announced'}
+                  {upcomingSessions.length > 0
+                    ? upcomingSessions.length +
+                      ' upcoming session' +
+                      (upcomingSessions.length === 1 ? '' : 's')
+                    : 'Schedule to be announced'}
                 </span>
                 <span>Organized by {workshop.organization.name}</span>
               </div>
@@ -130,16 +141,58 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
               <span className="absolute left-6 top-6 text-[9px] font-bold uppercase tracking-[0.16em] text-[#786b5c]">
                 The joy of making
               </span>
-              <svg viewBox="0 0 440 320" className="motion-float relative z-10 w-full max-w-[440px]" fill="none" role="img" aria-label="Illustration of a handmade pottery vessel">
+              <svg
+                viewBox="0 0 440 320"
+                className="motion-float relative z-10 w-full max-w-[440px]"
+                fill="none"
+                role="img"
+                aria-label="Illustration of a handmade pottery vessel"
+              >
                 <ellipse cx="220" cy="275" rx="132" ry="17" fill="#493b30" opacity=".12" />
                 <circle cx="324" cy="84" r="35" fill="#d2b48f" />
-                <path d="M143 89 C143 117 112 140 112 195 C112 243 152 265 220 265 C288 265 328 243 328 195 C328 140 297 117 297 89 C261 103 179 103 143 89Z" fill="#a9674c" />
-                <path d="M143 89 C179 103 261 103 297 89 L289 110 C255 126 185 126 151 110Z" fill="#dfb18a" />
-                <path d="M128 174 C171 194 269 194 312 174" stroke="#f0d5b8" strokeWidth="6" strokeLinecap="round" opacity=".75" />
-                <path d="M121 215 C169 240 271 240 319 215" stroke="#f0d5b8" strokeWidth="4" strokeLinecap="round" opacity=".5" />
-                <path d="M92 276 H348" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".55" />
-                <path d="M93 276 V294 M347 276 V294" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".45" />
-                <path d="M88 294 H352" stroke="#786b5c" strokeWidth="3" strokeLinecap="round" opacity=".45" />
+                <path
+                  d="M143 89 C143 117 112 140 112 195 C112 243 152 265 220 265 C288 265 328 243 328 195 C328 140 297 117 297 89 C261 103 179 103 143 89Z"
+                  fill="#a9674c"
+                />
+                <path
+                  d="M143 89 C179 103 261 103 297 89 L289 110 C255 126 185 126 151 110Z"
+                  fill="#dfb18a"
+                />
+                <path
+                  d="M128 174 C171 194 269 194 312 174"
+                  stroke="#f0d5b8"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  opacity=".75"
+                />
+                <path
+                  d="M121 215 C169 240 271 240 319 215"
+                  stroke="#f0d5b8"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  opacity=".5"
+                />
+                <path
+                  d="M92 276 H348"
+                  stroke="#786b5c"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity=".55"
+                />
+                <path
+                  d="M93 276 V294 M347 276 V294"
+                  stroke="#786b5c"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity=".45"
+                />
+                <path
+                  d="M88 294 H352"
+                  stroke="#786b5c"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity=".45"
+                />
                 <path d="M80 188 C62 168 63 147 78 133 C98 146 100 169 80 188Z" fill="#809276" />
                 <path d="M91 176 C97 151 116 140 137 145 C129 166 111 178 91 176Z" fill="#9aaa8d" />
               </svg>
@@ -156,8 +209,12 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   <span className="h-px w-7 bg-[var(--green)]" />
                   The experience
                 </p>
-                <h2 id="about-title" className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
-                  About this <em className="font-serif font-normal text-[var(--green)]">workshop.</em>
+                <h2
+                  id="about-title"
+                  className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl"
+                >
+                  About this{' '}
+                  <em className="font-serif font-normal text-[var(--green)]">workshop.</em>
                 </h2>
                 {description ? (
                   <div className="mt-7 max-w-3xl space-y-5 text-sm leading-8 text-[#59645b]">
@@ -177,14 +234,20 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   <span className="h-px w-7 bg-[var(--green)]" />
                   Make a plan
                 </p>
-                <h2 id="sessions-title" className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl">
+                <h2
+                  id="sessions-title"
+                  className="mt-5 text-4xl font-medium tracking-[-0.07em] sm:text-5xl"
+                >
                   Upcoming <em className="font-serif font-normal text-[var(--green)]">sessions.</em>
                 </h2>
 
                 {upcomingSessions.length > 0 ? (
                   <ol className="mt-8 grid gap-3">
                     {upcomingSessions.map((session, index) => (
-                      <li className="motion-card grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(24,37,30,.035)] sm:grid-cols-[42px_minmax(0,1fr)_auto] sm:items-center sm:p-6" key={session.id}>
+                      <li
+                        className="motion-card grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_28px_rgba(24,37,30,.035)] sm:grid-cols-[42px_minmax(0,1fr)_auto] sm:items-center sm:p-6"
+                        key={session.id}
+                      >
                         <span className="grid size-10 place-items-center rounded-xl bg-[var(--primary-soft)] font-mono text-[11px] font-semibold tabular-nums text-[var(--primary)]">
                           {String(index + 1).padStart(2, '0')}
                         </span>
@@ -196,11 +259,15 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                             {formatSessionDate(session.startsAt, session.venue?.timezone ?? null)}
                           </p>
                           <p className="mt-1 text-xs text-[var(--muted)]">
-                            {formatSessionTime(session.startsAt, session.venue?.timezone ?? null)} – {formatSessionTime(session.endsAt, session.venue?.timezone ?? null)} {session.venue?.timezone ?? 'UTC'}
+                            {formatSessionTime(session.startsAt, session.venue?.timezone ?? null)} –{' '}
+                            {formatSessionTime(session.endsAt, session.venue?.timezone ?? null)}{' '}
+                            {session.venue?.timezone ?? 'UTC'}
                           </p>
                           {session.venue ? (
                             <div className="mt-3 text-xs leading-5 text-[var(--muted)]">
-                              <p className="font-semibold text-[var(--ink)]">{session.venue.name}</p>
+                              <p className="font-semibold text-[var(--ink)]">
+                                {session.venue.name}
+                              </p>
                               {session.venue.address ? <p>{session.venue.address}</p> : null}
                             </div>
                           ) : null}
@@ -209,14 +276,44 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                           {(() => {
                             const now = Date.now();
                             const remaining = Math.max(0, session.capacity - session.reservedCount);
-                            const opensAt = session.bookingOpensAt ? new Date(session.bookingOpensAt).getTime() : null;
-                            const closesAt = session.bookingClosesAt ? new Date(session.bookingClosesAt).getTime() : null;
+                            const opensAt = session.bookingOpensAt
+                              ? new Date(session.bookingOpensAt).getTime()
+                              : null;
+                            const closesAt = session.bookingClosesAt
+                              ? new Date(session.bookingClosesAt).getTime()
+                              : null;
                             const notYetOpen = opensAt !== null && opensAt > now;
                             const closed = closesAt !== null && closesAt <= now;
-                            if (remaining === 0) return <span className="w-fit rounded-full bg-[var(--danger-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--danger)]">Fully booked</span>;
-                            if (notYetOpen) return <span className="w-fit rounded-full bg-[var(--warning-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--warning)]">Booking opens {formatSessionDate(session.bookingOpensAt!, session.venue?.timezone ?? null)}</span>;
-                            if (closed) return <span className="w-fit rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--muted)]">Booking closed</span>;
-                            return <><span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">{remaining} {remaining === 1 ? 'place' : 'places'} left</span><ReservationAction sessionId={session.id} maxQuantity={remaining} /></>;
+                            if (remaining === 0)
+                              return (
+                                <span className="w-fit rounded-full bg-[var(--danger-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--danger)]">
+                                  Fully booked
+                                </span>
+                              );
+                            if (notYetOpen)
+                              return (
+                                <span className="w-fit rounded-full bg-[var(--warning-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--warning)]">
+                                  Booking opens{' '}
+                                  {formatSessionDate(
+                                    session.bookingOpensAt!,
+                                    session.venue?.timezone ?? null,
+                                  )}
+                                </span>
+                              );
+                            if (closed)
+                              return (
+                                <span className="w-fit rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-[10px] font-semibold text-[var(--muted)]">
+                                  Booking closed
+                                </span>
+                              );
+                            return (
+                              <>
+                                <span className="w-fit rounded-full bg-[#edf1e8] px-3 py-1.5 text-[10px] font-semibold text-[var(--green)]">
+                                  {remaining} {remaining === 1 ? 'place' : 'places'} left
+                                </span>
+                                <ReservationAction sessionId={session.id} maxQuantity={remaining} />
+                              </>
+                            );
                           })()}
                         </div>
                       </li>
@@ -234,7 +331,8 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                 )}
                 {upcomingSessions.length > 0 ? (
                   <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
-                    Times use each venue’s timezone when available; otherwise they are shown in UTC. Availability is refreshed when you reserve.
+                    Times use each venue’s timezone when available; otherwise they are shown in UTC.
+                    Availability is refreshed when you reserve.
                   </p>
                 ) : null}
               </section>
@@ -247,7 +345,8 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   Your next step
                 </p>
                 <h2 className="mt-6 text-3xl font-medium leading-tight tracking-[-0.065em]">
-                  Curiosity starts <em className="font-serif font-normal text-[var(--green)]">here.</em>
+                  Curiosity starts{' '}
+                  <em className="font-serif font-normal text-[var(--green)]">here.</em>
                 </h2>
                 <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
                   Pick a date and time that works for you. Each session below shows its booking
@@ -260,10 +359,17 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                       Next session
                     </span>
                     <strong className="mt-2 block text-sm font-semibold">
-                      {formatSessionDate(firstSession.startsAt, firstSession.venue?.timezone ?? null)}
+                      {formatSessionDate(
+                        firstSession.startsAt,
+                        firstSession.venue?.timezone ?? null,
+                      )}
                     </strong>
                     <span className="mt-1 block text-xs text-[var(--muted)]">
-                      {formatSessionTime(firstSession.startsAt, firstSession.venue?.timezone ?? null)} {firstSession.venue?.timezone ?? 'UTC'}
+                      {formatSessionTime(
+                        firstSession.startsAt,
+                        firstSession.venue?.timezone ?? null,
+                      )}{' '}
+                      {firstSession.venue?.timezone ?? 'UTC'}
                     </span>
                   </div>
                 ) : null}
@@ -275,7 +381,8 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
                   Choose an available time <span aria-hidden="true">↓</span>
                 </Link>
                 <p className="mt-4 text-[10px] leading-5 text-[var(--muted)]">
-                  Choose one of the available times to reserve your place. Your reservation is confirmed only after the booking succeeds.
+                  Choose one of the available times to reserve your place. Your reservation is
+                  confirmed only after the booking succeeds.
                 </p>
               </div>
             </aside>
@@ -288,7 +395,8 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
             Keep exploring
           </p>
           <p className="mt-6 text-4xl font-medium tracking-[-0.07em] text-white sm:text-5xl">
-            There is always <em className="font-serif font-normal text-[var(--green)]">more to learn.</em>
+            There is always{' '}
+            <em className="font-serif font-normal text-[var(--green)]">more to learn.</em>
           </p>
           <Link
             className="mt-7 inline-flex items-center gap-3 text-xs font-bold text-[#d5e3a2] hover:text-white"
@@ -307,7 +415,9 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
               workshop<span className="font-normal text-[var(--green)]">os</span>
             </span>
           </Link>
-          <p className="hidden text-[11px] text-[var(--muted)] sm:block">Made for curious people.</p>
+          <p className="hidden text-[11px] text-[var(--muted)] sm:block">
+            Made for curious people.
+          </p>
           <span className="text-[10px] text-[var(--muted)]">
             © {new Date().getFullYear()} WorkshopOS
           </span>
