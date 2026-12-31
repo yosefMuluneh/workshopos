@@ -139,7 +139,11 @@ test.describe('public customer experience', () => {
       .fill('Browser E2E Studio');
     await page.getByPlaceholder('sample-studio').fill(organizationSlug);
     await page.getByRole('button', { name: 'Default timezone' }).click();
-    await page.getByRole('option', { name: /Africa Addis Ababa/ }).click();
+    await page
+      .getByRole('listbox', { name: 'Default timezone' })
+      .getByRole('option')
+      .first()
+      .click();
     await page.getByRole('button', { name: 'Create workspace' }).click();
     const organizationCreated = await organizationCreateResponse;
     expect(organizationCreated.status()).toBe(201);
