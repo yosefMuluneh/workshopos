@@ -394,6 +394,109 @@ export class OrganizationService {
     });
   }
 
+  async listPendingInvitationsForUser(userId: string) {
+    const user = await this.db.user.findUnique({ where: { id: userId }, select: { email: true } });
+    if (!user) throw new AuthError(404, 'USER_NOT_FOUND', 'The user was not found.');
+    return this.db.organizationInvitation.findMany({
+      where: {
+        email: user.email.toLowerCase(),
+        status: 'PENDING',
+        expiresAt: { gt: new Date() },
+        organization: { is: { status: 'ACTIVE' } },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        expiresAt: true,
+        createdAt: true,
+        organization: { select: { id: true, name: true, slug: true } },
+        invitedBy: { select: { displayName: true } },
+      },
+    });
+  }
+
+  async respondToInvitation(
+    userId: string,
+    invitationId: string,
+    decision: 'ACCEPT' | 'DECLINE',
+  ) {
+    return this.db.$transaction(async (tx) => {
+      const initial = await tx.organizationInvitation.findUnique({
+        where: { id: invitationId },
+        select: { id: true },
+      });
+      if (!initial) {
+        throw new AuthError(404, 'INVITATION_NOT_FOUND', 'The invitation was not found.');
+      }
+      await tx.$queryRaw`SELECT id FROM organization_invitations WHERE id = ${initial.id} FOR UPDATE`;
+      const invitation = await tx.organizationInvitation.findUnique({
+        where: { id: invitationId },
+        include: { organization: true },
+      });
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (!user || !invitation || user.email.toLowerCase() !== invitation.email.toLowerCase()) {
+        throw new AuthError(404, 'INVITATION_NOT_FOUND', 'The invitation was not found.');
+      }
+      if (
+        invitation.status !== 'PENDING' ||
+        invitation.expiresAt <= new Date() ||
+        invitation.organization.status !== 'ACTIVE'
+      ) {
+        throw new AuthError(409, 'INVITATION_UNAVAILABLE', 'This invitation is no longer available.');
+      }
+
+      if (decision === 'ACCEPT') {
+        const existing = await tx.organizationMembership.findUnique({
+          where: {
+            organizationId_userId: { organizationId: invitation.organizationId, userId },
+          },
+        });
+        if (existing?.status === 'ACTIVE') {
+          throw new AuthError(409, 'ALREADY_A_MEMBER', 'You are already an active organization member.');
+        }
+        if (existing) {
+          await tx.organizationMembership.update({
+            where: { id: existing.id },
+            data: { status: 'ACTIVE', role: invitation.role },
+          });
+        } else {
+          await tx.organizationMembership.create({
+            data: { organizationId: invitation.organizationId, userId, role: invitation.role },
+          });
+        }
+      }
+
+      const claimed = await tx.organizationInvitation.updateMany({
+        where: { id: invitation.id, status: 'PENDING', expiresAt: { gt: new Date() } },
+        data: decision === 'ACCEPT'
+          ? { status: 'ACCEPTED', acceptedAt: new Date() }
+          : { status: 'DECLINED' },
+      });
+      if (claimed.count !== 1) {
+        throw new AuthError(409, 'INVITATION_UNAVAILABLE', 'This invitation is no longer available.');
+      }
+      await tx.auditLog.create({
+        data: {
+          organizationId: invitation.organizationId,
+          actorUserId: userId,
+          action: decision === 'ACCEPT'
+            ? 'ORGANIZATION_INVITATION_ACCEPTED'
+            : 'ORGANIZATION_INVITATION_DECLINED',
+          targetType: 'ORGANIZATION_INVITATION',
+          targetId: invitation.id,
+        },
+      });
+      return {
+        organizationId: invitation.organizationId,
+        organizationName: invitation.organization.name,
+        role: invitation.role,
+        status: decision === 'ACCEPT' ? 'ACCEPTED' : 'DECLINED',
+      };
+    });
+  }
+
   async acceptInvitation(userId: string, token: string) {
     const tokenHash = hashOpaqueToken(token);
     return this.db.$transaction(async (tx) => {
