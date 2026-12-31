@@ -8,7 +8,9 @@ import { cn } from '@/lib/cn';
 
 import {
   customerReservationListResponseSchema,
+  pendingOrganizationInvitationListResponseSchema,
   type CustomerReservation,
+  type PendingOrganizationInvitation,
 } from '@workshopos/contracts';
 
 import { Button } from '@/components/ui/button';
@@ -372,6 +374,120 @@ function ReservationEmptyState({ view }: { view: ReservationView }) {
   );
 }
 
+function PendingInvitationsPanel() {
+  const { apiFetch } = useAuth();
+  const [invitations, setInvitations] = useState<PendingOrganizationInvitation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const loadInvitations = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiFetch('/api/backend/organizations/invitations/pending');
+      if (!response.ok) throw new Error('Pending invitations could not be loaded.');
+      const parsed = pendingOrganizationInvitationListResponseSchema.safeParse(await response.json());
+      if (!parsed.success) throw new Error('The invitation service returned an unexpected response.');
+      setInvitations(parsed.data.invitations);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Pending invitations could not be loaded.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [apiFetch]);
+
+  useEffect(() => {
+    void loadInvitations();
+  }, [loadInvitations]);
+
+  async function respond(invitation: PendingOrganizationInvitation, decision: 'ACCEPT' | 'DECLINE') {
+    setBusyId(invitation.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await apiFetch(
+        '/api/backend/organizations/invitations/' + invitation.id + '/respond',
+        { method: 'POST', body: JSON.stringify({ decision }) },
+      );
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          typeof payload === 'object' && payload !== null && 'error' in payload &&
+          typeof payload.error === 'object' && payload.error !== null &&
+          'message' in payload.error && typeof payload.error.message === 'string'
+            ? payload.error.message
+            : 'This invitation could not be updated.';
+        throw new Error(message);
+      }
+      setNotice(
+        decision === 'ACCEPT'
+          ? 'Invitation accepted. Your organization access is ready.'
+          : 'Invitation declined.',
+      );
+      await loadInvitations();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'This invitation could not be updated.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (!isLoading && !error && invitations.length === 0 && !notice) return null;
+
+  return (
+    <section className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6 sm:p-8" aria-labelledby="pending-invitations-title">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--green)]">Your organizations</p>
+          <h2 id="pending-invitations-title" className="mt-2 text-2xl font-semibold tracking-[-0.06em]">
+            Pending invitations
+          </h2>
+        </div>
+        {!isLoading && invitations.length > 0 ? (
+          <span className="rounded-full bg-[var(--paper-deep)] px-3 py-1 text-[11px] font-semibold text-[var(--green)]">
+            {invitations.length} waiting
+          </span>
+        ) : null}
+      </div>
+      {isLoading ? (
+        <p className="mt-5 text-xs text-[var(--muted)]" role="status">Checking for invitations…</p>
+      ) : error ? (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3" role="alert">
+          <p className="text-xs text-[#8a3f2d]">{error}</p>
+          <Button size="sm" variant="secondary" onClick={() => void loadInvitations()}>Try again</Button>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-3">
+          {invitations.map((invitation) => (
+            <article key={invitation.id} className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:flex sm:items-center sm:justify-between sm:gap-5">
+              <div className="min-w-0">
+                <h3 className="font-semibold tracking-[-0.03em]">{invitation.organization.name}</h3>
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Invited by {invitation.invitedBy.displayName} · {invitation.role.replaceAll('_', ' ').toLowerCase()}
+                </p>
+                <p className="mt-1 text-[11px] text-[var(--muted)]">
+                  Expires {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(invitation.expiresAt))}
+                </p>
+              </div>
+              <div className="mt-4 flex shrink-0 gap-2 sm:mt-0">
+                <Button size="sm" disabled={busyId !== null} onClick={() => void respond(invitation, 'ACCEPT')}>
+                  {busyId === invitation.id ? 'Saving…' : 'Accept'}
+                </Button>
+                <Button size="sm" variant="secondary" disabled={busyId !== null} onClick={() => void respond(invitation, 'DECLINE')}>
+                  Decline
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {notice ? <p className="mt-4 text-xs text-[var(--success)]" role="status">{notice}</p> : null}
+    </section>
+  );
+}
+
 function AccountOverview() {
   const { user, signOut, apiFetch } = useAuth();
   const [total, setTotal] = useState(0);
@@ -470,6 +586,8 @@ function AccountOverview() {
           </Link>
         </section>
       </div>
+
+      <PendingInvitationsPanel />
 
       {!isLoading && !error && total === 0 ? (
         <div className="mt-4 flex flex-col justify-between gap-5 rounded-2xl border border-[var(--line)] px-6 py-6 sm:flex-row sm:items-center sm:px-8">
