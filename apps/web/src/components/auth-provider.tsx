@@ -182,6 +182,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const send = (bearer: string) => {
         const headers = new Headers(init.headers);
         headers.set('authorization', 'Bearer ' + bearer);
+
+        if (init.body !== undefined && init.body !== null && !headers.has('content-type')) {
+          if (typeof init.body === 'string') {
+            headers.set('content-type', 'application/json');
+          }
+        }
+
         return fetch(path, {
           ...init,
           headers,
