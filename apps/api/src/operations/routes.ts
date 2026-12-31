@@ -112,7 +112,7 @@ export function createOperationsRouter({
   );
   org.post(
     '/workshops',
-    rateLimiters.standard,
+    rateLimiters.operations,
     asyncRoute(async (req, res) => {
       const input = parse(workshopCreate, req.body);
       const workshop = await operationsService.createWorkshop(
@@ -183,7 +183,7 @@ export function createOperationsRouter({
   );
   org.post(
     '/venues',
-    rateLimiters.standard,
+    rateLimiters.operations,
     asyncRoute(async (req, res) => {
       const venue = await operationsService.createVenue(
         req.auth!.userId,
@@ -232,7 +232,7 @@ export function createOperationsRouter({
   );
   org.post(
     '/sessions',
-    rateLimiters.standard,
+    rateLimiters.operations,
     asyncRoute(async (req, res) => {
       const session = await operationsService.createSession(
         req.auth!.userId,
