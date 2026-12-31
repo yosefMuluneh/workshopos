@@ -166,16 +166,28 @@ export const workshopSchema = z.object({
   visibility: workshopVisibilitySchema,
   publishedAt: z.string().datetime().nullable(),
 });
-export const createWorkshopRequestSchema = z.object({
+const workshopRequestFields = z.object({
   title: z.string().trim().min(3).max(180),
   slug: z.string().trim().min(2).max(100).optional(),
   summary: z.string().trim().max(500).nullable().optional(),
   description: z.string().trim().max(20000).nullable().optional(),
   categoryId: z.string().uuid().nullable().optional(),
+  categoryName: z.string().trim().min(1).max(100).optional(),
   visibility: workshopVisibilitySchema.optional(),
 });
-export const updateWorkshopRequestSchema = createWorkshopRequestSchema
+export const createWorkshopRequestSchema = workshopRequestFields.refine(
+  (value) => !(value.categoryId && value.categoryName),
+  {
+    message: 'Choose an existing category or enter a new one, not both.',
+    path: ['categoryName'],
+  },
+);
+export const updateWorkshopRequestSchema = workshopRequestFields
   .partial()
+  .refine((value) => !(value.categoryId && value.categoryName), {
+    message: 'Choose an existing category or enter a new one, not both.',
+    path: ['categoryName'],
+  })
   .refine((value) => Object.keys(value).length > 0);
 
 export const venueSchema = z.object({

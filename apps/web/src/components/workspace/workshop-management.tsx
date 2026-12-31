@@ -23,6 +23,7 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
   const [summary, setSummary] = useState('');
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [customCategoryName, setCustomCategoryName] = useState('');
   const [visibility, setVisibility] = useState<'PUBLIC' | 'UNLISTED'>('PUBLIC');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +34,7 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
   const [editSummary, setEditSummary] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editCategoryId, setEditCategoryId] = useState('');
+  const [editCustomCategoryName, setEditCustomCategoryName] = useState('');
   const [editVisibility, setEditVisibility] = useState<'PUBLIC' | 'UNLISTED'>('PUBLIC');
   const [workshopQuery, setWorkshopQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'>(
@@ -81,7 +83,9 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
       title,
       summary: summary || null,
       description: description || null,
-      categoryId: categoryId || null,
+      ...(categoryId === '__custom__'
+        ? { categoryName: customCategoryName }
+        : { categoryId: categoryId || null }),
       visibility,
     });
     if (!parsed.success) {
@@ -121,6 +125,7 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
       setSummary('');
       setDescription('');
       setCategoryId('');
+      setCustomCategoryName('');
       setNotice('Workshop created as a draft. Review it before publishing.');
       await load();
     } catch (cause) {
@@ -170,6 +175,7 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
     setEditSummary(workshop.summary ?? '');
     setEditDescription(workshop.description ?? '');
     setEditCategoryId(workshop.categoryId ?? '');
+    setEditCustomCategoryName('');
     setEditVisibility(workshop.visibility);
     setError(null);
   }
@@ -181,7 +187,9 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
       title: editTitle,
       summary: editSummary || null,
       description: editDescription || null,
-      categoryId: editCategoryId || null,
+      ...(editCategoryId === '__custom__'
+        ? { categoryName: editCustomCategoryName }
+        : { categoryId: editCategoryId || null }),
       visibility: editVisibility,
     });
     if (!parsed.success) {
@@ -303,8 +311,21 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
               options={[
                 { value: '', label: 'No category' },
                 ...categories.map((category) => ({ value: category.id, label: category.name })),
+                { value: '__custom__', label: '+ Add a custom category' },
               ]}
             />
+            {categoryId === '__custom__' ? (
+              <input
+                className={field + ' mt-2'}
+                value={customCategoryName}
+                onChange={(event) => setCustomCategoryName(event.target.value)}
+                minLength={1}
+                maxLength={100}
+                required
+                placeholder="Enter a category name"
+                aria-label="New category name"
+              />
+            ) : null}
           </label>
           <label className="text-xs font-semibold">
             Visibility
@@ -532,8 +553,21 @@ export function WorkshopManagement({ organizationId }: { organizationId: string 
                   options={[
                     { value: '', label: 'No category' },
                     ...categories.map((category) => ({ value: category.id, label: category.name })),
+                    { value: '__custom__', label: '+ Add a custom category' },
                   ]}
                 />
+                {editCategoryId === '__custom__' ? (
+                  <input
+                    className={field + ' mt-2'}
+                    value={editCustomCategoryName}
+                    onChange={(event) => setEditCustomCategoryName(event.target.value)}
+                    minLength={1}
+                    maxLength={100}
+                    required
+                    placeholder="Enter a category name"
+                    aria-label="New category name"
+                  />
+                ) : null}
               </label>
               <label className="text-xs font-semibold">
                 Visibility
