@@ -22,6 +22,7 @@ import { OrganizationWorkspaceService } from './service.js';
 const passThrough: AuthRateLimiters = {
   standard: (_request, _response, next) => next(),
   recovery: (_request, _response, next) => next(),
+  operations: (_request, _response, next) => next(),
 };
 const authService = new AuthService(prisma, {
   accessTokenSecret: env.AUTH_ACCESS_TOKEN_SECRET,
